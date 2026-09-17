@@ -7,9 +7,21 @@ interface YouTubeViewProps {
   onOpenVideo: (url: string, title?: string, role?: string, desc?: string, photos?: string[]) => void;
 }
 
-const WEIGHTS = [1.1, 1.35, 0.8, 1.2, 0.9, 1.15, 0.85];
-const TAB_LEFTS = [72, 14, 62, 8, 44, 80, 22];
-const TILTS = [0, -1.3, 1.1, 1.2, 0, -1.15, 1.0];
+const WORK_CATEGORIES = [
+  'Branding & Design',
+  'Posters & Type',
+  'Ui/ux',
+  'Illustration',
+  'Art',
+  'Motion & Animation',
+  'Game & Interactive',
+  'Material Exploration',
+  'Internship Projects',
+];
+
+const WEIGHTS = [1.1, 1.35, 0.8, 1.2, 0.9, 1.15, 0.85, 1.05, 1.0];
+const TAB_LEFTS = [72, 14, 62, 8, 44, 80, 22, 58, 30];
+const TILTS = [0, -1.3, 1.1, 1.2, 0, -1.15, 1.0, -0.8, 0.9];
 const TEXTURES = [
   '/assets/img/carton-1.jpg',
   '/assets/img/carton-2.jpg',
@@ -65,7 +77,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
   };
 
   const n = clients.length;
-  // Calculate total height of the stacked dividers
   const chromeH = 96;
   const isExpanded = expandedIdx !== null;
 
@@ -82,52 +93,48 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
           minHeight: '480px',
         }}
       >
-        {clients.map((client, i) => {
+        {WORK_CATEGORIES.map((category, i) => {
           const isOpen = expandedIdx === i;
           const isHovered = hoveredIdx === i;
           const shape = TAB_SHAPES[i % TAB_SHAPES.length];
           const tex = TEXTURES[i % TEXTURES.length];
           const tabLeft = TAB_LEFTS[i % TAB_LEFTS.length];
           const tilt = TILTS[i % TILTS.length];
-          const clientBg = client.bg || '#B4BCAC';
-          const clientText = client.text || '#111111';
+          const client = clients[i];
+          const clientBg = client?.bg || '#B4BCAC';
+          const clientText = client?.text || '#111111';
 
-          // Grow weights
           let grow: number;
           if (!isExpanded) {
             grow = WEIGHTS[i % WEIGHTS.length];
           } else if (isOpen) {
             grow = 80;
           } else {
-            grow = n > 1 ? 20 / (n - 1) : 1;
+            grow = WORK_CATEGORIES.length > 1 ? 20 / (WORK_CATEGORIES.length - 1) : 1;
           }
 
-          // Active project
           const projects: Project[] =
-            client.projects && client.projects.length > 0
+            client?.projects && client.projects.length > 0
               ? client.projects
-              : [{ id: `proj-${i}`, title: client.name, url: '', role: '' }];
+              : [{ id: `category-${i}`, title: category, url: '', role: '' }];
           const activeProjIdx = selectedProjects[i] ?? 0;
           const currentProject: Project = projects[activeProjIdx] || projects[0];
 
           const panelBg = darken(currentProject.bg || clientBg, 0.12);
           const panelText = currentProject.text || clientText;
-
-          // Compute angle tilt
           const angle = tilt !== 0 && !isOpen ? tilt * 0.8 : 0;
           const overshoot = 6 + (tilt !== 0 ? 22 : 0);
           const bump = !isExpanded && isHovered ? 16 : 0;
 
           return (
             <div
-              key={`${client.id || 'client'}-${i}`}
+              key={`category-${i}`}
               className="divider-slot"
               style={{
                 flexGrow: grow,
                 zIndex: isOpen ? n + 10 : i + 1,
               }}
             >
-              {/* Colored Cardboard File Sheet */}
               <div
                 className="divider-sheet"
                 onClick={() => toggleExpand(i)}
@@ -146,7 +153,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                     : '0 6px 12px rgba(0,0,0,0.16), inset 0 -5px 0 #ffffff',
                 }}
               >
-                {/* File Tab on top */}
                 <div
                   className="divider-tab"
                   style={{
@@ -162,10 +168,9 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                     backgroundBlendMode: 'color, normal',
                   }}
                 >
-                  {client.name}
+                  {category}
                 </div>
 
-                {/* Big Background Title */}
                 {(!isExpanded || isOpen) && (
                   <div
                     className="divider-toptitle"
@@ -176,11 +181,10 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                       opacity: isOpen ? 0.15 : 0.85,
                     }}
                   >
-                    {client.name}
+                    {category}
                   </div>
                 )}
 
-                {/* Clip container for opened contents */}
                 <div className="divider-clip">
                   {isOpen && (
                     <div
@@ -189,7 +193,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                         if (e.target === e.currentTarget) toggleExpand(i);
                       }}
                     >
-                      {/* Close Round Button */}
                       <button
                         type="button"
                         className="divider-close"
@@ -206,7 +209,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                         ✕
                       </button>
 
-                      {/* Multi-Project Mini Tabs */}
                       {projects.length > 1 && (
                         <div
                           className="mini-tabs flex items-center justify-center gap-2 mb-3 z-10"
@@ -235,7 +237,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                         </div>
                       )}
 
-                      {/* Opened File Folder Inside Panel */}
                       <div
                         className="divider-panel max-w-4xl w-full rounded-2xl p-4 sm:p-6 shadow-2xl relative flex flex-col md:flex-row gap-6 items-center border border-white/40"
                         style={{
@@ -248,7 +249,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                         }}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {/* Video Player or Cover Area */}
                         <div className="divider-player relative w-full md:w-3/5 aspect-video bg-black rounded-xl overflow-hidden shadow-xl flex items-center justify-center flex-shrink-0 group">
                           {currentProject.cover ? (
                             <img
@@ -285,9 +285,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                           </div>
                         </div>
 
-                        {/* Text & Roles Section */}
                         <div className="divider-text flex-1 flex flex-col justify-center relative w-full">
-                          {/* Angled Role Sticker */}
                           {(currentProject.role || currentProject.role_en) && (
                             <div
                               className="player-role inline-block self-start mb-3 font-mono font-bold text-xs uppercase tracking-wider px-3 py-1 bg-white text-black rounded shadow-md"
@@ -308,14 +306,14 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
                               : currentProject.title_en || currentProject.title}
                           </h3>
 
-                          {(currentProject.desc || currentProject.desc_en || client.desc) && (
+                          {(currentProject.desc || currentProject.desc_en || client?.desc) && (
                             <p className="text-sm opacity-90 leading-relaxed whitespace-pre-line mb-4">
                               {lang === 'fr'
-                                ? currentProject.desc || client.desc
+                                ? currentProject.desc || client?.desc
                                 : currentProject.desc_en ||
                                   currentProject.desc ||
-                                  client.desc_en ||
-                                  client.desc}
+                                  client?.desc_en ||
+                                  client?.desc}
                             </p>
                           )}
 
@@ -353,7 +351,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, onOpenV
         })}
       </div>
 
-      {/* Floating Exploration Hint */}
       <p className="shorts-hint" style={{ bottom: '18px' }}>
         {lang === 'fr'
           ? 'CLIQUEZ SUR UN INTERCALAIRE POUR OUVRIR LE DOSSIER · ÉCHAP POUR FERMER'
