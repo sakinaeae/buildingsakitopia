@@ -1,0 +1,1312 @@
+{
+  "version": 1,
+  "youtube": {
+    "clients": [
+      {
+        "id": "yt-squeezie",
+        "name": "OCÉANE",
+        "bg": "#1C2440",
+        "text": "#F3D163",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-squeezie-1",
+            "title": "14 DATES EN 24H (inspirés des Bridgerton)",
+            "title_en": "14 DATES IN 24 HOURS (Bridgerton-inspired)",
+            "url": "https://www.youtube.com/watch?v=UPXBC5QewGA",
+            "role": "Direction artistique + conceptrice rédactrice",
+            "role_en": "Art direction + copywriting",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "#F3D163",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "yt-squeezie-2",
+            "title": "UN CAMPING À 10 000€ LA NUIT",
+            "title_en": "A €10,000-A-NIGHT CAMPSITE",
+            "url": " https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s",
+            "role": "Chargée de production",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "#F3D163",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "yt-tibo",
+        "name": "INOXTAG",
+        "bg": "#EC7448",
+        "text": "#1C2440",
+        "font": "Archivo",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-tibo-1",
+            "title": "Qui sera le dernier survivant de La Secte",
+            "title_en": "Who will be the last survivor of La Secte?",
+            "url": "https://www.youtube.com/watch?v=4FoylWoF1ns",
+            "role": "Chargée de prod",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-hzregns2",
+            "title": "4 vs 1 (Qui remportera le plus d'épreuves ?!)",
+            "title_en": "4 vs 1 (Who will win the most challenges?!)",
+            "url": "https://www.youtube.com/watch?v=Np_Fc7tWXus",
+            "role": "Chargée de prod",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "yt-cyprien",
+        "name": "POPSLAY",
+        "bg": "#3D7565",
+        "text": "#DFEFFB",
+        "font": "Space Grotesk",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-cyprien-1",
+            "title": "Pop Masters #1",
+            "title_en": "Pop Masters #1",
+            "url": "https://www.youtube.com/watch?v=AQC8WFm4EfM",
+            "role": "DA / écriture / prod",
+            "role_en": "Art direction / writing / production",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-7znaaxm5",
+            "title": "Pop Masters #2",
+            "title_en": "Pop Masters #2",
+            "url": "https://www.youtube.com/watch?v=78MOrB2-Vms",
+            "role": "DA / écriture / prod",
+            "role_en": "Art direction / writing / production",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-k1usrdex",
+            "title": "Pop Masters #3",
+            "title_en": "Pop Masters #3",
+            "url": "https://www.youtube.com/watch?v=S_3aABzoA-o",
+            "role": "DA / écriture / prod",
+            "role_en": "Art direction / writing / production",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "yt-gmk",
+        "name": "MICHOU",
+        "bg": "#D63F64",
+        "text": "#F3D163",
+        "font": "Bebas Neue",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-gmk-1",
+            "title": "TROUVE LE SOSIE !",
+            "title_en": "FIND THE LOOKALIKE!",
+            "url": "https://www.youtube.com/watch?v=3krEYYmuLqs",
+            "role": "Chargée de prod",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-x7s06wh4",
+            "title": "J'AI INVITÉ 50 YOUTUBEURS A S'AFFRONTER !",
+            "title_en": "I INVITED 50 YOUTUBERS TO COMPETE!",
+            "url": "https://www.youtube.com/watch?v=JwySrfw8ZSA",
+            "role": "Chargée de prod",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "yt-michou",
+        "name": "MASTU",
+        "bg": "#F3D163",
+        "text": "#1C2440",
+        "font": "Syne",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-michou-1",
+            "title": "On a passé 24H en PRISON...",
+            "title_en": "We spent 24 HOURS in PRISON...",
+            "url": "https://www.youtube.com/watch?v=pNr13sz9t7Y",
+            "role": "Chargée de prod",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "yt-amixem",
+        "name": "AMAZON PRIME",
+        "bg": "#7C8CD9",
+        "text": "#1C2440",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-amixem-1",
+            "title": "Bienvenue dans mon vestiaire",
+            "title_en": "Welcome to my locker room",
+            "url": "https://www.youtube.com/watch?v=WCZK_YdClKc",
+            "role": "DA + prod",
+            "role_en": "Art direction + production",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "youtube-89e7al1x",
+        "name": "BETCLIC",
+        "bg": "#DFEFFB",
+        "text": "#D63F64",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-ed7xlvkm",
+            "title": "Le TRIBUNAL",
+            "title_en": "The TRIBUNAL",
+            "url": "https://www.youtube.com/watch?v=b93aUco29L0",
+            "role": "DA / prod / écriture",
+            "role_en": "Art direction / production / writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-lhstzw9y",
+            "title": "TIERLIST football africain",
+            "title_en": "African football TIER LIST",
+            "url": "https://www.youtube.com/watch?v=5765Y4F-shs",
+            "role": "DA / prod / écriture",
+            "role_en": "Art direction / production / writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-wbj5vbm0",
+            "title": "TIERLIST : Quelle nation dominera le monde du Foot cet été ?",
+            "title_en": "TIER LIST: Which nation will rule the football world this summer?",
+            "url": "https://www.youtube.com/watch?v=skQKA0kh17o",
+            "role": "DA / prod / écriture",
+            "role_en": "Art direction / production / writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "youtube-vv2qa9hg",
+        "name": "SAMPLE",
+        "bg": "#E9F072",
+        "text": "#1C2440",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-6hc1ofxx",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "WHO WILL FIND THE RIGHT BOX?",
+            "url": "https://www.youtube.com/watch?v=n6qQ-nT0Kms",
+            "role": "DA + prod + écriture",
+            "role_en": "Art direction + production + writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-krieq97h",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "WHO WILL FIND THE RIGHT BOX?",
+            "url": "https://www.youtube.com/watch?v=6qIcuHd1Vzc",
+            "role": "DA + prod + écriture",
+            "role_en": "Art direction + production + writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-r5rpt72r",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "WHO WILL FIND THE RIGHT BOX?",
+            "url": "https://www.youtube.com/watch?v=vLVwYTxjyJ0",
+            "role": "DA + prod + écriture",
+            "role_en": "Art direction + production + writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-epep9egs",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "WHO WILL FIND THE RIGHT BOX?",
+            "url": "https://www.youtube.com/watch?v=_J3yUOVxb4o",
+            "role": "DA + prod + écriture",
+            "role_en": "Art direction + production + writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-0ma6q4if",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "WHO WILL FIND THE RIGHT BOX?",
+            "url": "https://www.youtube.com/watch?v=dJMIaFsv1x4",
+            "role": "DA + prod + écriture",
+            "role_en": "Art direction + production + writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-izbh827q",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "WHO WILL FIND THE RIGHT BOX?",
+            "url": "https://www.youtube.com/watch?v=tY7PLiZQKnQ",
+            "role": "DA + prod + écriture",
+            "role_en": "Art direction + production + writing",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "yt-inoxtag",
+        "name": "GOUZOU",
+        "bg": "#B4BCAC",
+        "text": "#520D28",
+        "font": "DM Serif Display",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "yt-inoxtag-1",
+            "title": "CHINE vs MAROC",
+            "title_en": "CHINA vs MOROCCO",
+            "url": "https://www.youtube.com/watch?v=sicvaf396Dw",
+            "role": "Écriture / prod / DA",
+            "role_en": "Writing / production / art direction",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-h3t7ynrr",
+            "title": "TU RÉPONDS OU TU SOUFFRES",
+            "title_en": "ANSWER OR SUFFER",
+            "url": "https://www.youtube.com/watch?v=fGhNNzZNoOo",
+            "role": "Chargée de prod",
+            "role_en": "Production manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "youtube-evokif4w",
+        "name": "FAHD",
+        "bg": "#520D28",
+        "text": "#DFEFFB",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-s5tg4gsa",
+            "title": "\"IL NOUS A JAMAIS PAYÉ\" – Superposés #1",
+            "title_en": "\"HE NEVER PAID US\" – Superposés #1",
+            "url": "https://www.youtube.com/watch?v=WQ7H6GhFIsI",
+            "role": "DA + prod",
+            "role_en": "Art direction + production",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      }
+    ]
+  },
+  "brand": {
+    "clients": [
+      {
+        "id": "br-atlas",
+        "name": "SHISEIDO",
+        "bg": "#002e7a",
+        "text": "#ff8647",
+        "font": "Archivo",
+        "finish": "",
+        "desc": "Shiseido Blue Project x WSL — Peniche, Portugal\n\nÉvénement organisé dans le cadre du partenariat entre Shiseido Blue Project et la World Surf League, autour de la préservation des océans et de la diversité marine. Début mars, une étape s'est tenue à Peniche, réunissant des créateurs de contenu venus vivre l'expérience sur place.\n\nMon rôle : cheffe de projet. Coordination de l'événement et accompagnement des créateurs de contenu présents sur site.",
+        "desc_en": "Shiseido Blue Project x WSL — Peniche, Portugal\n\nEvent organised as part of the partnership between Shiseido Blue Project and the World Surf League, centred on ocean conservation and marine biodiversity. In early March, a stop was held in Peniche, bringing together content creators who came to live the experience on site.\n\nMy role: project manager. Coordinating the event and supporting the content creators on site.",
+        "projects": [
+          {
+            "id": "br-atlas-1",
+            "title": "SHISEIDO - WSL EVENT",
+            "title_en": "SHISEIDO - WSL EVENT",
+            "url": "",
+            "role": "Cheffe de projet",
+            "role_en": "Project manager",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/br-atlas-1-2-mtmu1r4r.png",
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/br-atlas-1-0-mtmtztv3.jpeg",
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/br-atlas-1-1-mtmtzus9.jpeg"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "brand-uzp7ja5p",
+        "name": "AUDI - GP MONACO",
+        "bg": "#4f7a28",
+        "text": "#ed719e",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-v0znhod5",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7654986178441088288?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-ktson5u1",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7649819428934208801?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-chh26p7y",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7649011264777194785?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-f6m76eyc",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7648578450415963424?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-xs46ieov",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7648566718457023776?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-dwqpy4nr",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7648345102691077408?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-2tl6dk10",
+            "title": "AUDI X GP MONACO",
+            "title_en": "",
+            "url": "https://www.tiktok.com/@audifrance/video/7648260300222909728?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "br-signal",
+        "name": "EDITING CON",
+        "bg": "#fecb3e",
+        "text": "#3D7565",
+        "font": "IBM Plex Mono",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "br-signal-1",
+            "title": "EDITING CON 2026",
+            "title_en": "EDITING CON 2026",
+            "url": "",
+            "role": "Chargée de prod plateau ",
+            "role_en": "Stage production manager",
+            "desc": "Événement organisé au Grand Rex pour mettre en avant les métiers du montage et de la réalisation. Au programme, un concert de Jolagreen suivi d'échanges avec Théodore Bonnet, Théo Meunier, Mario Roudil et Raska autour de leur métier.\n\nMon rôle : chargée de production plateau. Organisation de l'événement et coordination de l'ensemble des prestataires ainsi que de la captation.",
+            "desc_en": "Event held at the Grand Rex to showcase the crafts of editing and directing. On the programme: a concert by Jolagreen followed by conversations with Théodore Bonnet, Théo Meunier, Mario Roudil and Raska about their work.\n\nMy role: stage production manager. Organising the event and coordinating all the suppliers as well as the filming.",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/br-signal-1-0-mtod2ars.png"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "brand-v7yncob9",
+        "name": "SAMPLE",
+        "bg": "#f9d3e0",
+        "text": "#3D7565",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-66fdn6aw",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=n6qQ-nT0Kms",
+            "role": "DA + prod + écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-6zq5ui46",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=6qIcuHd1Vzc",
+            "role": "DA + prod + écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-glbcdm0q",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=vLVwYTxjyJ0",
+            "role": "DA + prod + écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-dqb5phbm",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=_J3yUOVxb4o",
+            "role": "DA + prod + écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-5z7czcwp",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=dJMIaFsv1x4",
+            "role": "DA + prod + écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-zl0o0tor",
+            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=tY7PLiZQKnQ",
+            "role": "DA + prod + écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "brand-fhgg5ih7",
+        "name": "VICTOIRES DE LA MUSIQUE",
+        "bg": "#450e59",
+        "text": "#fecb3e",
+        "font": "Oswald",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-t7625te6",
+            "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DUttB4YikeJ/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-t7625te6-0-mtpng918.jpeg"
+            ]
+          },
+          {
+            "id": "p-oixxd2g5",
+            "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DUtzRm4igBA/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-oixxd2g5-0-mtpngjas.jpg"
+            ]
+          },
+          {
+            "id": "p-vevo5lt0",
+            "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DUt8fGbivWm/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-vevo5lt0-0-mtpnhfqr.jpeg"
+            ]
+          },
+          {
+            "id": "p-itvob453",
+            "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DUvQKEmjJJ6/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-itvob453-0-mtpnhrfz.jpeg"
+            ]
+          },
+          {
+            "id": "p-dbaas0yf",
+            "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DUxe3NLCrNU/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-dbaas0yf-0-mtpnie3a.jpeg"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "brand-wmpo1y5s",
+        "name": "PUGET",
+        "bg": "#fffbb9",
+        "text": "#0056d6",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-f3b9fm8o",
+            "title": "LA BATTLE DES RECETTES",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DZu1mQ4sHV8/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-f3b9fm8o-0-mtpnd7ia.jpeg"
+            ]
+          },
+          {
+            "id": "p-dod5atyj",
+            "title": "LE VERDICT DU JURY",
+            "title_en": "",
+            "url": "https://www.instagram.com/reel/DZ0J9w7A4t6/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+            "role": "chargée de prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": [
+              "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/p-dod5atyj-0-mtpndm75.jpeg"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "br-grandbleu",
+        "name": "BETCLIC",
+        "bg": "#a8c6fe",
+        "text": "#ffaa00",
+        "font": "Syne",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "br-grandbleu-1",
+            "title": "Le TRIBUNAL",
+            "title_en": "Project 1",
+            "url": "https://www.youtube.com/watch?v=b93aUco29L0",
+            "role": "DA / prod / écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-c5qtrdis",
+            "title": "TIERLIST football africain",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=5765Y4F-shs",
+            "role": "DA / prod / écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-ah3jqa4b",
+            "title": "TIERLIST : Quelle nation dominera le monde du Foot cet été ?",
+            "title_en": "",
+            "url": "https://www.youtube.com/watch?v=skQKA0kh17o",
+            "role": "DA / prod / écriture",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      },
+      {
+        "id": "brand-jriys0l1",
+        "name": "SHOOTING MOTHAIBA",
+        "bg": "#d9cafe",
+        "text": "#669c35",
+        "font": "Anton",
+        "finish": "",
+        "desc": "",
+        "desc_en": "",
+        "projects": [
+          {
+            "id": "p-wu5tywcl",
+            "title": "SHOOTING P.1",
+            "title_en": "",
+            "url": "https://www.instagram.com/p/DW4G14oiAB6/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==",
+            "role": "DA + prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-5azg1bc5",
+            "title": "SHOOTING P.2",
+            "title_en": "",
+            "url": "https://www.instagram.com/p/DW4G4D7iEhv/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==",
+            "role": "DA + prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          },
+          {
+            "id": "p-febia055",
+            "title": "SHOOTING P.3",
+            "title_en": "",
+            "url": "https://www.instagram.com/p/DW4G4oPCPxD/?utm_source=ig_web_copy_link&stkn=MzRlODBiNWFlZA==",
+            "role": "DA + prod",
+            "role_en": "",
+            "desc": "",
+            "desc_en": "",
+            "bg": "",
+            "text": "",
+            "font": "",
+            "format": "",
+            "photos": []
+          }
+        ]
+      }
+    ]
+  },
+  "shorts": {
+    "ratio": "portrait",
+    "items": [
+      {
+        "id": "sh-1",
+        "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "title_en": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DUttB4YikeJ/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/sh-1-mtir0wyh.jpeg",
+        "bg": "#EC7448",
+        "text": "#FFFFFF",
+        "font": "Anton"
+      },
+      {
+        "id": "sh-2",
+        "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "title_en": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DUtzRm4igBA/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/sh-2-mtir1yg0.jpg",
+        "bg": "#1C2440",
+        "text": "#FFFFFF",
+        "font": "Archivo"
+      },
+      {
+        "id": "sh-3",
+        "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "title_en": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DUt8fGbivWm/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/sh-3-mtir3bm1.jpeg",
+        "bg": "#E9F072",
+        "text": "#1C2440",
+        "font": "Syne"
+      },
+      {
+        "id": "sh-4",
+        "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "title_en": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DUvQKEmjJJ6/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/sh-4-mtir44w3.jpeg",
+        "bg": "#7C8CD9",
+        "text": "#1C2440",
+        "font": "Bebas Neue"
+      },
+      {
+        "id": "sh-5",
+        "title": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "title_en": "POPSLAY X VICTOIRES DE LA MUSIQUE",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DUxe3NLCrNU/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/sh-5-mtir50cj.jpeg",
+        "bg": "#520D28",
+        "text": "#FFFFFF",
+        "font": "DM Serif Display"
+      },
+      {
+        "id": "sh-6",
+        "title": "PUGET - LA BATTLE DES RECETTES",
+        "title_en": "PUGET - THE RECIPE BATTLE",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DZu1mQ4sHV8/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/sh-6-mtir63yd.jpeg",
+        "bg": "#DFEFFB",
+        "text": "#1C2440",
+        "font": "Space Grotesk"
+      },
+      {
+        "id": "s-7l2fq8ec",
+        "title": "PUGET - LE VERDICT DU JURY",
+        "title_en": "PUGET - THE JURY'S VERDICT",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.instagram.com/reel/DZ0J9w7A4t6/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA==",
+        "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/s-7l2fq8ec-mtir6jxb.jpeg",
+        "bg": "#B4BCAC",
+        "text": "#520D28",
+        "font": "Anton"
+      },
+      {
+        "id": "s-82tlv7e6",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7648260300222909728?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7648260300222909728?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#520D28",
+        "text": "#DFEFFB",
+        "font": "Anton"
+      },
+      {
+        "id": "s-6ynrfwwh",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7648345102691077408?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7648345102691077408?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#E9F072",
+        "text": "#1C2440",
+        "font": "Anton"
+      },
+      {
+        "id": "s-rybqxu91",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7648566718457023776?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7648566718457023776?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#DFEFFB",
+        "text": "#D63F64",
+        "font": "Anton"
+      },
+      {
+        "id": "s-thr02orj",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7648578450415963424?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7648578450415963424?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#1C2440",
+        "text": "#F3D163",
+        "font": "Anton"
+      },
+      {
+        "id": "s-sx6e0bmr",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7649011264777194785?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7649011264777194785?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#D63F64",
+        "text": "#E9F072",
+        "font": "Anton"
+      },
+      {
+        "id": "s-9nqjl6r6",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7649819428934208801?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7649819428934208801?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#3D7565",
+        "text": "#D63F64",
+        "font": "Anton"
+      },
+      {
+        "id": "s-wus9jhyz",
+        "title": "AUDI X GP MONACO",
+        "title_en": "AUDI X MONACO GP",
+        "role": "chargée de prod",
+        "role_en": "production manager",
+        "url": "https://www.tiktok.com/@audifrance/video/7654986178441088288?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "cover": "https://www.tiktok.com/@audifrance/video/7654986178441088288?is_from_webapp=1&sender_device=pc&web_id=7616729609866348054",
+        "bg": "#E9F072",
+        "text": "#D63F64",
+        "font": "Anton"
+      }
+    ]
+  },
+  "fonts": {
+    "custom": []
+  },
+  "about": {
+    "photo": "",
+    "name": "𓄲  𓏼  sakitopia 𓈒   !",
+    "title": "FREELANCE CREATIVE HEAD . ݁₊ ⊹ . ݁˖ . ݁",
+    "title_en": "FREELANCE CREATIVE HEAD . ݁₊ ⊹ . ݁˖ . ݁",
+    "stamp": "PRESQUE CONFIDENTIEL",
+    "stamp_en": "ALMOST CONFIDENTIAL",
+    "note": "",
+    "note_en": "",
+    "cards": {
+      "desc": {
+        "label": "WHO AM I??",
+        "text": "Hello, moi c'est Claire, j'ai 24 ans, du signe astrologique vierge (oui c'est important) ‎ᯓ★\n\nJe suis une passionnée du monde virtuel, d'image, de stratégie de diffusion, d'écriture, de création de contenu, de mode, de pop culture, et bien plus encore... mais ça vous le découvrirez en travaillant à mes côtés j'en suis certaine.\n\nJe crée du contenu vidéo depuis que j'ai 8 ans, autant dire que la créa et moi c'est une vieille histoire d'amour.\n\nJe vous accompagne de A à Z dans la création de contenu divers.\nDe l'écriture à la diffusion, j'aime apporter une vision artistique à vos projets, parler de stratégie, comprendre l'essence de vos projets, et ensemble développer un contenu qui vous ressemble vraiment.\nL'humain, c'est ce qui compte le plus pour moi, dans le travail comme ailleurs. :)",
+        "label_en": "WHO AM I??",
+        "text_en": "Hello, I'm Claire, I'm 24, a Virgo (yes, it matters) ‎ᯓ★\n\nI'm passionate about the virtual world, imagery, distribution strategy, writing, content creation, fashion, pop culture and much more... but you'll find that out working alongside me, I'm sure of it.\n\nI've been making video content since I was 8, so creativity and I go way back: it's an old love story.\n\nI support you from A to Z in creating all kinds of content.\nFrom writing to distribution, I love bringing an artistic vision to your projects, talking strategy, understanding the essence of what you do, and developing together content that truly feels like you.\nPeople are what matter most to me, at work and everywhere else. :)"
+      },
+      "cv": {
+        "label": "expériences professionnelles :)",
+        "text": "Communication & gestion de projet\n\nDirectrice artistique création/ conceptrice rédactrice — Mothaiba (alternance)\nDepuis sept. 2024 · Virty-sur-Seine\nDirection artistique et conception-rédaction\n\nChef de projet — Friiday Event Maker (alternance)\nsept. 2023 – sept. 2024 · Paris\nGestion de projet événementiel\n\nResponsable communication — So Bureautique (alternance)\nSept. 2021 – juin 2023 · Saint-Martin-de-Seignanx\nCommunication sur les réseaux sociaux\n\nExpériences en vente & service client\n\nVendeuse — Carrefour (CDI)\nOct. 2020 – sept. 2021 · Anglet\n\nVendeuse de glace — Glacier Léonard (CDD saisonnier)\nJuil. – août 2023 · Biarritz\n\nKitchen Runner — Le Libertalia (CDD saisonnier)\nAoût 2022 · Corse\n\nVendeuse — Groupe Five Guys (job étudiant)\nJuin – juil. 2022 · Anglet\n\nVendeuse — Undiz (CDD remplacement)\nJuin 2021 · Anglet\n\nVendeuse — Groupe Étam (CDD saisonnier)\nJuin – sept. 2020 · Anglet",
+        "label_en": "professional experience :)",
+        "text_en": "Communication & project management\n\nCreative art director / copywriter — Mothaiba (work-study)\nSince Sept. 2024 · Vitry-sur-Seine\nArt direction and copywriting\n\nProject manager — Friiday Event Maker (work-study)\nSept. 2023 – Sept. 2024 · Paris\nEvent project management\n\nCommunications manager — So Bureautique (work-study)\nSept. 2021 – June 2023 · Saint-Martin-de-Seignanx\nSocial media communication\n\nSales & customer service experience\n\nSales assistant — Carrefour (permanent contract)\nOct. 2020 – Sept. 2021 · Anglet\n\nIce cream seller — Glacier Léonard (seasonal contract)\nJuly – Aug. 2023 · Biarritz\n\nKitchen runner — Le Libertalia (seasonal contract)\nAug. 2022 · Corsica\n\nCrew member — Five Guys (student job)\nJune – July 2022 · Anglet\n\nSales assistant — Undiz (temporary contract)\nJune 2021 · Anglet\n\nSales assistant — Etam Group (seasonal contract)\nJune – Sept. 2020 · Anglet"
+      },
+      "hobbies": {
+        "label": "",
+        "text": "liste des choses que j'aime :\n\n- la creation de contenu (sans blague)\n- le dessin\n- le tatouage \n- le sport de façon générale\n- faire les choses avec le coeur\n- j'aime chanter (n'en déplaise à mes proches)\n- pimper mon avatar ",
+        "label_en": "",
+        "text_en": "a list of things I love:\n\n- content creation (no kidding)\n- drawing\n- tattoos\n- boxing, and sport in general\n- doing things with heart\n- singing (much to my loved ones' dismay)\n- pimping my avatar"
+      },
+      "content": {
+        "label": "CRÉA DE CONTENU",
+        "text": "Je fais également de la création de contenu à titre personnel, si vous voulez jeter un coup d'oeil :p",
+        "label_en": "CONTENT CREATION",
+        "text_en": "I also create content on a personal basis, if you'd like to take a look :p"
+      }
+    },
+    "how": "J'aime dans un premier temps m'imprégner de votre univers, puis explorer ensemble les possibilités créatives qui s'ouvrent à nous. Je crois avant tout aux relations humaines, c'est ce qui guide ma façon de travailler ⋆.𐙚 ̊.",
+    "how_en": "I like to start by soaking up your world, then explore together the creative possibilities that open up to us. Above all, I believe in human relationships: that's what guides the way I work ⋆.𐙚 ̊.",
+    "photos": [
+      "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photo-mtmrzisa.jpg",
+      "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photo-mtoabluz0-mtoabmmn.jpg"
+    ],
+    "fonts": {
+      "type": "",
+      "body": "",
+      "hand": ""
+    },
+    "social": {
+      "handle": "",
+      "platforms": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/cestclair",
+          "followers": "30,7k"
+        },
+        {
+          "kind": "tiktok",
+          "url": "https://www.tiktok.com/@cestclairr",
+          "followers": "83,5k"
+        },
+        {
+          "kind": "twitch",
+          "url": "https://www.twitch.tv/cestclairon",
+          "followers": "769"
+        },
+        {
+          "kind": "youtube",
+          "url": "https://www.youtube.com/@cestclairon",
+          "followers": "803"
+        }
+      ],
+      "videos": [
+        {
+          "url": "https://www.instagram.com/reels/Da5DqdgMOzE/",
+          "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-videos-mtoat9qr-mtoatare.jpeg",
+          "title": "",
+          "title_en": ""
+        },
+        {
+          "url": "https://www.tiktok.com/@cestclairr/video/7616330203517717782?_r=1&_t=ZG-99TgiSeEW8X",
+          "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-videos-mtob0j5i-mtob0jhl.jpg",
+          "title": "",
+          "title_en": ""
+        },
+        {
+          "url": "https://www.instagram.com/reel/DOWQjGpDMvb/?utm_source=ig_web_copy_link&igsi=NTc4MTIwNjQ2YQ==",
+          "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-videos-mtob2d57-mtob2dkw.jpg",
+          "title": "",
+          "title_en": ""
+        }
+      ],
+      "collabs": [],
+      "photos": [
+        {
+          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtob9qd5-mtob9rd0.png",
+          "link": "https://www.instagram.com/p/DbNpS5AjDU9/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
+        },
+        {
+          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtobca1t-mtobcay7.png",
+          "link": "https://www.instagram.com/p/DZS2-hTjN52/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
+        },
+        {
+          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtobd047-mtobd0qy.png",
+          "link": "https://www.instagram.com/p/DVthtB3jIbF/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
+        },
+        {
+          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtobei9i-mtobejbs.png",
+          "link": "https://www.instagram.com/p/DK7k0IbN65Z/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
+        }
+      ]
+    }
+  },
+  "contact": {
+    "photo": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/contact-photo-mtoa8nqt.jpg",
+    "first": "sakitopia",
+    "last": "",
+    "title": "OPEN TO FREELANCE ",
+    "title_en": "OPEN TO FREELANCE",
+    "email": "sakitopia@gmail.com",
+    "phone": "0695582730",
+    "note": "whatsapp friendly :) . ₊˚ ☎︎₊˚✧ ﾟ.",
+    "note_en": "whatsapp friendly :) . ₊˚ ☎︎₊˚✧ ﾟ.",
+    "brand": "SAKITOPIA"
+  },
+  "updatedAt": "2026-09-07T20:07:25.474Z"
+}

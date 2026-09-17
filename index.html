@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>sakitopia — Portfolio</title>
+    <meta name="description" content="sakitopia — video editing & motion portfolio: YouTube, Shorts, Brand content." />
+    <meta property="og:title" content="sakitopia — Portfolio" />
+    <meta property="og:description" content="sakitopia — video editing & motion portfolio: YouTube, Shorts, Brand content." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/img/logo-red.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&family=Caveat:wght@600;700&family=DM+Serif+Display&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600;700&family=Special+Elite&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css?v=2" />
+    <link rel="stylesheet" href="/assets/css/about.css?v=2" />
+    <link rel="stylesheet" href="/assets/css/shelf.css?v=2" />
+    <link rel="stylesheet" href="/assets/css/dividers-mobile.css?v=2" />
+    <script>
+      (function(){
+        try {
+          var q = new URLSearchParams(location.search);
+          var t = q.get('theme') || localStorage.getItem('cc_theme');
+          if (q.get('theme')) localStorage.setItem('cc_theme', q.get('theme'));
+          if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        } catch(e){}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

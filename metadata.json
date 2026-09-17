@@ -1,0 +1,6 @@
+{
+  "name": "sakitopia",
+  "description": "sakitopia — video editing & motion portfolio: YouTube, Shorts, Brand content.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
