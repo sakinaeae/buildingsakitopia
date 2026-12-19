@@ -3,7 +3,7 @@
   --bg: #fafaf7;
   --ink: #171717;
   --muted: #8a8a86;
-  --chrome-h: 96px;
+  --chrome-h: 112px;
   /* Durée d'un cycle complet de la boucle d'animation de la home.
      Toutes les pièces animées partagent cette durée pour rester synchronisées. */
   --loop: 3.6s;
@@ -20,7 +20,8 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
   transition: background 0.35s ease, color 0.35s ease;
 }
 
@@ -31,32 +32,43 @@ body {
   height: var(--chrome-h);
   z-index: 90;
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 22px;
   /* Les entourages rouges débordent de 16 px autour de chaque entrée : sur un
      téléphone, celui du dernier bouton sortirait de l'écran et ferait défiler
      la page en largeur. */
   overflow: clip;
 }
+.site-header--home {
+  padding-top: 34px;
+}
 .site-header a,
 .site-header button { pointer-events: auto; }
 
 .site-nav {
-  position: absolute;
-  top: 34px; left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  height: 34px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 36px;
   white-space: nowrap;
 }
 .nav-item {
   position: relative;
-  display: inline-block;
-  padding: 8px 6px;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 6px;
   color: var(--ink);
   text-decoration: none;
   font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .nav-underline {
   position: absolute;
@@ -138,30 +150,32 @@ button.nav-item {
 html[data-theme="dark"] .icon-sun { display: none; }
 html[data-theme="dark"] .icon-moon { display: block; }
 
-/* ============ Retour à l'accueil (logo, en haut à gauche) ============
-   Symétrique des contrôles de droite ; common.js ne l'ajoute pas sur la landing.
-   Le PNG du logo a beaucoup de blanc autour du mot : à 34 px de haut, le mot
-   lui-même mesure ~15 px, à la taille des icônes voisines. */
+/* ============ Retour à l'accueil (logo, centré au-dessus du menu) ============ */
 .home-btn {
-  position: fixed;
-  top: 20px; left: 24px;
-  z-index: 200;
-  display: block;
-  height: 34px;
+  position: relative;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  color: var(--ink);
+  text-decoration: none;
   transition: transform 0.2s ease;
 }
-.home-btn img { height: 100%; width: auto; display: block; }
-.home-btn:hover { transform: scale(1.08); }
-/* Le logo est noir : en mode sombre on l'inverse plutôt que de charger une
-   seconde image. */
-html[data-theme="dark"] .home-btn img { filter: invert(1); }
+.home-btn img,
+.home-btn svg { height: 100%; width: auto; display: block; }
+.home-btn:hover { transform: scale(1.06); }
+html[data-theme="dark"] .home-btn img,
+html[data-theme="dark"] .home-btn svg { filter: invert(1); }
 
 @media (max-width: 860px) {
-  :root { --chrome-h: 132px; }
-  .site-nav { top: 74px; gap: 12px; }
-  .nav-item { font-size: 12.5px; padding: 6px 3px; }
+  :root { --chrome-h: 108px; }
+  .site-header { padding-top: 18px; gap: 6px; }
+  .site-header--home { padding-top: 28px; }
+  .site-nav { height: 30px; gap: 20px; }
+  .nav-item { font-size: 13px; height: 30px; padding: 0 4px; }
   .site-controls { top: 14px; right: 14px; }
-  .home-btn { top: 14px; left: 14px; }
+  .home-btn { height: 28px; }
 }
 
 /* ============ Homepage ============ */
@@ -182,10 +196,11 @@ html[data-theme="dark"] .home-btn img { filter: invert(1); }
 }
 .home-title {
   margin: 0;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
   font-size: min(15vw, 220px);
   line-height: 0.92;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  letter-spacing: -0.04em;
   color: var(--ink);
   position: relative;
   display: inline-block;
@@ -325,17 +340,23 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   position: relative;
   display: flex;
   flex-direction: column;
-  padding-top: calc(var(--chrome-h) + 64px);
+  padding-top: calc(var(--chrome-h) + 22px);
   /* Rogne les débordements décoratifs (grands titres, feuilles inclinées) sans
      empêcher la page de grandir : au-delà de 10 clients c'est le document qui
      défile, pas un conteneur interne. */
   overflow: clip;
+}
+@media (max-width: 1000px) {
+  .divider-page {
+    padding-top: calc(var(--chrome-h) + 12px);
+  }
 }
 .dividers-wrap {
   flex: none;
   position: relative;
   display: flex;
   flex-direction: column;
+  padding-top: 0;
 }
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
@@ -343,47 +364,80 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
 }
 .divider-slot {
   position: relative;
-  flex-basis: 0;
-  flex-shrink: 0;
-  min-height: 0;
-  transition: flex-grow 0.5s cubic-bezier(0.22, 0.8, 0.2, 1);
+  flex: none;
+  width: 100%;
+  margin-top: -10px;
+}
+.divider-slot:first-child {
+  margin-top: 0;
+}
+.divider-slot.after-open {
+  margin-top: 0;
 }
 .divider-sheet {
-  position: absolute;
-  left: -10px; right: -10px;
+  position: relative;
   border-radius: 3px;
   border: 1.5px solid #ffffff;
   cursor: pointer;
-  transition: top 0.2s ease, bottom 0.2s ease, box-shadow 0.3s ease;
+  transition: transform 0.22s ease, box-shadow 0.28s ease;
+}
+.divider-sheet.is-open {
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
 }
 .divider-tab {
   position: absolute;
   border: 1.5px solid #ffffff;
   border-bottom: none;
-  box-shadow: 0 -3px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 19px;
-  letter-spacing: 0.06em;
   cursor: pointer;
-  overflow: hidden;
-  padding: 0 10px;
+  padding: 0 16px;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+.divider-header-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
 }
 .divider-toptitle {
-  position: absolute;
-  top: 0; left: 0; right: 0;
+  position: relative;
+  flex: 1;
+  min-width: 0;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  font-size: clamp(60px, 16vw, 230px);
-  line-height: 1;
+  text-transform: lowercase;
+  line-height: 1.08;
   cursor: pointer;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+/* Smooth collapsible drawer that ends flush at the bottom of the white paper sheet */
+.divider-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.divider-drawer.is-open {
+  grid-template-rows: 1fr;
+}
+.divider-drawer.no-collapse-anim {
+  transition: none;
+}
+.divider-drawer-inner {
   overflow: hidden;
-  white-space: nowrap;
+  min-height: 0;
+}
+.divider-drawer.is-open .divider-drawer-inner {
+  padding-top: 12px;
+  padding-bottom: 0;
 }
 .divider-clip {
   position: absolute;
@@ -407,20 +461,17 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   animation: fadeIn 0.4s ease;
   pointer-events: auto;
 }
-/* Croix de fermeture de l'intercalaire ouvert : pastille de la même matière
-   que le panneau (couleur du client assombrie de 10 % et texture, posées par
-   dividers.js), au-dessus du panneau et de l'étiquette de rôle. Placée dans
-   .divider-content, donc à l'intérieur de la zone rognée par .divider-clip :
-   jamais coupée. */
+/* Close circle button inside the open folder header row */
 .divider-close {
-  position: absolute;
-  top: 10px; right: 10px;
-  z-index: 4;
-  width: 34px; height: 34px;
+  position: relative;
+  flex: none;
+  z-index: 6;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 1.5px solid #ffffff;
   border-radius: 50%;
-  font: 700 15px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font: 700 15px/1 'Montserrat', system-ui, -apple-system, sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -431,6 +482,152 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
 .divider-close:hover {
   transform: scale(1.1);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* Slow infinite horizontal project loop inside an expanded Work folder */
+@keyframes workMarqueeLoop {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+/* Full-width tactile About-page-style white paper sheet inside an opened Work folder */
+.work-paper-stack {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: default;
+}
+.work-paper-back {
+  position: absolute;
+  inset: -6px 0 0 0;
+  border-radius: 0;
+  background: #efe9dc;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 0;
+}
+.work-paper-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: 0;
+  padding: 20px 0 32px;
+  background:
+    linear-gradient(90deg, transparent 42px, rgba(200, 52, 44, 0.18) 42px 43px, transparent 43px),
+    #fcfbf7;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 0;
+  box-shadow: 0 -8px 20px -14px rgba(0, 0, 0, 0.24);
+  overflow: visible;
+}
+.work-paper-sheet.is-last-sheet {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 -8px 20px -14px rgba(0, 0, 0, 0.24),
+    0 16px 28px -18px rgba(0, 0, 0, 0.24);
+}
+.work-paper-tape {
+  top: -12px;
+  right: 48px;
+  transform: rotate(4deg);
+  z-index: 15;
+}
+@media (max-width: 640px) {
+  .work-paper-sheet {
+    padding: 24px 0 34px;
+    background:
+      linear-gradient(90deg, transparent 28px, rgba(200, 52, 44, 0.18) 28px 29px, transparent 29px),
+      #fcfbf7;
+  }
+  .work-paper-tape { width: 76px; height: 21px; right: 28px; top: -10px; }
+}
+
+.work-marquee-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 14px 0 18px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+.work-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: workMarqueeLoop var(--marquee-duration, 42s) linear infinite;
+}
+.work-marquee-viewport:hover .work-marquee-track,
+.work-marquee-viewport:focus-within .work-marquee-track {
+  animation-play-state: paused;
+}
+.work-marquee-group {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  padding-right: 20px;
+  flex-shrink: 0;
+}
+.work-project-card {
+  width: clamp(238px, 24vw, 304px);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(23, 23, 23, 0.12);
+  background: #ffffff;
+  color: #171717;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.06);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+}
+.work-project-card:hover,
+.work-project-card:focus-visible {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 22px 38px -16px rgba(0, 0, 0, 0.48);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-marquee-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .work-marquee-track { animation: none; }
+}
+
+/* Sticky Work close hint — shown only when a folder is open */
+.work-sticky-hint {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  margin-top: auto;
+  animation: fadeIn 0.22s ease;
+}
+.work-sticky-hint-pill {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(23, 23, 23, 0.88);
+  color: #fafaf7;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: clamp(9.5px, 1.1vw, 11px);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.25;
+  max-width: min(94vw, 560px);
 }
 /* Étiquettes de projet : soudées au panneau, mais derrière lui en profondeur. */
 .mini-tabs {
@@ -511,9 +708,10 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   border: 0;
 }
 .player-placeholder {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
   font-size: 15px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   color: #f2f2f2;
   text-align: center;
   padding: 12px;
@@ -536,7 +734,7 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   font-size: clamp(24px, 4.2vh, 51px);
   font-weight: 800;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   white-space: nowrap;
   /* Bornée par la fenêtre, pas par le panneau : sa taille naturelle doit être
      connue avant de dimensionner le player qui, lui, détermine le panneau. */
@@ -560,7 +758,7 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   opacity: 0.9;
   margin: 0;
 }
@@ -576,11 +774,12 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   overflow: hidden;
 }
 .shorts-hint {
-  position: fixed;
-  bottom: 26px; right: 34px;
+  position: absolute;
+  bottom: 20px; right: 34px;
   z-index: 5;
   text-align: right;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
   font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.06em;
@@ -657,7 +856,7 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   padding: 6%;
   text-align: center;
   font-weight: 800;
-  text-transform: uppercase;
+  text-transform: lowercase;
   line-height: 1.02;
   letter-spacing: 0.02em;
   text-wrap: balance;
@@ -688,7 +887,7 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   font-size: clamp(10px, 11cqw, 16px);
   font-weight: 800;
   line-height: 1.05;
-  text-transform: uppercase;
+  text-transform: lowercase;
   letter-spacing: 0.02em;
   text-align: center;
   text-wrap: balance;
@@ -719,7 +918,7 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   font-size: 14px;
   font-weight: 800;
   line-height: 1;
-  text-transform: uppercase;
+  text-transform: lowercase;
   letter-spacing: 0.06em;
   white-space: nowrap;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
@@ -796,7 +995,7 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   top: 40px; left: 0; right: 0;
   padding: 0 5cqw;
   text-align: center;
-  text-transform: uppercase;
+  text-transform: lowercase;
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1.05;
@@ -807,9 +1006,10 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   position: fixed;
   z-index: 150;
   top: 74px; right: 34px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   color: var(--ink);
   cursor: pointer;
   opacity: 0;
@@ -976,7 +1176,7 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   height: 24px;
   padding-bottom: 8px;
   border-bottom: 1px solid #e6e6e2;
-  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
   font-size: 10px;
   letter-spacing: 0.18em;
   color: #8a8a86;
@@ -1011,20 +1211,20 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
 }
 .contact-name {
   margin: 0;
-  font-family: 'Special Elite', 'Courier New', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
   font-size: clamp(22px, 8.6cqw, 34px);
   line-height: 1.05;
   letter-spacing: 0.01em;
   color: #171717;
   overflow-wrap: anywhere;
 }
-.contact-last { text-transform: uppercase; }
+.contact-last { text-transform: lowercase; }
 .contact-title {
   margin: 4px 0 8px;
-  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
   font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   line-height: 1.4;
   color: #8a8a86;
 }
@@ -1092,11 +1292,12 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   padding: var(--chrome-h) 24px 60px;
 }
 .about-placeholder {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
   font-size: 13px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   color: var(--muted);
-  text-transform: uppercase;
+  text-transform: lowercase;
   animation: pulse 2.4s ease-in-out infinite;
 }
 
@@ -1126,10 +1327,79 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
     padding: 10px 24px 13px;
   }
 
-  /* Croix de fermeture à la taille d'un doigt (44 px), un peu plus près du coin. */
+  /* Croix de fermeture à la taille d'un doigt (44 px). */
   .divider-close {
-    top: 8px; right: 8px;
     width: 44px; height: 44px;
     font-size: 18px;
   }
 }
+
+/* =========================================================
+   Ultra-realistic Tactile Artifacts (Tapes, Pins, Clips)
+   ========================================================= */
+
+/* Washi & Scotch Tape */
+.tape {
+  position: absolute;
+  width: 96px;
+  height: 25px;
+  background-color: rgba(255, 252, 236, 0.58);
+  background-image: 
+    repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(255, 255, 255, 0.12) 4px, rgba(255, 255, 255, 0.12) 5px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 252, 238, 0.62) 20%, rgba(248, 240, 210, 0.42) 50%, rgba(255, 255, 255, 0.55) 75%, rgba(255, 250, 225, 0.48) 100%);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    98.5% 8%, 100% 16%, 98.2% 25%, 100% 33%, 98.5% 42%, 100% 50%,
+    98.2% 58%, 100% 67%, 98.5% 75%, 100% 83%, 98.2% 92%, 100% 100%,
+    0% 100%,
+    1.5% 92%, 0% 83%, 1.8% 75%, 0% 67%, 1.5% 58%, 0% 50%,
+    1.8% 42%, 0% 33%, 1.5% 25%, 0% 16%, 1.8% 8%
+  );
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 3px 6px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12));
+  z-index: 10;
+}
+.tape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 36%, rgba(255, 255, 255, 0.35) 42%, rgba(255, 255, 255, 0.7) 46%, transparent 52%);
+  pointer-events: none;
+}
+.tape::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 24%;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.2) 65%, transparent);
+  box-shadow: 1px 0 1.5px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+
+/* Realistic Pushpin */
+.real-pushpin {
+  position: absolute;
+  width: 28px;
+  height: 38px;
+  z-index: 15;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 5px rgba(0,0,0,0.32));
+}
+
+/* Realistic Jumbo Paperclip */
+.real-paperclip {
+  position: absolute;
+  width: 30px;
+  height: 76px;
+  z-index: 12;
+  pointer-events: none;
+  filter: drop-shadow(1.5px 3px 3px rgba(0,0,0,0.34));
+}
+

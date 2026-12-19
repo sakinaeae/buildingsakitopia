@@ -180,10 +180,10 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ lang }) => {
                   <div className="w-full h-full rounded-lg bg-neutral-900/80 dark:bg-black/75 border border-white/30 hover:border-white/80 shadow-lg flex flex-col justify-between p-2 transition-all group backdrop-blur-sm">
                     {/* Top corner: screen index */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[8px] font-mono tracking-wider text-white/50 group-hover:text-white/80">
+                      <span className="text-[8px] font-bold tracking-wider text-white/55 group-hover:text-white/85">
                         {num}
                       </span>
-                      <span className="text-[7px] font-mono px-1 py-0.5 rounded bg-white/10 text-white/60">
+                      <span className="text-[7px] font-bold px-1 py-0.5 rounded bg-white/10 text-white/65">
                         9:16
                       </span>
                     </div>
@@ -198,7 +198,7 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ lang }) => {
                     {/* Bottom: subtle audio/reel indicator line */}
                     <div className="w-full flex items-center justify-between opacity-30 group-hover:opacity-70">
                       <div className="h-0.5 w-6 bg-white/40 rounded-full" />
-                      <span className="text-[7px] font-mono text-white/50">▶</span>
+                      <span className="text-[7px] font-bold text-white/55">▶</span>
                     </div>
                   </div>
                 </div>
@@ -211,8 +211,8 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ lang }) => {
       {/* Exploration Hint */}
       <p className="shorts-hint">
         {lang === 'fr'
-          ? 'GLISSEZ POUR FAIRE TOURNER LE GLOBE 3D · 48 ÉCRANS 9:16'
-          : 'DRAG TO ROTATE 3D GLOBE · 48 BLANK 9:16 SCREENS'}
+          ? 'GLISSEZ POUR FAIRE TOURNER LE GLOBE 3D · 48 REELS INSTAGRAM 9:16'
+          : 'DRAG TO ROTATE 3D GLOBE · 48 INSTAGRAM REELS 9:16'}
       </p>
     </main>
   );

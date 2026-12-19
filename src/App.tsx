@@ -1,10 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
-import { Controls } from './components/Controls';
-import { ContactBadge } from './components/ContactBadge';
+import { Footer } from './components/Footer';
 import { VideoModal } from './components/VideoModal';
 import { HomeView } from './views/HomeView';
-import { AboutView } from './views/AboutView';
+import { AboutView, AboutCardKey } from './views/AboutView';
 import { YouTubeView } from './views/YouTubeView';
 import { ShortsView } from './views/ShortsView';
 import { BrandView } from './views/BrandView';
@@ -13,17 +12,35 @@ import { Language, PageRoute, PortfolioData, Theme } from './types';
 
 function getInitialRoute(): PageRoute {
   const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-  if (path === 'about') return 'about';
-  if (path === 'youtube') return 'youtube';
-  if (path === 'shorts') return 'shorts';
-  if (path === 'brand') return 'brand';
+  if (path === 'about' || path === 'contact') return 'about';
+  if (path === 'youtube' || path === 'work' || path === 'works') return 'youtube';
+  if (path === 'shorts' || path === 'instagram') return 'shorts';
+  if (path === 'brand' || path === 'services') return 'brand';
   return 'home';
+}
+
+function getInitialAboutTab(): AboutCardKey | null {
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (path === 'contact') return 'contact';
+  try {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'desc' || tab === 'cv' || tab === 'contact') {
+      return tab;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
 }
 
 export default function App() {
   const [data, setData] = useState<PortfolioData>(fallbackPortfolioData);
   const [currentRoute, setCurrentRoute] = useState<PageRoute>(getInitialRoute);
-  const [lang, setLang] = useState<Language>(() => {
+  const [isIntroSplash, setIsIntroSplash] = useState<boolean>(() => getInitialRoute() === 'home');
+  const [aboutTab, setAboutTab] = useState<AboutCardKey | null>(getInitialAboutTab);
+  const [tabRequestKey, setTabRequestKey] = useState(0);
+
+  const [lang] = useState<Language>(() => {
     try {
       const ql = new URLSearchParams(window.location.search).get('lang');
       if (ql === 'fr' || ql === 'en') return ql;
@@ -32,7 +49,7 @@ export default function App() {
       return 'en';
     }
   });
-  const [theme, setTheme] = useState<Theme>(() => {
+  const [theme] = useState<Theme>(() => {
     try {
       const qt = new URLSearchParams(window.location.search).get('theme');
       if (qt === 'dark' || qt === 'light') return qt;
@@ -42,7 +59,6 @@ export default function App() {
     }
   });
 
-  const [isContactOpen, setIsContactOpen] = useState(false);
   const [videoModal, setVideoModal] = useState<{
     isOpen: boolean;
     url?: string;
@@ -87,34 +103,58 @@ export default function App() {
   useEffect(() => {
     const titles: Record<PageRoute, string> = {
       home: 'sakitopia — Portfolio',
-      about: lang === 'fr' ? 'À propos — sakitopia' : 'About me — sakitopia',
+      about: lang === 'fr' ? 'À propos — sakitopia' : 'About — sakitopia',
       youtube: 'Works — sakitopia',
-      shorts: 'Shorts — sakitopia',
-      brand: lang === 'fr' ? 'Brand content — sakitopia' : 'Brand content — sakitopia',
+      shorts: 'Instagram — sakitopia',
+      brand: 'Services — sakitopia',
     };
     document.title = titles[currentRoute] || 'sakitopia — Portfolio';
-  }, [currentRoute, lang]);
+  }, [currentRoute, aboutTab, lang]);
 
   // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = () => {
       setCurrentRoute(getInitialRoute());
+      setAboutTab(getInitialAboutTab());
+      setTabRequestKey((k) => k + 1);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const navigateTo = useCallback((route: PageRoute) => {
+    setIsIntroSplash(false);
     setCurrentRoute(route);
+    if (route === 'about') {
+      setAboutTab('desc');
+      setTabRequestKey((k) => k + 1);
+    } else {
+      setAboutTab(null);
+    }
     const targetPath = route === 'home' ? '/' : `/${route}`;
-    if (window.location.pathname !== targetPath) {
+    if (window.location.pathname + window.location.search !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const handleIntroComplete = useCallback(() => {
+    setIsIntroSplash(false);
+    setCurrentRoute('youtube');
+    setAboutTab(null);
+    if (window.location.pathname !== '/youtube') {
+      window.history.replaceState(null, '', '/youtube');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const openContactInAbout = useCallback(() => {
+    const footer = document.getElementById('site-footer');
+    if (footer) {
+      footer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    } else {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }
   }, []);
 
   const openVideo = useCallback((url: string, title?: string, role?: string, desc?: string, photos?: string[]) => {
@@ -133,67 +173,70 @@ export default function App() {
   }, []);
 
   return (
-    <div className="sakitopia-app-container min-h-screen relative" id="sakitopia-app">
-      {/* Global Navigation Header */}
-      <Header
-        currentRoute={currentRoute}
-        onNavigate={navigateTo}
-        onOpenContact={() => setIsContactOpen(true)}
-        isContactOpen={isContactOpen}
-        lang={lang}
-      />
-
-      {/* Language and Theme Controls */}
-      <Controls
-        lang={lang}
-        onSetLang={setLang}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+    <div className="sakitopia-app-container min-h-screen flex flex-col relative" id="sakitopia-app">
+      {/* Global Navigation Header (hidden during initial splash intro) */}
+      {!(currentRoute === 'home' && isIntroSplash) && (
+        <Header
+          currentRoute={currentRoute}
+          onNavigate={navigateTo}
+          onOpenContact={openContactInAbout}
+          isContactOpen={currentRoute === 'about' && aboutTab === 'contact'}
+          lang={lang}
+        />
+      )}
 
       {/* Main Routed Content View */}
-      {currentRoute === 'home' && (
-        <HomeView onNavigate={navigateTo} lang={lang} />
-      )}
+      <div className="flex-1 w-full">
+        {currentRoute === 'home' && (
+          <HomeView
+            onNavigate={navigateTo}
+            lang={lang}
+            autoRedirect={isIntroSplash}
+            onIntroComplete={handleIntroComplete}
+          />
+        )}
 
-      {currentRoute === 'about' && (
-        <AboutView
-          about={data.about}
-          lang={lang}
-          onOpenVideo={(url, title) => openVideo(url, title)}
+        {currentRoute === 'about' && (
+          <AboutView
+            about={data.about}
+            lang={lang}
+            requestedTab={aboutTab}
+            tabRequestKey={tabRequestKey}
+          />
+        )}
+
+        {currentRoute === 'youtube' && (
+          <YouTubeView
+            clients={data.youtube?.clients || []}
+            lang={lang}
+            onOpenVideo={openVideo}
+          />
+        )}
+
+        {currentRoute === 'shorts' && (
+          <ShortsView
+            items={data.shorts?.items || []}
+            lang={lang}
+          />
+        )}
+
+        {currentRoute === 'brand' && (
+          <BrandView
+            clients={data.brand?.clients || []}
+            lang={lang}
+            onOpenVideo={openVideo}
+          />
+        )}
+      </div>
+
+      {/* Global Footer (hidden during initial splash intro) */}
+      {!(currentRoute === 'home' && isIntroSplash) && (
+        <Footer
+          currentRoute={currentRoute}
+          onNavigate={navigateTo}
+          onOpenContact={openContactInAbout}
         />
       )}
-
-      {currentRoute === 'youtube' && (
-        <YouTubeView
-          clients={data.youtube?.clients || []}
-          lang={lang}
-          onOpenVideo={openVideo}
-        />
-      )}
-
-      {currentRoute === 'shorts' && (
-        <ShortsView
-          items={data.shorts?.items || []}
-          lang={lang}
-        />
-      )}
-
-      {currentRoute === 'brand' && (
-        <BrandView
-          clients={data.brand?.clients || []}
-          lang={lang}
-          onOpenVideo={openVideo}
-        />
-      )}
-
-      {/* Contact Badge Swinging Modal */}
-      <ContactBadge
-        isOpen={isContactOpen}
-        onClose={() => setIsContactOpen(false)}
-        contact={data.contact}
-        lang={lang}
-      />
 
       {/* Video / Media Player Modal */}
       <VideoModal

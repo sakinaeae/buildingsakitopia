@@ -5,83 +5,189 @@ export const fallbackPortfolioData: PortfolioData = {
   youtube: {
     clients: [
       {
-        id: 'yt-squeezie',
-        name: 'OCÉANE',
-        bg: '#1C2440',
-        text: '#F3D163',
+        id: 'work-branding',
+        name: 'Branding & Identity',
+        bg: '#EC7448',
+        text: '#FFFFFF',
         font: 'Anton',
-        desc: '',
+        desc: 'Identités visuelles, systèmes de marque et direction artistique globale.',
+        desc_en: 'Brand identity systems, visual guidelines, and global creative direction.',
         projects: [
           {
-            id: 'yt-squeezie-1',
-            title: '14 DATES EN 24H (inspirés des Bridgerton)',
-            title_en: '14 DATES IN 24 HOURS (Bridgerton-inspired)',
+            id: 'branding-1',
+            title: 'STUDIO ARCHIPEL — VISUAL IDENTITY & BRAND SYSTEM',
+            title_en: 'STUDIO ARCHIPEL — VISUAL IDENTITY & BRAND SYSTEM',
             url: 'https://www.youtube.com/watch?v=UPXBC5QewGA',
-            role: 'Direction artistique + conceptrice rédactrice',
-            role_en: 'Art direction + copywriting',
-            desc: '',
-            text: '#F3D163'
+            role: 'Direction artistique & Identité de marque',
+            role_en: 'Art Direction & Brand Identity',
+            desc: 'Conception complète de la charte graphique, typographies sur-mesure et papeterie tactile.',
+            desc_en: 'Complete visual identity design, bespoke typography system, and tactile stationery.',
+            text: '#FFFFFF'
           },
           {
-            id: 'yt-squeezie-2',
-            title: 'UN CAMPING À 10 000€ LA NUIT',
-            title_en: 'A €10,000-A-NIGHT CAMPSITE',
+            id: 'branding-2',
+            title: 'KINETIC LABS — PACKAGING & EDITORIAL GUIDELINES',
+            title_en: 'KINETIC LABS — PACKAGING & EDITORIAL GUIDELINES',
             url: 'https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s',
-            role: 'Chargée de production',
-            role_en: 'Production manager',
-            desc: '',
-            text: '#F3D163'
+            role: 'Design packaging & Guidelines',
+            role_en: 'Packaging Design & Brand Guidelines',
+            desc: 'Système modulaire d’emballage durable et catalogue imprimé en sérigraphie.',
+            desc_en: 'Sustainable packaging architecture and silkscreen-printed editorial catalog.',
+            text: '#FFFFFF'
           }
         ]
       },
       {
-        id: 'yt-inoxtag',
-        name: 'INOXTAG',
-        bg: '#EC7448',
+        id: 'work-graphic',
+        name: 'Graphic Design',
+        bg: '#E9F072',
         text: '#1C2440',
-        font: 'Anton',
-        projects: [
-          {
-            id: 'yt-inoxtag-1',
-            title: '7 JOURS POUR SURVIVRE SEUL SUR UNE ÎLE DÉSERTE !',
-            title_en: '7 DAYS TO SURVIVE ALONE ON A DESERT ISLAND!',
-            url: 'https://www.youtube.com/watch?v=5kK_v1V_GfM',
-            role: 'Cadreuse & assistance de production',
-            role_en: 'Camera operator & production assistance'
-          }
-        ]
-      },
-      {
-        id: 'yt-popslay',
-        name: 'POPSLAY',
-        bg: '#7C8CD9',
-        text: '#E9F072',
-        font: 'Syne',
-        projects: [
-          {
-            id: 'yt-popslay-1',
-            title: 'POPSLAY X VICTOIRES DE LA MUSIQUE',
-            title_en: 'POPSLAY X VICTOIRES DE LA MUSIQUE',
-            url: 'https://www.youtube.com/watch?v=kY8R7Q93s_w',
-            role: 'Chargée de production',
-            role_en: 'Production manager'
-          }
-        ]
-      },
-      {
-        id: 'yt-michou',
-        name: 'MICHOU',
-        bg: '#520D28',
-        text: '#DFEFFB',
         font: 'Oswald',
+        desc: 'Affiches, typographies expérimentales, éditorial et supports visuels.',
+        desc_en: 'Posters, experimental typography, editorial systems, and visual communications.',
         projects: [
           {
-            id: 'yt-michou-1',
-            title: 'QUI SERA LE DERNIER À QUITTER LA PIÈCE ?',
-            title_en: 'WHO WILL BE THE LAST TO LEAVE THE ROOM?',
+            id: 'posters-1',
+            title: 'FESTIVAL CINÉMA MUTANT — SÉRIE D’AFFICHES SÉRIGRAPHIÉES',
+            title_en: 'MUTANT FILM FESTIVAL — SILKSCREEN POSTER SERIES',
+            url: 'https://www.youtube.com/watch?v=5kK_v1V_GfM',
+            role: 'Typographie & Sérigraphie',
+            role_en: 'Typography & Screenprinting',
+            desc: 'Série de 6 affiches grand format explorant distorsions typographiques et encres fluorescentes.',
+            desc_en: 'Series of 6 large-format posters exploring typographic distortion and fluorescent inks.',
+            text: '#1C2440'
+          }
+        ]
+      },
+      {
+        id: 'work-uiux',
+        name: 'UI/UX & Experience Design',
+        bg: '#3B82F6',
+        text: '#FFFFFF',
+        font: 'Space Grotesk',
+        desc: 'Expériences produit numériques, design systems et interfaces interactives.',
+        desc_en: 'Digital product experiences, scalable design systems, and responsive interfaces.',
+        projects: [
+          {
+            id: 'uiux-1',
+            title: 'PULSE SYNTH — INTERFACE TACTILE & DESIGN SYSTEM',
+            title_en: 'PULSE SYNTH — HAPTIC AUDIO INTERFACE & DESIGN SYSTEM',
+            url: 'https://www.youtube.com/watch?v=kY8R7Q93s_w',
+            role: 'Product Design & Design System',
+            role_en: 'Product Design & Design System',
+            desc: 'Application de composition musicale modulaire avec micro-interactions et tokens Figma complets.',
+            desc_en: 'Modular musical composition app featuring fluid micro-interactions and comprehensive design tokens.',
+            text: '#FFFFFF'
+          }
+        ]
+      },
+      {
+        id: 'work-motion',
+        name: 'Motion & Animation',
+        bg: '#FF8A00',
+        text: '#181206',
+        font: 'Archivo',
+        desc: 'Habillages animés, titrages cinétiques et animation image par image.',
+        desc_en: 'Kinetic typography, broadcast idents, and frame-by-frame 2D animation.',
+        projects: [
+          {
+            id: 'motion-1',
+            title: 'RESONANCE BROADCAST — PACK IDENTITÉ ANIMÉE',
+            title_en: 'RESONANCE BROADCAST — ANIMATED BRAND IDENT PACK',
+            url: 'https://www.youtube.com/watch?v=5kK_v1V_GfM',
+            role: 'Motion Design & Direction artistique',
+            role_en: 'Motion Design & Art Direction',
+            desc: 'Générique d’ouverture et transitions fluides à 60fps pour programme culturel.',
+            desc_en: 'High-energy 60fps title sequences and responsive kinetic broadcast lower-thirds.',
+            text: '#181206'
+          }
+        ]
+      },
+      {
+        id: 'work-art-illustration',
+        name: 'Art & Illustration',
+        bg: '#FF4D80',
+        text: '#FFFFFF',
+        font: 'Syne',
+        desc: 'Illustrations éditoriales, compositions mixtes et expérimentations plastiques.',
+        desc_en: 'Editorial illustrations, fine art installations, mixed media, and visual stories.',
+        projects: [
+          {
+            id: 'illus-1',
+            title: 'FLORA DENSE — SÉRIE ÉDITORIALE BOTANIQUE',
+            title_en: 'FLORA DENSE — EDITORIAL BOTANICAL SUITE',
             url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-            role: 'Montage & Motion Design',
-            role_en: 'Editing & Motion Design'
+            role: 'Illustration & Colorimétrie',
+            role_en: 'Illustration & Color Grading',
+            desc: 'Ensemble d’illustrations vectorielles et textures papier pour presse internationale.',
+            desc_en: 'Collection of vector illustrations and hand-drawn paper textures for international press.',
+            text: '#FFFFFF'
+          },
+          {
+            id: 'art-1',
+            title: 'ÉCHOS MATIÈRE — ASSEMBLAGES MULTI-SUPPORTS',
+            title_en: 'MATTER ECHOES — MULTI-SUBSTRATE ASSEMBLAGE',
+            url: 'https://www.youtube.com/watch?v=UPXBC5QewGA',
+            role: 'Création plastique & Volume',
+            role_en: 'Plastic Arts & Spatial Volume',
+            desc: 'Sculptures murales combinant résine teintée, carton brut et découpe laser.',
+            desc_en: 'Wall sculptures blending tinted resin, raw cardboard, and precision laser cutting.',
+            text: '#FFFFFF'
+          }
+        ]
+      },
+      {
+        id: 'work-more',
+        name: 'Experiments & Explorations',
+        bg: '#14B8A6',
+        text: '#042F2C',
+        font: 'Righteous',
+        desc: 'Expériences interactives, jeux, recherche matière et explorations créatives.',
+        desc_en: 'Interactive experiments, games, material exploration, and creative R&D.',
+        projects: [
+          {
+            id: 'game-1',
+            title: 'LIMBO VAULT — EXPÉRIENCE NARRATIVE INTERACTIVE',
+            title_en: 'LIMBO VAULT — NARRATIVE WEBGL EXPERIENCE',
+            url: 'https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s',
+            role: 'Game Design & Direction artistique 3D',
+            role_en: 'Game Design & 3D Art Direction',
+            desc: 'Exploration à la première personne dans le navigateur avec ambiance sonore dynamique.',
+            desc_en: 'First-person atmospheric web narrative with dynamic procedural audio reactive shaders.',
+            text: '#042F2C'
+          },
+          {
+            id: 'material-1',
+            title: 'TACTILE SPECIMENS — ÉCHANTILLONNAGE VÉGÉTAL & PAPIERS',
+            title_en: 'TACTILE SPECIMENS — BOTANICAL & PAPER SAMPLING',
+            url: 'https://www.youtube.com/watch?v=kY8R7Q93s_w',
+            role: 'R&D Matière & Échantillonnage',
+            role_en: 'Material Research & Tactile Prototyping',
+            desc: 'Étude d’adhérence et de gaufrage sur pâtes à papier recyclées et fibres naturelles.',
+            desc_en: 'Embossing and debossing research on recycled post-consumer pulp and raw vegetal fibers.',
+            text: '#042F2C'
+          }
+        ]
+      },
+      {
+        id: 'work-internship',
+        name: 'Internship Projects',
+        bg: '#EC4899',
+        text: '#FFFFFF',
+        font: 'Special Elite',
+        desc: 'Projets réalisés en immersion studio, assistanat plateau et livrables clients.',
+        desc_en: 'Studio immersion projects, on-set production assistance, and live client deliverables.',
+        projects: [
+          {
+            id: 'intern-1',
+            title: 'ATELIER VINGT-SIX — PROJET DE STAGE DE FIN D’ÉTUDES',
+            title_en: 'STUDIO 26 — END-OF-STUDIES INTERNSHIP DIRECTORY',
+            url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            role: 'Assistance de production & Design graphique',
+            role_en: 'Production Assistance & Graphic Design',
+            desc: 'Coordination de tournages, création de moodboards et post-production d’assets de diffusion.',
+            desc_en: 'Set coordination, concept moodboard curation, and post-production assets delivery.',
+            text: '#FFFFFF'
           }
         ]
       }
@@ -151,50 +257,51 @@ export const fallbackPortfolioData: PortfolioData = {
   },
   about: {
     photo: '',
-    name: '𓄲  𓏼  sakitopia 𓈒   !',
-    title: 'FREELANCE CREATIVE HEAD . ݁₊ ⊹ . ݁˖ . ݁',
-    title_en: 'FREELANCE CREATIVE HEAD . ݁₊ ⊹ . ݁˖ . ݁',
-    stamp: 'PRESQUE CONFIDENTIEL',
-    stamp_en: 'ALMOST CONFIDENTIAL',
+    name: 'SAKITOPIA',
+    title: 'MULTIDISCIPLINARY DESIGNER & CREATIVE',
+    title_en: 'MULTIDISCIPLINARY DESIGNER & CREATIVE',
+    stamp: 'OPEN TO WORK',
+    stamp_en: 'OPEN TO WORK',
+    note: 'Open for freelance & collabs.',
+    note_en: 'Open for freelance & collabs.',
     cards: {
       desc: {
-        label: 'WHO AM I??',
-        text: "Hello, moi c'est sakitopia ‎ᯓ★\n\nJe suis passionné(e) du monde virtuel, d'image, de stratégie de diffusion, d'écriture, de création de contenu, de mode, de pop culture, et bien plus encore...\n\nJe crée du contenu vidéo avec passion : la créa et moi, c'est une vieille histoire d'amour.\n\nJe vous accompagne de A à Z dans la création de contenu divers.\nL'humain, c'est ce qui compte le plus pour moi, dans le travail comme ailleurs. :)",
-        label_en: 'WHO AM I??',
-        text_en: "Hello, I'm sakitopia ‎ᯓ★\n\nI'm passionate about the virtual world, imagery, distribution strategy, writing, content creation, fashion, pop culture and much more...\n\nI create video content with deep passion: creativity and I go way back.\n\nI support you from A to Z in creating all kinds of content.\nPeople are what matter most to me, at work and everywhere else. :)"
+        label: 'about',
+        text: "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music",
+        label_en: 'about',
+        text_en: "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music"
       },
       cv: {
-        label: 'expériences professionnelles :)',
-        text: "Communication & gestion de projet\n\nDirection artistique création / conception rédaction (alternance)\nDepuis 2024\nDirection artistique et conception-rédaction\n\nChef de projet vidéo & événementiel\n2023 – 2024\nGestion de production & captation\n\nResponsable communication & réseaux sociaux\n2021 – 2023\nStratégie et diffusion digitale",
-        label_en: 'professional experience :)',
-        text_en: "Communication & project management\n\nCreative art direction / copywriting\nSince 2024\nArt direction and copywriting\n\nVideo & event project manager\n2023 – 2024\nProduction management & filming\n\nCommunications & social media manager\n2021 – 2023\nDigital strategy & distribution"
+        label: 'experience',
+        text: "2026–present — Freelance Designer — ongoing.\nOngoing freelance design work.\n\nmay–jul 2026 — Graphic Design Intern — Zinc & Broccoli, Bengaluru\nBranding, social media creatives, presentations and digital design for clients including Bühler Group, Aetos and Metal Power Analytical.\n\njun–jul 2024 — Creative Design Intern — Greenwood High International School, Bengaluru\nSocial media posts, videos and visual content editing.\n\nLeadership:\n- Design Head — DSGNR, Official Design Club of PES University · 2026–2027\n- Media Head — Meraki, Official Fashion Club of PES University · 2026–2027\n- Design Head — DCOP, Dance Club of PES University · 2026–2027\n\nEducation: PES University, B.Des 2024–2028 · CGPA 9.64",
+        label_en: 'experience',
+        text_en: "2026–present — Freelance Designer — ongoing.\nOngoing freelance design work.\n\nmay–jul 2026 — Graphic Design Intern — Zinc & Broccoli, Bengaluru\nBranding, social media creatives, presentations and digital design for clients including Bühler Group, Aetos and Metal Power Analytical.\n\njun–jul 2024 — Creative Design Intern — Greenwood High International School, Bengaluru\nSocial media posts, videos and visual content editing.\n\nLeadership:\n- Design Head — DSGNR, Official Design Club of PES University · 2026–2027\n- Media Head — Meraki, Official Fashion Club of PES University · 2026–2027\n- Design Head — DCOP, Dance Club of PES University · 2026–2027\n\nEducation: PES University, B.Des 2024–2028 · CGPA 9.64"
       },
       hobbies: {
-        label: "liste des choses que j'aime",
-        text: "liste des choses que j'aime :\n\n- la création de contenu (sans blague)\n- le dessin & le graphisme\n- le montage vidéo & motion\n- le sport de façon générale\n- faire les choses avec le coeur\n- le sound design & la musique\n- pimper mon avatar",
-        label_en: 'a list of things I love',
-        text_en: "a list of things I love:\n\n- content creation (no kidding)\n- drawing & graphic design\n- video editing & motion design\n- sports & active lifestyle\n- doing things with heart\n- sound design & music\n- pimping my avatar"
+        label: 'interests',
+        text: "graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music",
+        label_en: 'interests',
+        text_en: "graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music"
       },
       content: {
-        label: 'CRÉA DE CONTENU',
-        text: "Je fais également de la création de contenu à titre personnel, si vous voulez jeter un coup d'oeil :p",
-        label_en: 'CONTENT CREATION',
-        text_en: "I also create content on a personal basis, if you'd like to take a look :p"
+        label: 'Content Creation',
+        text: 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!',
+        label_en: 'Content Creation',
+        text_en: 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!'
       }
     },
-    how: "J'aime dans un premier temps m'imprégner de votre univers, puis explorer ensemble les possibilités créatives qui s'ouvrent à nous. Je crois avant tout aux relations humaines, c'est ce qui guide ma façon de travailler ⋆.𐙚 ̊.",
-    how_en: "I like to start by soaking up your world, then explore together the creative possibilities that open up to us. Above all, I believe in human relationships: that's what guides the way I work ⋆.𐙚 ̊.",
+    how: "",
+    how_en: "",
     photos: [
-      'https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photo-mtmrzisa.jpg',
-      'https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photo-mtoabluz0-mtoabmmn.jpg'
+      '/assets/aistudio/Screenshot_2026-12-19_at_2.32.18_AM_db402a56.png'
     ],
     social: {
       handle: '@sakitopia',
       platforms: [
-        { name: 'Instagram', handle: '@sakitopia', followers: '12.4k', url: 'https://instagram.com/' },
-        { name: 'TikTok', handle: '@sakitopia', followers: '34.8k', url: 'https://tiktok.com/' },
-        { name: 'YouTube', handle: 'sakitopia', followers: '8.2k', url: 'https://youtube.com/' },
-        { name: 'LinkedIn', handle: 'sakitopia', followers: '2.1k', url: 'https://linkedin.com/' }
+        { kind: 'linkedin', name: 'LinkedIn', handle: 'sakitopia', url: 'https://www.linkedin.com/in/sakitopia/' },
+        { kind: 'instagram', name: 'Instagram', handle: '@sakitopia', followers: '26.4K', url: 'https://www.instagram.com/sakitopia/' },
+        { kind: 'behance', name: 'Behance', handle: 'sakitopia', url: 'https://www.behance.net/sakitopia/projects' },
+        { kind: 'linktree', name: 'Linktree', handle: 'linktr.ee/sakitopia', url: 'https://linktr.ee/sakitopia' }
       ],
       videos: [],
       photos: []
@@ -207,10 +314,10 @@ export const fallbackPortfolioData: PortfolioData = {
     brand: 'SAKITOPIA',
     title: 'OPEN TO FREELANCE',
     title_en: 'OPEN TO FREELANCE',
-    email: 'sakitopia@gmail.com',
-    phone: '06 95 58 27 30',
-    note: 'whatsapp friendly :) . ₊˚ ☎︎₊˚✧ ﾟ.',
-    note_en: 'whatsapp friendly :) . ₊˚ ☎︎₊˚✧ ﾟ.'
+    email: 'sakitopia.co@gmail.com',
+    phone: '',
+    note: '',
+    note_en: ''
   }
 };
 

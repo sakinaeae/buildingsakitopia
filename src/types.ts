@@ -1,3 +1,9 @@
+export interface CaseStudySection {
+  title: string;
+  subtitle?: string;
+  images: string[];
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -13,6 +19,10 @@ export interface Project {
   format?: string;
   photos?: string[];
   cover?: string;
+  tools?: string[];
+  images?: string[];
+  seamlessScroll?: boolean;
+  caseStudySections?: CaseStudySection[];
 }
 
 export interface Client {

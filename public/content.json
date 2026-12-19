@@ -3,467 +3,189 @@
   "youtube": {
     "clients": [
       {
-        "id": "yt-squeezie",
-        "name": "OCÉANE",
-        "bg": "#1C2440",
-        "text": "#F3D163",
-        "font": "Anton",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
-        "projects": [
-          {
-            "id": "yt-squeezie-1",
-            "title": "14 DATES EN 24H (inspirés des Bridgerton)",
-            "title_en": "14 DATES IN 24 HOURS (Bridgerton-inspired)",
-            "url": "https://www.youtube.com/watch?v=UPXBC5QewGA",
-            "role": "Direction artistique + conceptrice rédactrice",
-            "role_en": "Art direction + copywriting",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "#F3D163",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "yt-squeezie-2",
-            "title": "UN CAMPING À 10 000€ LA NUIT",
-            "title_en": "A €10,000-A-NIGHT CAMPSITE",
-            "url": " https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s",
-            "role": "Chargée de production",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "#F3D163",
-            "font": "",
-            "format": "",
-            "photos": []
-          }
-        ]
-      },
-      {
-        "id": "yt-tibo",
-        "name": "INOXTAG",
+        "id": "work-branding",
+        "name": "Branding & Identity",
         "bg": "#EC7448",
-        "text": "#1C2440",
-        "font": "Archivo",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
-        "projects": [
-          {
-            "id": "yt-tibo-1",
-            "title": "Qui sera le dernier survivant de La Secte",
-            "title_en": "Who will be the last survivor of La Secte?",
-            "url": "https://www.youtube.com/watch?v=4FoylWoF1ns",
-            "role": "Chargée de prod",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-hzregns2",
-            "title": "4 vs 1 (Qui remportera le plus d'épreuves ?!)",
-            "title_en": "4 vs 1 (Who will win the most challenges?!)",
-            "url": "https://www.youtube.com/watch?v=Np_Fc7tWXus",
-            "role": "Chargée de prod",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          }
-        ]
-      },
-      {
-        "id": "yt-cyprien",
-        "name": "POPSLAY",
-        "bg": "#3D7565",
-        "text": "#DFEFFB",
-        "font": "Space Grotesk",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
-        "projects": [
-          {
-            "id": "yt-cyprien-1",
-            "title": "Pop Masters #1",
-            "title_en": "Pop Masters #1",
-            "url": "https://www.youtube.com/watch?v=AQC8WFm4EfM",
-            "role": "DA / écriture / prod",
-            "role_en": "Art direction / writing / production",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-7znaaxm5",
-            "title": "Pop Masters #2",
-            "title_en": "Pop Masters #2",
-            "url": "https://www.youtube.com/watch?v=78MOrB2-Vms",
-            "role": "DA / écriture / prod",
-            "role_en": "Art direction / writing / production",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-k1usrdex",
-            "title": "Pop Masters #3",
-            "title_en": "Pop Masters #3",
-            "url": "https://www.youtube.com/watch?v=S_3aABzoA-o",
-            "role": "DA / écriture / prod",
-            "role_en": "Art direction / writing / production",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          }
-        ]
-      },
-      {
-        "id": "yt-gmk",
-        "name": "MICHOU",
-        "bg": "#D63F64",
-        "text": "#F3D163",
-        "font": "Bebas Neue",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
-        "projects": [
-          {
-            "id": "yt-gmk-1",
-            "title": "TROUVE LE SOSIE !",
-            "title_en": "FIND THE LOOKALIKE!",
-            "url": "https://www.youtube.com/watch?v=3krEYYmuLqs",
-            "role": "Chargée de prod",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-x7s06wh4",
-            "title": "J'AI INVITÉ 50 YOUTUBEURS A S'AFFRONTER !",
-            "title_en": "I INVITED 50 YOUTUBERS TO COMPETE!",
-            "url": "https://www.youtube.com/watch?v=JwySrfw8ZSA",
-            "role": "Chargée de prod",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          }
-        ]
-      },
-      {
-        "id": "yt-michou",
-        "name": "MASTU",
-        "bg": "#F3D163",
-        "text": "#1C2440",
-        "font": "Syne",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
-        "projects": [
-          {
-            "id": "yt-michou-1",
-            "title": "On a passé 24H en PRISON...",
-            "title_en": "We spent 24 HOURS in PRISON...",
-            "url": "https://www.youtube.com/watch?v=pNr13sz9t7Y",
-            "role": "Chargée de prod",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          }
-        ]
-      },
-      {
-        "id": "yt-amixem",
-        "name": "AMAZON PRIME",
-        "bg": "#7C8CD9",
-        "text": "#1C2440",
+        "text": "#FFFFFF",
         "font": "Anton",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
+        "desc": "Identités visuelles, systèmes de marque et direction artistique globale.",
+        "desc_en": "Brand identity systems, visual guidelines, and global creative direction.",
         "projects": [
           {
-            "id": "yt-amixem-1",
-            "title": "Bienvenue dans mon vestiaire",
-            "title_en": "Welcome to my locker room",
-            "url": "https://www.youtube.com/watch?v=WCZK_YdClKc",
-            "role": "DA + prod",
-            "role_en": "Art direction + production",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
+            "id": "branding-1",
+            "title": "STUDIO ARCHIPEL — VISUAL IDENTITY & BRAND SYSTEM",
+            "title_en": "STUDIO ARCHIPEL — VISUAL IDENTITY & BRAND SYSTEM",
+            "url": "https://www.youtube.com/watch?v=UPXBC5QewGA",
+            "role": "Direction artistique & Identité de marque",
+            "role_en": "Art Direction & Brand Identity",
+            "desc": "Conception complète de la charte graphique, typographies sur-mesure et papeterie tactile.",
+            "desc_en": "Complete visual identity design, bespoke typography system, and tactile stationery.",
+            "text": "#FFFFFF"
+          },
+          {
+            "id": "branding-2",
+            "title": "KINETIC LABS — PACKAGING & EDITORIAL GUIDELINES",
+            "title_en": "KINETIC LABS — PACKAGING & EDITORIAL GUIDELINES",
+            "url": "https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s",
+            "role": "Design packaging & Guidelines",
+            "role_en": "Packaging Design & Brand Guidelines",
+            "desc": "Système modulaire d’emballage durable et catalogue imprimé en sérigraphie.",
+            "desc_en": "Sustainable packaging architecture and silkscreen-printed editorial catalog.",
+            "text": "#FFFFFF"
           }
         ]
       },
       {
-        "id": "youtube-89e7al1x",
-        "name": "BETCLIC",
-        "bg": "#DFEFFB",
-        "text": "#D63F64",
-        "font": "Anton",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
-        "projects": [
-          {
-            "id": "p-ed7xlvkm",
-            "title": "Le TRIBUNAL",
-            "title_en": "The TRIBUNAL",
-            "url": "https://www.youtube.com/watch?v=b93aUco29L0",
-            "role": "DA / prod / écriture",
-            "role_en": "Art direction / production / writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-lhstzw9y",
-            "title": "TIERLIST football africain",
-            "title_en": "African football TIER LIST",
-            "url": "https://www.youtube.com/watch?v=5765Y4F-shs",
-            "role": "DA / prod / écriture",
-            "role_en": "Art direction / production / writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-wbj5vbm0",
-            "title": "TIERLIST : Quelle nation dominera le monde du Foot cet été ?",
-            "title_en": "TIER LIST: Which nation will rule the football world this summer?",
-            "url": "https://www.youtube.com/watch?v=skQKA0kh17o",
-            "role": "DA / prod / écriture",
-            "role_en": "Art direction / production / writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          }
-        ]
-      },
-      {
-        "id": "youtube-vv2qa9hg",
-        "name": "SAMPLE",
+        "id": "work-graphic",
+        "name": "Graphic Design",
         "bg": "#E9F072",
         "text": "#1C2440",
-        "font": "Anton",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
+        "font": "Oswald",
+        "desc": "Affiches, typographies expérimentales, éditorial et supports visuels.",
+        "desc_en": "Posters, experimental typography, editorial systems, and visual communications.",
         "projects": [
           {
-            "id": "p-6hc1ofxx",
-            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
-            "title_en": "WHO WILL FIND THE RIGHT BOX?",
-            "url": "https://www.youtube.com/watch?v=n6qQ-nT0Kms",
-            "role": "DA + prod + écriture",
-            "role_en": "Art direction + production + writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-krieq97h",
-            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
-            "title_en": "WHO WILL FIND THE RIGHT BOX?",
-            "url": "https://www.youtube.com/watch?v=6qIcuHd1Vzc",
-            "role": "DA + prod + écriture",
-            "role_en": "Art direction + production + writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-r5rpt72r",
-            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
-            "title_en": "WHO WILL FIND THE RIGHT BOX?",
-            "url": "https://www.youtube.com/watch?v=vLVwYTxjyJ0",
-            "role": "DA + prod + écriture",
-            "role_en": "Art direction + production + writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-epep9egs",
-            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
-            "title_en": "WHO WILL FIND THE RIGHT BOX?",
-            "url": "https://www.youtube.com/watch?v=_J3yUOVxb4o",
-            "role": "DA + prod + écriture",
-            "role_en": "Art direction + production + writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-0ma6q4if",
-            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
-            "title_en": "WHO WILL FIND THE RIGHT BOX?",
-            "url": "https://www.youtube.com/watch?v=dJMIaFsv1x4",
-            "role": "DA + prod + écriture",
-            "role_en": "Art direction + production + writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-izbh827q",
-            "title": "QUI TROUVERA LA BONNE BOÎTE ?",
-            "title_en": "WHO WILL FIND THE RIGHT BOX?",
-            "url": "https://www.youtube.com/watch?v=tY7PLiZQKnQ",
-            "role": "DA + prod + écriture",
-            "role_en": "Art direction + production + writing",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
+            "id": "posters-1",
+            "title": "FESTIVAL CINÉMA MUTANT — SÉRIE D’AFFICHES SÉRIGRAPHIÉES",
+            "title_en": "MUTANT FILM FESTIVAL — SILKSCREEN POSTER SERIES",
+            "url": "https://www.youtube.com/watch?v=5kK_v1V_GfM",
+            "role": "Typographie & Sérigraphie",
+            "role_en": "Typography & Screenprinting",
+            "desc": "Série de 6 affiches grand format explorant distorsions typographiques et encres fluorescentes.",
+            "desc_en": "Series of 6 large-format posters exploring typographic distortion and fluorescent inks.",
+            "text": "#1C2440"
           }
         ]
       },
       {
-        "id": "yt-inoxtag",
-        "name": "GOUZOU",
-        "bg": "#B4BCAC",
-        "text": "#520D28",
-        "font": "DM Serif Display",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
+        "id": "work-uiux",
+        "name": "UI/UX & Experience Design",
+        "bg": "#3B82F6",
+        "text": "#FFFFFF",
+        "font": "Space Grotesk",
+        "desc": "Expériences produit numériques, design systems et interfaces interactives.",
+        "desc_en": "Digital product experiences, scalable design systems, and responsive interfaces.",
         "projects": [
           {
-            "id": "yt-inoxtag-1",
-            "title": "CHINE vs MAROC",
-            "title_en": "CHINA vs MOROCCO",
-            "url": "https://www.youtube.com/watch?v=sicvaf396Dw",
-            "role": "Écriture / prod / DA",
-            "role_en": "Writing / production / art direction",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
-          },
-          {
-            "id": "p-h3t7ynrr",
-            "title": "TU RÉPONDS OU TU SOUFFRES",
-            "title_en": "ANSWER OR SUFFER",
-            "url": "https://www.youtube.com/watch?v=fGhNNzZNoOo",
-            "role": "Chargée de prod",
-            "role_en": "Production manager",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
+            "id": "uiux-1",
+            "title": "PULSE SYNTH — INTERFACE TACTILE & DESIGN SYSTEM",
+            "title_en": "PULSE SYNTH — HAPTIC AUDIO INTERFACE & DESIGN SYSTEM",
+            "url": "https://www.youtube.com/watch?v=kY8R7Q93s_w",
+            "role": "Product Design & Design System",
+            "role_en": "Product Design & Design System",
+            "desc": "Application de composition musicale modulaire avec micro-interactions et tokens Figma complets.",
+            "desc_en": "Modular musical composition app featuring fluid micro-interactions and comprehensive design tokens.",
+            "text": "#FFFFFF"
           }
         ]
       },
       {
-        "id": "youtube-evokif4w",
-        "name": "FAHD",
-        "bg": "#520D28",
-        "text": "#DFEFFB",
-        "font": "Anton",
-        "finish": "",
-        "desc": "",
-        "desc_en": "",
+        "id": "work-motion",
+        "name": "Motion & Animation",
+        "bg": "#FF8A00",
+        "text": "#181206",
+        "font": "Archivo",
+        "desc": "Habillages animés, titrages cinétiques et animation image par image.",
+        "desc_en": "Kinetic typography, broadcast idents, and frame-by-frame 2D animation.",
         "projects": [
           {
-            "id": "p-s5tg4gsa",
-            "title": "\"IL NOUS A JAMAIS PAYÉ\" – Superposés #1",
-            "title_en": "\"HE NEVER PAID US\" – Superposés #1",
-            "url": "https://www.youtube.com/watch?v=WQ7H6GhFIsI",
-            "role": "DA + prod",
-            "role_en": "Art direction + production",
-            "desc": "",
-            "desc_en": "",
-            "bg": "",
-            "text": "",
-            "font": "",
-            "format": "",
-            "photos": []
+            "id": "motion-1",
+            "title": "RESONANCE BROADCAST — PACK IDENTITÉ ANIMÉE",
+            "title_en": "RESONANCE BROADCAST — ANIMATED BRAND IDENT PACK",
+            "url": "https://www.youtube.com/watch?v=5kK_v1V_GfM",
+            "role": "Motion Design & Direction artistique",
+            "role_en": "Motion Design & Art Direction",
+            "desc": "Générique d’ouverture et transitions fluides à 60fps pour programme culturel.",
+            "desc_en": "High-energy 60fps title sequences and responsive kinetic broadcast lower-thirds.",
+            "text": "#181206"
+          }
+        ]
+      },
+      {
+        "id": "work-art-illustration",
+        "name": "Art & Illustration",
+        "bg": "#FF4D80",
+        "text": "#FFFFFF",
+        "font": "Syne",
+        "desc": "Illustrations éditoriales, compositions mixtes et expérimentations plastiques.",
+        "desc_en": "Editorial illustrations, fine art installations, mixed media, and visual stories.",
+        "projects": [
+          {
+            "id": "illus-1",
+            "title": "FLORA DENSE — SÉRIE ÉDITORIALE BOTANIQUE",
+            "title_en": "FLORA DENSE — EDITORIAL BOTANICAL SUITE",
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "role": "Illustration & Colorimétrie",
+            "role_en": "Illustration & Color Grading",
+            "desc": "Ensemble d’illustrations vectorielles et textures papier pour presse internationale.",
+            "desc_en": "Collection of vector illustrations and hand-drawn paper textures for international press.",
+            "text": "#FFFFFF"
+          },
+          {
+            "id": "art-1",
+            "title": "ÉCHOS MATIÈRE — ASSEMBLAGES MULTI-SUPPORTS",
+            "title_en": "MATTER ECHOES — MULTI-SUBSTRATE ASSEMBLAGE",
+            "url": "https://www.youtube.com/watch?v=UPXBC5QewGA",
+            "role": "Création plastique & Volume",
+            "role_en": "Plastic Arts & Spatial Volume",
+            "desc": "Sculptures murales combinant résine teintée, carton brut et découpe laser.",
+            "desc_en": "Wall sculptures blending tinted resin, raw cardboard, and precision laser cutting.",
+            "text": "#FFFFFF"
+          }
+        ]
+      },
+      {
+        "id": "work-more",
+        "name": "Experiments & Explorations",
+        "bg": "#14B8A6",
+        "text": "#042F2C",
+        "font": "Righteous",
+        "desc": "Expériences interactives, jeux, recherche matière et explorations créatives.",
+        "desc_en": "Interactive experiments, games, material exploration, and creative R&D.",
+        "projects": [
+          {
+            "id": "game-1",
+            "title": "LIMBO VAULT — EXPÉRIENCE NARRATIVE INTERACTIVE",
+            "title_en": "LIMBO VAULT — NARRATIVE WEBGL EXPERIENCE",
+            "url": "https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s",
+            "role": "Game Design & Direction artistique 3D",
+            "role_en": "Game Design & 3D Art Direction",
+            "desc": "Exploration à la première personne dans le navigateur avec ambiance sonore dynamique.",
+            "desc_en": "First-person atmospheric web narrative with dynamic procedural audio reactive shaders.",
+            "text": "#042F2C"
+          },
+          {
+            "id": "material-1",
+            "title": "TACTILE SPECIMENS — ÉCHANTILLONNAGE VÉGÉTAL & PAPIERS",
+            "title_en": "TACTILE SPECIMENS — BOTANICAL & PAPER SAMPLING",
+            "url": "https://www.youtube.com/watch?v=kY8R7Q93s_w",
+            "role": "R&D Matière & Échantillonnage",
+            "role_en": "Material Research & Tactile Prototyping",
+            "desc": "Étude d’adhérence et de gaufrage sur pâtes à papier recyclées et fibres naturelles.",
+            "desc_en": "Embossing and debossing research on recycled post-consumer pulp and raw vegetal fibers.",
+            "text": "#042F2C"
+          }
+        ]
+      },
+      {
+        "id": "work-internship",
+        "name": "Internship Projects",
+        "bg": "#EC4899",
+        "text": "#FFFFFF",
+        "font": "Special Elite",
+        "desc": "Projets réalisés en immersion studio, assistanat plateau et livrables clients.",
+        "desc_en": "Studio immersion projects, on-set production assistance, and live client deliverables.",
+        "projects": [
+          {
+            "id": "intern-1",
+            "title": "ATELIER VINGT-SIX — PROJET DE STAGE DE FIN D’ÉTUDES",
+            "title_en": "STUDIO 26 — END-OF-STUDIES INTERNSHIP DIRECTORY",
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "role": "Assistance de production & Design graphique",
+            "role_en": "Production Assistance & Graphic Design",
+            "desc": "Coordination de tournages, création de moodboards et post-production d’assets de diffusion.",
+            "desc_en": "Set coordination, concept moodboard curation, and post-production assets delivery.",
+            "text": "#FFFFFF"
           }
         ]
       }
@@ -1187,44 +909,43 @@
   },
   "about": {
     "photo": "",
-    "name": "𓄲  𓏼  sakitopia 𓈒   !",
-    "title": "FREELANCE CREATIVE HEAD . ݁₊ ⊹ . ݁˖ . ݁",
-    "title_en": "FREELANCE CREATIVE HEAD . ݁₊ ⊹ . ݁˖ . ݁",
-    "stamp": "PRESQUE CONFIDENTIEL",
-    "stamp_en": "ALMOST CONFIDENTIAL",
-    "note": "",
-    "note_en": "",
+    "name": "SAKITOPIA",
+    "title": "MULTIDISCIPLINARY DESIGNER & CREATIVE",
+    "title_en": "MULTIDISCIPLINARY DESIGNER & CREATIVE",
+    "stamp": "OPEN TO WORK",
+    "stamp_en": "OPEN TO WORK",
+    "note": "Open for freelance & collabs.",
+    "note_en": "Open for freelance & collabs.",
     "cards": {
       "desc": {
-        "label": "WHO AM I??",
-        "text": "Hello, moi c'est Claire, j'ai 24 ans, du signe astrologique vierge (oui c'est important) ‎ᯓ★\n\nJe suis une passionnée du monde virtuel, d'image, de stratégie de diffusion, d'écriture, de création de contenu, de mode, de pop culture, et bien plus encore... mais ça vous le découvrirez en travaillant à mes côtés j'en suis certaine.\n\nJe crée du contenu vidéo depuis que j'ai 8 ans, autant dire que la créa et moi c'est une vieille histoire d'amour.\n\nJe vous accompagne de A à Z dans la création de contenu divers.\nDe l'écriture à la diffusion, j'aime apporter une vision artistique à vos projets, parler de stratégie, comprendre l'essence de vos projets, et ensemble développer un contenu qui vous ressemble vraiment.\nL'humain, c'est ce qui compte le plus pour moi, dans le travail comme ailleurs. :)",
-        "label_en": "WHO AM I??",
-        "text_en": "Hello, I'm Claire, I'm 24, a Virgo (yes, it matters) ‎ᯓ★\n\nI'm passionate about the virtual world, imagery, distribution strategy, writing, content creation, fashion, pop culture and much more... but you'll find that out working alongside me, I'm sure of it.\n\nI've been making video content since I was 8, so creativity and I go way back: it's an old love story.\n\nI support you from A to Z in creating all kinds of content.\nFrom writing to distribution, I love bringing an artistic vision to your projects, talking strategy, understanding the essence of what you do, and developing together content that truly feels like you.\nPeople are what matter most to me, at work and everywhere else. :)"
+        "label": "about",
+        "text": "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music",
+        "label_en": "about",
+        "text_en": "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music"
       },
       "cv": {
-        "label": "expériences professionnelles :)",
-        "text": "Communication & gestion de projet\n\nDirectrice artistique création/ conceptrice rédactrice — Mothaiba (alternance)\nDepuis sept. 2024 · Virty-sur-Seine\nDirection artistique et conception-rédaction\n\nChef de projet — Friiday Event Maker (alternance)\nsept. 2023 – sept. 2024 · Paris\nGestion de projet événementiel\n\nResponsable communication — So Bureautique (alternance)\nSept. 2021 – juin 2023 · Saint-Martin-de-Seignanx\nCommunication sur les réseaux sociaux\n\nExpériences en vente & service client\n\nVendeuse — Carrefour (CDI)\nOct. 2020 – sept. 2021 · Anglet\n\nVendeuse de glace — Glacier Léonard (CDD saisonnier)\nJuil. – août 2023 · Biarritz\n\nKitchen Runner — Le Libertalia (CDD saisonnier)\nAoût 2022 · Corse\n\nVendeuse — Groupe Five Guys (job étudiant)\nJuin – juil. 2022 · Anglet\n\nVendeuse — Undiz (CDD remplacement)\nJuin 2021 · Anglet\n\nVendeuse — Groupe Étam (CDD saisonnier)\nJuin – sept. 2020 · Anglet",
-        "label_en": "professional experience :)",
-        "text_en": "Communication & project management\n\nCreative art director / copywriter — Mothaiba (work-study)\nSince Sept. 2024 · Vitry-sur-Seine\nArt direction and copywriting\n\nProject manager — Friiday Event Maker (work-study)\nSept. 2023 – Sept. 2024 · Paris\nEvent project management\n\nCommunications manager — So Bureautique (work-study)\nSept. 2021 – June 2023 · Saint-Martin-de-Seignanx\nSocial media communication\n\nSales & customer service experience\n\nSales assistant — Carrefour (permanent contract)\nOct. 2020 – Sept. 2021 · Anglet\n\nIce cream seller — Glacier Léonard (seasonal contract)\nJuly – Aug. 2023 · Biarritz\n\nKitchen runner — Le Libertalia (seasonal contract)\nAug. 2022 · Corsica\n\nCrew member — Five Guys (student job)\nJune – July 2022 · Anglet\n\nSales assistant — Undiz (temporary contract)\nJune 2021 · Anglet\n\nSales assistant — Etam Group (seasonal contract)\nJune – Sept. 2020 · Anglet"
+        "label": "experience",
+        "text": "2026–present — Freelance Designer — ongoing.\nOngoing freelance design work.\n\nmay–jul 2026 — Graphic Design Intern — Zinc & Broccoli, Bengaluru\nBranding, social media creatives, presentations and digital design for clients including Bühler Group, Aetos and Metal Power Analytical.\n\njun–jul 2024 — Creative Design Intern — Greenwood High International School, Bengaluru\nSocial media posts, videos and visual content editing.\n\nLeadership:\n- Design Head — DSGNR, Official Design Club of PES University · 2026–2027\n- Media Head — Meraki, Official Fashion Club of PES University · 2026–2027\n- Design Head — DCOP, Dance Club of PES University · 2026–2027\n\nEducation: PES University, B.Des 2024–2028 · CGPA 9.64",
+        "label_en": "experience",
+        "text_en": "2026–present — Freelance Designer — ongoing.\nOngoing freelance design work.\n\nmay–jul 2026 — Graphic Design Intern — Zinc & Broccoli, Bengaluru\nBranding, social media creatives, presentations and digital design for clients including Bühler Group, Aetos and Metal Power Analytical.\n\njun–jul 2024 — Creative Design Intern — Greenwood High International School, Bengaluru\nSocial media posts, videos and visual content editing.\n\nLeadership:\n- Design Head — DSGNR, Official Design Club of PES University · 2026–2027\n- Media Head — Meraki, Official Fashion Club of PES University · 2026–2027\n- Design Head — DCOP, Dance Club of PES University · 2026–2027\n\nEducation: PES University, B.Des 2024–2028 · CGPA 9.64"
       },
       "hobbies": {
-        "label": "",
-        "text": "liste des choses que j'aime :\n\n- la creation de contenu (sans blague)\n- le dessin\n- le tatouage \n- le sport de façon générale\n- faire les choses avec le coeur\n- j'aime chanter (n'en déplaise à mes proches)\n- pimper mon avatar ",
-        "label_en": "",
-        "text_en": "a list of things I love:\n\n- content creation (no kidding)\n- drawing\n- tattoos\n- boxing, and sport in general\n- doing things with heart\n- singing (much to my loved ones' dismay)\n- pimping my avatar"
+        "label": "interests",
+        "text": "graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music",
+        "label_en": "interests",
+        "text_en": "graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music"
       },
       "content": {
-        "label": "CRÉA DE CONTENU",
-        "text": "Je fais également de la création de contenu à titre personnel, si vous voulez jeter un coup d'oeil :p",
-        "label_en": "CONTENT CREATION",
-        "text_en": "I also create content on a personal basis, if you'd like to take a look :p"
+        "label": "Content Creation",
+        "text": "Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!",
+        "label_en": "Content Creation",
+        "text_en": "Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!"
       }
     },
-    "how": "J'aime dans un premier temps m'imprégner de votre univers, puis explorer ensemble les possibilités créatives qui s'ouvrent à nous. Je crois avant tout aux relations humaines, c'est ce qui guide ma façon de travailler ⋆.𐙚 ̊.",
-    "how_en": "I like to start by soaking up your world, then explore together the creative possibilities that open up to us. Above all, I believe in human relationships: that's what guides the way I work ⋆.𐙚 ̊.",
+    "how": "",
+    "how_en": "",
     "photos": [
-      "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photo-mtmrzisa.jpg",
-      "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photo-mtoabluz0-mtoabmmn.jpg"
+      "/assets/aistudio/Screenshot_2026-12-19_at_2.32.18_AM_db402a56.png"
     ],
     "fonts": {
       "type": "",
@@ -1232,68 +953,25 @@
       "hand": ""
     },
     "social": {
-      "handle": "",
+      "handle": "@sakitopia",
       "platforms": [
         {
           "kind": "instagram",
-          "url": "https://www.instagram.com/cestclair",
-          "followers": "30,7k"
+          "name": "Instagram",
+          "handle": "@sakitopia",
+          "followers": "26.4K",
+          "url": "https://www.instagram.com/sakitopia/"
         },
         {
-          "kind": "tiktok",
-          "url": "https://www.tiktok.com/@cestclairr",
-          "followers": "83,5k"
-        },
-        {
-          "kind": "twitch",
-          "url": "https://www.twitch.tv/cestclairon",
-          "followers": "769"
-        },
-        {
-          "kind": "youtube",
-          "url": "https://www.youtube.com/@cestclairon",
-          "followers": "803"
+          "kind": "linktree",
+          "name": "Linktree",
+          "handle": "linktr.ee/sakitopia",
+          "url": "https://linktr.ee/sakitopia"
         }
       ],
-      "videos": [
-        {
-          "url": "https://www.instagram.com/reels/Da5DqdgMOzE/",
-          "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-videos-mtoat9qr-mtoatare.jpeg",
-          "title": "",
-          "title_en": ""
-        },
-        {
-          "url": "https://www.tiktok.com/@cestclairr/video/7616330203517717782?_r=1&_t=ZG-99TgiSeEW8X",
-          "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-videos-mtob0j5i-mtob0jhl.jpg",
-          "title": "",
-          "title_en": ""
-        },
-        {
-          "url": "https://www.instagram.com/reel/DOWQjGpDMvb/?utm_source=ig_web_copy_link&igsi=NTc4MTIwNjQ2YQ==",
-          "cover": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-videos-mtob2d57-mtob2dkw.jpg",
-          "title": "",
-          "title_en": ""
-        }
-      ],
+      "videos": [],
       "collabs": [],
-      "photos": [
-        {
-          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtob9qd5-mtob9rd0.png",
-          "link": "https://www.instagram.com/p/DbNpS5AjDU9/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
-        },
-        {
-          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtobca1t-mtobcay7.png",
-          "link": "https://www.instagram.com/p/DZS2-hTjN52/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
-        },
-        {
-          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtobd047-mtobd0qy.png",
-          "link": "https://www.instagram.com/p/DVthtB3jIbF/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
-        },
-        {
-          "img": "https://uxawdkq9uvyxt34g.public.blob.vercel-storage.com/covers/about-photos-mtobei9i-mtobejbs.png",
-          "link": "https://www.instagram.com/p/DK7k0IbN65Z/?utm_source=ig_web_copy_link&igsi=MzRlODBiNWFlZA=="
-        }
-      ]
+      "photos": []
     }
   },
   "contact": {
@@ -1302,10 +980,10 @@
     "last": "",
     "title": "OPEN TO FREELANCE ",
     "title_en": "OPEN TO FREELANCE",
-    "email": "sakitopia@gmail.com",
-    "phone": "0695582730",
-    "note": "whatsapp friendly :) . ₊˚ ☎︎₊˚✧ ﾟ.",
-    "note_en": "whatsapp friendly :) . ₊˚ ☎︎₊˚✧ ﾟ.",
+    "email": "sakitopia.co@gmail.com",
+    "phone": "",
+    "note": "",
+    "note_en": "",
     "brand": "SAKITOPIA"
   },
   "updatedAt": "2026-09-07T20:07:25.474Z"

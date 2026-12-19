@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" width="180" height="44" fill="none">
+  <defs>
+    <clipPath id="first-i-dot">
+      <rect x="57" y="0" width="17" height="14.5" />
+    </clipPath>
+  </defs>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;display=swap');
+    .wordmark {
+      font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+  <text x="4" y="33" class="wordmark" font-size="34" font-weight="800" letter-spacing="-1.4" fill="#111111">
+    sak<tspan>ı</tspan>topia
+  </text>
+  <text x="4" y="33" class="wordmark" font-size="34" font-weight="800" letter-spacing="-1.4" fill="#c8231c" clip-path="url(#first-i-dot)">
+    sakitopia
+  </text>
+</svg>

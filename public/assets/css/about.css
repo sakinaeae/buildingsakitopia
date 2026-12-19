@@ -22,9 +22,9 @@
   --cream:       #f7f0e4;                  /* texte sur la fiche rouge */
   --rule:        rgba(60, 90, 150, .16);   /* lignes / quadrillage */
   --shadow-k:    .42;                      /* intensité des ombres portées */
-  --type: 'Special Elite', 'Courier New', Courier, monospace;   /* machine à écrire */
-  --mono: 'IBM Plex Mono', 'Courier New', monospace;            /* lecture */
-  --hand: 'Caveat', 'Segoe Script', cursive;                    /* manuscrit */
+  --type: 'Montserrat', system-ui, -apple-system, sans-serif;   /* bold display */
+  --mono: 'Montserrat', system-ui, -apple-system, sans-serif;   /* crisp body */
+  --hand: 'Montserrat', system-ui, -apple-system, sans-serif;   /* bold italic note */
   /* Hauteur du cadre photo : 410 px à 1440 × 900 ; sur une fenêtre plus basse
      la chemise perd de la hauteur (§5) et le cadre suit, pour que la note et
      le post-it gardent leur place dessous (266 px au plus court). Valeur fixe
@@ -36,7 +36,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: calc(var(--chrome-h) + 22px) 40px 30px;
+  padding: calc(var(--chrome-h) + 22px) 40px 48px;
   overflow-x: clip;
 }
 .about-placeholder { align-self: center; }
@@ -114,15 +114,12 @@
   background-size: 100% 100%, 260px 260px;
   border-radius: 0 8px 8px 0;
   box-shadow: 3px 2px 6px rgba(0, 0, 0, .16);
-  writing-mode: vertical-rl;
-  font: 13px/34px var(--type);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: horizontal-tb;
   color: var(--ink-paper);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Pinces (symboles #ab-bulldog*, #ab-binder), jamais animées (drop-shadow
@@ -134,17 +131,16 @@
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35));
   pointer-events: none;
 }
-/* Grande bulldog dorée : 96 × 72 en « meet » dans 200 × 96 → 128 × 96 visuels,
-   l'anse au-dessus du bord de la chemise, la bouche 68 px dedans. */
+/* Matte-black & chrome wire binder clip gripping the top edge of the kraft folder */
 .folder-clamp {
   left: 50%;
-  top: -28px;
-  width: 200px;
-  height: 96px;
+  top: -34px;
+  width: 96px;
+  height: 92px;
   z-index: 6;
-  color: #d8a93c;
+  color: #18181b;
   transform: translateX(-50%);
-  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35));
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .4));
 }
 
 /* Étiquette dactylographiée, scotchée. */
@@ -164,36 +160,509 @@
 }
 .label-name {
   margin: 0;
-  font: 17px/1.25 var(--type);
-  text-transform: uppercase;
+  font: 900 18px/1.15 var(--type);
+  letter-spacing: -.02em;
+  text-transform: lowercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .label-title {
   margin: 3px 0 0;
-  font: 10.5px/1.4 var(--mono);
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font: 700 10.5px/1.35 var(--mono);
+  letter-spacing: .06em;
+  text-transform: lowercase;
   color: #6d675c;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* ============ Ultra-realistic Washi & Frosted Tape ============ */
 .tape {
   position: absolute;
-  width: 90px;
-  height: 22px;
-  background: rgba(255, 250, 225, .55);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
-  clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+  width: 96px;
+  height: 25px;
+  background-color: rgba(255, 252, 236, 0.58);
+  background-image: 
+    repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(255, 255, 255, 0.12) 4px, rgba(255, 255, 255, 0.12) 5px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 252, 238, 0.62) 20%, rgba(248, 240, 210, 0.42) 50%, rgba(255, 255, 255, 0.55) 75%, rgba(255, 250, 225, 0.48) 100%);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    98.5% 8%, 100% 16%, 98.2% 25%, 100% 33%, 98.5% 42%, 100% 50%,
+    98.2% 58%, 100% 67%, 98.5% 75%, 100% 83%, 98.2% 92%, 100% 100%,
+    0% 100%,
+    1.5% 92%, 0% 83%, 1.8% 75%, 0% 67%, 1.5% 58%, 0% 50%,
+    1.8% 42%, 0% 33%, 1.5% 25%, 0% 16%, 1.8% 8%
+  );
+  box-shadow: 
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 3px 6px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.12));
+}
+.tape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 36%, rgba(255, 255, 255, 0.35) 42%, rgba(255, 255, 255, 0.7) 46%, transparent 52%);
+  pointer-events: none;
+}
+.tape::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 24%;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.2) 65%, transparent);
+  box-shadow: 1px 0 1.5px rgba(0, 0, 0, 0.1);
   pointer-events: none;
 }
 .folder-label .tape { top: -10px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
 
-/* ---- Colonne gauche : photo, tampon, note, post-it ---- */
-.col-left { position: relative; }
+/* ---- Colonne gauche : hanging ID badge + tools icon dock ---- */
+.col-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 22px;
+  gap: 18px;
+}
+
+/* Interactive Draggable Lanyard & Physics ID Card */
+.about-lanyard-stage {
+  position: relative;
+  width: min(100%, 340px);
+  z-index: 8;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.about-lanyard-stage.is-dragging {
+  z-index: 40;
+}
+.about-lanyard-svg {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  width: 340px;
+  height: 160px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+.about-badge-pendulum {
+  position: relative;
+  width: 100%;
+  z-index: 3;
+  transform-origin: 50% 54px;
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
+}
+.about-lanyard-stage.is-dragging .about-badge-pendulum {
+  cursor: grabbing;
+}
+.about-badge-swivel {
+  display: block;
+  margin: 51px auto -12px;
+  width: 56px;
+  height: 46px;
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+.about-badge-holder {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 0;
+  padding: 26px 10px 10px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.3) 35%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.44) 100%);
+  border: 1px solid rgba(90, 95, 105, 0.48);
+  box-shadow: 0 24px 42px -18px rgba(0, 0, 0, 0.48), 0 6px 14px -6px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.72), inset 0 0 18px rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.about-badge-slot {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 56px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 5px;
+  background: rgba(30, 32, 38, 0.52);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+.about-badge-gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(118deg, transparent 28%, rgba(255, 255, 255, 0.46) 40%, rgba(255, 255, 255, 0.1) 47%, transparent 56%);
+}
+/* 3D Front & Back Flipping ID Card */
+.about-badge-flip {
+  position: relative;
+  z-index: 2;
+  perspective: 1300px;
+  cursor: inherit;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.about-badge-flip:focus-visible .about-badge-flip-in {
+  box-shadow: 0 0 0 3px #c8231c;
+  border-radius: 9px;
+}
+.about-badge-flip-in {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1.15, 0.36, 1);
+  border-radius: 8px;
+}
+.about-badge-flip.is-flipped .about-badge-flip-in {
+  transform: rotateY(180deg);
+}
+.about-badge-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.about-badge-card {
+  position: relative;
+  background: #fff;
+  color: #171717;
+  padding: 10px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.about-badge-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 32px;
+  bottom: 28px;
+  width: 96px;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(to bottom, rgba(23, 23, 23, 0.24) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(to bottom, rgba(23, 23, 23, 0.09) 0 1px, transparent 1px 11px);
+  background-size: 12px 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+.about-badge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid #e6e6e2;
+  font: 800 9.5px/1 var(--type);
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: #6d675c;
+}
+.about-badge-id { color: #c8231c; }
+.about-badge-body {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: 1;
+}
+.about-badge-photo {
+  position: relative;
+  flex: none;
+  width: 146px;
+  height: 158px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ececea;
+  box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+.about-badge-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 40%;
+}
+.about-badge-photo-dots {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.about-badge-photo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+}
+.about-badge-photo-dot.is-on { background: #fff; }
+.about-badge-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.about-badge-name {
+  margin: 0;
+  font: 900 22px/1.05 var(--type);
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: #171717;
+}
+.about-badge-role {
+  margin: 0;
+  font: 700 11.5px/1.25 var(--type);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #6d675c;
+}
+.about-badge-barcode {
+  margin-top: 6px;
+  height: 18px;
+  width: 100%;
+  opacity: 0.72;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #171717 0 2px,
+    transparent 2px 4px,
+    #171717 4px 5px,
+    transparent 5px 8px,
+    #171717 8px 11px,
+    transparent 11px 13px
+  );
+}
+.about-badge-foot {
+  margin: 2px -12px 0;
+  padding: 7px 12px;
+  background: #f4f2ec;
+  border-top: 1px solid #e6e4de;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 700 9px/1 var(--type);
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #6d675c;
+}
+.about-badge-flip-hint {
+  font-style: normal;
+  font-weight: 800;
+  color: #c8231c;
+}
+.about-badge-back {
+  transform: rotateY(180deg);
+  background: #171717;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.about-badge-back-head {
+  background: #c8231c;
+  color: #fff;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 900 10px/1 var(--type);
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+}
+.about-badge-back-tag {
+  font-weight: 700;
+  opacity: 0.88;
+}
+.about-badge-back-list {
+  list-style: none;
+  margin: 12px 14px 10px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.about-badge-back-list li {
+  display: grid;
+  gap: 1px;
+}
+.about-badge-back-list span {
+  font: 700 8.5px/1 var(--type);
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.about-badge-back-list a {
+  font: 700 12px/1.25 var(--type);
+  color: #fff;
+  text-decoration: none;
+  word-break: break-all;
+}
+.about-badge-back-list a:hover {
+  text-decoration: underline;
+  color: #ffe2e0;
+}
+.about-badge-back-cv {
+  margin: 0 14px 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #171717;
+  text-align: center;
+  text-decoration: none;
+  font: 800 11px/1 var(--type);
+  letter-spacing: 0.03em;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.about-badge-back-cv:hover {
+  background: #c8231c;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.about-badge-back-foot {
+  margin: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.65);
+}
+.about-badge-back-foot .about-badge-flip-hint {
+  color: #ff8c86;
+}
+
+
+/* Hover-Bulging Icon-Only Tools Dock below the Hanging Card */
+.about-tools-dock {
+  width: min(100%, 304px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  position: relative;
+  z-index: 10;
+}
+.about-tools-label {
+  margin: 0;
+  font: 800 10px/1 var(--type);
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  color: rgba(35, 32, 28, 0.7);
+}
+.about-tools-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: visible;
+}
+.about-tool-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 7px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.22s cubic-bezier(0.22, 1.45, 0.36, 1),
+              box-shadow 0.2s ease,
+              filter 0.18s ease;
+  outline: none;
+  z-index: 1;
+}
+.about-tool-btn.is-fullbleed {
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.24));
+}
+.about-tool-btn.is-fullbleed:hover,
+.about-tool-btn.is-fullbleed:focus-visible {
+  box-shadow: none;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.36));
+}
+.about-tool-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.about-tool-img.is-fullbleed {
+  object-fit: contain;
+  border-radius: 7px;
+}
+.about-tool-img.is-invert {
+  filter: brightness(0) invert(1);
+}
+.about-tool-btn:hover,
+.about-tool-btn:focus-visible {
+  transform: translateY(-7px) scale(1.38);
+  box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.38);
+  z-index: 40;
+}
+.about-tool-tooltip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px) scale(0.92);
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #171717;
+  color: #fff;
+  font: 800 10px/1 var(--type);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+.about-tool-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #171717;
+}
+.about-tool-btn:hover .about-tool-tooltip,
+.about-tool-btn:focus-visible .about-tool-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(0.76);
+}
 
 .photo-frame {
   position: absolute;
@@ -317,7 +786,7 @@
   color: #6d675c;
   font: 11px/1.5 var(--type);
   letter-spacing: .18em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   text-align: center;
 }
 /* Bulldog vert menthe à logo : sa face (y 40–68) chevauche le bord haut du
@@ -331,7 +800,7 @@
   width: 77px;
   height: 58px;
   z-index: 6;
-  color: #93d3b6;
+  color: #18181b;
   transform: translateX(-50%);
 }
 
@@ -340,11 +809,12 @@
    plus long se coupe sur deux lignes plutôt que de rapetisser. */
 .stamp {
   position: absolute;
-  left: 350px;
-  top: 0;
-  width: 90px;
-  height: 90px;
-  z-index: 4;
+  left: auto;
+  right: 4px;
+  top: 8px;
+  width: 80px;
+  height: 80px;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -352,9 +822,9 @@
   border-radius: 50%;
   background: var(--ink-red);
   color: #fff;
-  font: 11px/1.15 var(--type);
-  letter-spacing: 0;
-  text-transform: uppercase;
+  font: 800 9.5px/1.15 var(--type);
+  letter-spacing: .04em;
+  text-transform: lowercase;
   text-align: center;
   overflow: hidden;
   hyphens: auto;
@@ -382,13 +852,13 @@
   margin: 0;
   z-index: 3;
   text-align: right;
-  font: 22px/1.1 var(--hand);
+  font: italic 800 17px/1.2 var(--hand);
   color: var(--ink-red);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transform: rotate(-4deg);
+  transform: rotate(-3deg);
 }
 
 /* Le post-it est un enfant de .folder (après la pile dans le DOM : sur
@@ -420,7 +890,8 @@
 .how-title {
   flex-shrink: 0;
   margin: 0 0 8px;
-  font: 700 26px/1 var(--hand);
+  font: italic 900 21px/1 var(--hand);
+  letter-spacing: -.02em;
 }
 .how-heart {
   width: 20px;
@@ -431,7 +902,7 @@
 .how-text {
   min-height: 0;
   overflow: hidden;
-  font: 12.5px/1.45 var(--mono);
+  font: 700 12px/1.45 var(--mono);
 }
 .how-text p, .how-text ul, .how-text .dated { margin: 0 0 6px; }
 .how-text ul { padding-left: 16px; }
@@ -524,9 +995,9 @@
 .tabs { position: absolute; inset: 0; margin: 0; padding: 0; pointer-events: none; }
 .tab {
   position: absolute;
-  top: 120px;
+  top: 80px;
   height: 41px;                 /* déborde de 1 px sur la fiche : pas de jour */
-  width: 24%;
+  width: 32%;
   margin: 0;
   padding: 0 9px;
   pointer-events: auto;
@@ -535,9 +1006,9 @@
   border-radius: 8px 8px 0 0;
   background: var(--paper);
   color: var(--ink-paper);
-  font: 12px/1 var(--type);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font: 800 12px/1 var(--type);
+  text-transform: lowercase;
+  letter-spacing: .05em;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -548,9 +1019,8 @@
   appearance: none;
 }
 .tab[data-key="desc"]    { left: 0; }
-.tab[data-key="cv"]      { left: 25.33%; background: var(--paper-grid); }
-.tab[data-key="hobbies"] { left: 50.67%; background: var(--paper-sage); }
-.tab[data-key="content"] { left: 76%; background: var(--paper-red); color: var(--cream); }
+.tab[data-key="cv"]      { left: 34%; background: var(--paper-sage); }
+.tab[data-key="contact"] { left: 68%; background: var(--paper-red); color: var(--cream); }
 .tab:not([data-depth="0"]) { filter: brightness(.96); }
 .tab:focus-visible { outline: 2px solid var(--ink-red); outline-offset: 3px; }
 
@@ -558,7 +1028,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 160px;
+  top: 120px;
   bottom: 0;
   border: 1px solid rgba(0, 0, 0, .07);
   border-radius: 3px;
@@ -583,22 +1053,23 @@
 .card[data-key="desc"] {
   background: linear-gradient(90deg, transparent 24px, rgba(200, 52, 44, .35) 24px 25px, transparent 25px), var(--paper);
 }
-.card[data-key="cv"] {
+.card[data-key="tools"] {
   background:
     linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 20px 20px,
     linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 20px 20px,
     var(--paper-grid);
 }
-.card[data-key="hobbies"] { background: var(--paper-sage); }
-.card[data-key="hobbies"] .card-text { background: repeating-linear-gradient(transparent 0 25px, var(--rule) 25px 26px); }
-.card[data-key="hobbies"] .card-text p,
-.card[data-key="hobbies"] .card-text ul { margin-bottom: 26px; }   /* reste calé sur les lignes */
-.card[data-key="content"] {
+.card[data-key="cv"] { background: var(--paper-sage); }
+.card[data-key="cv"] .card-text { background: repeating-linear-gradient(transparent 0 25px, var(--rule) 25px 26px); }
+.card[data-key="cv"] .card-text p,
+.card[data-key="cv"] .card-text ul { margin-bottom: 16px; }
+.card[data-key="contact"] {
   background: var(--paper-red);
   color: var(--cream);
   box-shadow: 0 2px 3px rgba(0, 0, 0, .14), inset 0 0 0 1px rgba(255, 255, 255, .22);
 }
-.card[data-key="content"] .card-title::after { background: var(--cream); }
+.card[data-key="contact"] .card-title { text-transform: none; }
+.card[data-key="contact"] .card-title::after { background: var(--cream); }
 
 .card-body {
   position: absolute;
@@ -617,10 +1088,10 @@
 .card-title {
   position: relative;
   height: 40px;
-  margin: 0 0 12px;
-  font: 20px/40px var(--type);
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  margin: 0 0 14px;
+  font: 900 22px/40px var(--type);
+  text-transform: lowercase;
+  letter-spacing: -.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -630,20 +1101,20 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 48px;
-  height: 2px;
+  width: 52px;
+  height: 3px;
   background: var(--ink-red);
 }
 .card-text {
   max-width: 62ch;
-  font: 14.5px/26px var(--mono);
+  font: 600 13.5px/22px var(--mono);
   overflow-wrap: anywhere;
 }
-.card-text p { margin: 0 0 14px; }
-.card-text ul { margin: 0 0 14px; padding-left: 20px; }
+.card-text p { margin: 0 0 12px; }
+.card-text ul { margin: 0 0 12px; padding-left: 18px; }
 .card-text li { margin: 0; }
 .dated { display: grid; grid-template-columns: 118px 1fr; gap: 0 14px; }
-.dated-when { font-family: var(--type); font-size: 13.5px; letter-spacing: .02em; }
+.dated-when { font-family: var(--type); font-weight: 800; font-size: 13px; letter-spacing: .01em; }
 .card-empty { font-style: italic; opacity: .6; }
 
 /* ---- Hub « créa de contenu » (fiche rouge) : handle, plateformes, tuiles ---- */
@@ -654,12 +1125,12 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px 20px;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 .hub-handle {
   margin: 0;
-  font: 700 38px/1 var(--hand);
-  letter-spacing: .01em;
+  font: italic 900 32px/1 var(--hand);
+  letter-spacing: -.03em;
   overflow-wrap: anywhere;
 }
 .hub-platforms { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
@@ -685,18 +1156,18 @@ a.hub-chip:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px;
 .hub-count span {
   display: block;
   margin-top: 2px;
-  font: 9.5px/1.2 var(--mono);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  opacity: .8;
+  font: 600 9.5px/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: none;
+  opacity: .85;
 }
 .hub-section { margin: 0 0 20px; }
 .hub-section h3 {
-  margin: 0 0 8px;
-  font: 13px/1.2 var(--type);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  opacity: .9;
+  margin: 0;
+  font: 700 12.5px/1.2 var(--type);
+  letter-spacing: .04em;
+  text-transform: none;
+  opacity: .95;
 }
 .hub-grid { display: grid; gap: 10px; }
 .hub-videos .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -751,19 +1222,19 @@ a.hub-tile:focus-visible, a.hub-photo:focus-visible { outline: 2px solid var(--c
   top: 30px;
   width: 64px;
   height: 64px;
-  color: #c8342c;
+  color: #18181b;
   transform: rotate(-90deg);
   opacity: 0;
   transition: opacity .25s .25s;
 }
 .card.is-front .clip-edge { opacity: 1; }
-/* Petite bulldog jaune à pois sur le haut de la fiche CV (à la place du trombone). */
+/* Petite bulldog noire sur le haut de la fiche CV */
 .clip-cv {
   right: 44px;
   top: -14px;
   width: 60px;
   height: 45px;
-  color: #f0c344;
+  color: #18181b;
   transform: rotate(3deg);
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
 }
@@ -839,7 +1310,7 @@ html[data-theme="dark"] .photo-empty { background: #3a3630; color: #bdb6a8; }
   .folder-label { width: 260px; }
   .photo-frame { left: 10px; }
   .photo-dots { left: 10px; width: var(--frame-h); }
-  .stamp { left: 250px; z-index: 6; }
+  .stamp { left: auto; right: 0; top: 4px; width: 72px; height: 72px; font-size: 8.5px; z-index: 6; }
   .note { right: 20px; max-width: 280px; }
   .how-card { left: 40px; width: 260px; }
 }
@@ -866,20 +1337,21 @@ html[data-theme="dark"] .photo-empty { background: #3a3630; color: #bdb6a8; }
    garde la mise en page bureau, dont la chemise est bornée à 600 px de haut
    (.folder-wrap) et le cadre à 266 px (--frame-h) ; au-delà la page défile. */
 @media (max-width: 1000px) {
-  .about-root { padding: calc(var(--chrome-h) + 8px) 12px 40px; }
+  .about-root {
+    padding: calc(var(--chrome-h) + 12px) 14px 40px;
+    overflow-x: clip;
+  }
   .folder-wrap { width: 100%; max-width: 640px; height: auto; }
   .folder {
     position: relative;
     inset: auto;
     display: flex;
     flex-direction: column;
-    padding: 20px 14px 30px;
+    padding: 18px 14px 26px;
   }
-  .folder-back { inset: 6px -6px -6px -6px; }
+  .folder-back { inset: 5px -4px -5px -4px; }
   .folder-side, .folder::before { display: none; }
-  /* Pince réduite (80 × 60 visuels) : sa bouche s'arrête à 30 px, au ras du
-     texte de l'étiquette (20 px de marge + 9 px de padding). */
-  .folder-clamp { width: 130px; height: 60px; top: -30px; }
+  .folder-clamp { width: 72px; height: 68px; top: -25px; }
   .folder-label {
     position: relative;
     left: auto;
@@ -889,24 +1361,28 @@ html[data-theme="dark"] .photo-empty { background: #3a3630; color: #bdb6a8; }
     padding-right: 70px;
     transform: none;
   }
-  /* col-left n'est plus positionnée : le tampon se cale sur le coin du dossier,
-     par-dessus le bout de l'étiquette. */
-  .col-left { position: static; display: flex; flex-direction: column; }
-  /* 72 px (et non 64) : à 8,5 px — le corps téléphone de la spec —
-     « CONFIDENTIEL » fait 61 px, il lui faut 64 px libres pour rester entier. */
+  .col-left {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 38px;
+    margin-bottom: 22px;
+    gap: 16px;
+  }
+  .about-tools-dock { width: 100%; }
+  .about-tools-icons { justify-content: center; }
   .stamp {
     left: auto;
     top: 6px;
     right: 8px;
     width: 72px;
     height: 72px;
-    z-index: 6;               /* par-dessus le bout de l'étiquette */
+    z-index: 6;
     padding: 4px;
     font-size: 8.5px;
   }
   .photo-frame, .note, .how-card { position: relative; left: auto; top: auto; right: auto; bottom: auto; }
-  /* Cadre carré (et non un bandeau de 340 px sur une feuille large) : au plus
-     440 px, centré au-delà. */
   .photo-frame { width: 100%; max-width: 440px; height: 340px; margin: 6px auto 12px; }
   @supports (aspect-ratio: 1) { .photo-frame { height: auto; aspect-ratio: 1; } }
   .photo-print { inset: 18px; padding: 8px; }
@@ -914,96 +1390,181 @@ html[data-theme="dark"] .photo-empty { background: #3a3630; color: #bdb6a8; }
   .clip-photo { width: 76px; height: 57px; top: -36px; left: 50%; }
   .note { max-width: none; margin: 0 10px 12px 0; font-size: 20px; -webkit-line-clamp: 3; transform: rotate(-3deg); }
 
-  .stack { height: auto; display: flex; flex-direction: column; }
-  /* Deux tranches de papier derrière la fiche (à droite et en bas). */
+  /* Notebook stack & flush single-row folder tabs matching desktop style */
+  .stack {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding-right: 8px;
+    padding-bottom: 8px;
+  }
   .stack::before, .stack::after {
     content: '';
     position: absolute;
-    left: 6px;
-    right: -4px;
-    top: 100px;
-    bottom: -5px;
+    left: 5px;
+    right: 4px;
+    top: 44px;
+    bottom: 4px;
     z-index: -1;
-    background: var(--paper);
-    border-radius: 3px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .14);
+    background: var(--paper-sage);
+    border: 1px solid rgba(0, 0, 0, .08);
+    border-radius: 3px 6px 6px 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .14);
   }
-  .stack::after { left: 12px; right: -8px; top: 108px; bottom: -10px; filter: brightness(.97); }
+  .stack::after {
+    left: 9px;
+    right: 0;
+    top: 48px;
+    bottom: 0;
+    z-index: -2;
+    background: var(--paper-red);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, .16);
+  }
+  .stack:has(.card[data-key="cv"].is-front)::before { background: var(--paper); }
+  .stack:has(.card[data-key="cv"].is-front)::after  { background: var(--paper-red); }
+  .stack:has(.card[data-key="contact"].is-front)::before { background: var(--paper-sage); }
+  .stack:has(.card[data-key="contact"].is-front)::after  { background: var(--paper); }
+
   .tabs {
     order: -1;
-    position: static;
+    position: relative;
+    inset: auto;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 5;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin-bottom: 6px;
+    grid-template-columns: 0.72fr 0.96fr 1.32fr;
+    align-items: end;
+    gap: 4px;
+    margin-bottom: -1px;
+    padding: 0;
     pointer-events: auto;
   }
-  .tab {
-    position: static;
+  .tab,
+  .tab[data-key="desc"],
+  .tab[data-key="cv"],
+  .tab[data-key="contact"] {
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
     width: auto;
-    height: 40px;
-    z-index: auto;
-    border-radius: 8px;
-    border-bottom: 1px solid rgba(0, 0, 0, .09);
-    font-size: 11.5px;
+    min-width: 0;
+    height: 36px;
+    padding: 0 6px;
+    z-index: 3;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid rgba(0, 0, 0, .09);
+    border-bottom: none;
+    font-size: 10.5px;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, .06);
     transform: none !important;
     animation: none !important;
   }
-  .tab[aria-selected="true"] { box-shadow: 0 3px 8px rgba(0, 0, 0, .18); filter: none; }
-  .tab[aria-selected="false"] { filter: brightness(.94); box-shadow: inset 0 -5px 8px -6px rgba(0, 0, 0, .35); }
+  .tab[aria-selected="true"],
+  .tab[data-key="desc"][aria-selected="true"],
+  .tab[data-key="cv"][aria-selected="true"],
+  .tab[data-key="contact"][aria-selected="true"] {
+    height: 41px;
+    padding-bottom: 1px;
+    z-index: 6;
+    filter: none;
+    box-shadow: 0 -3px 8px rgba(0, 0, 0, .09);
+  }
+  .tab[data-key="contact"][aria-selected="true"] {
+    border-color: rgba(255, 255, 255, .22);
+    border-bottom: none;
+  }
+  .tab[aria-selected="false"] {
+    filter: brightness(.93);
+    box-shadow: inset 0 -4px 7px -5px rgba(0, 0, 0, .28);
+  }
 
   .card:not(.is-front) { display: none; }
   .card.is-front, .card.is-front.lifting {
     position: relative;
+    inset: auto;
     left: auto;
     right: auto;
     top: auto;
     bottom: auto;
     min-height: 240px;
-    z-index: auto;
+    border-radius: 0 6px 6px 6px;
+    z-index: 4;
     transform: none !important;
     animation: abCardIn .24s ease both;
     animation-delay: 0s;
     will-change: auto;
   }
+  .card[data-key="desc"].is-front {
+    border-radius: 0 6px 6px 6px;
+    background: linear-gradient(90deg, transparent 14px, rgba(200, 52, 44, .32) 14px 15px, transparent 15px), var(--paper);
+  }
+  .card[data-key="cv"].is-front {
+    border-radius: 6px;
+  }
+  .card[data-key="contact"].is-front {
+    border-radius: 6px 0 6px 6px;
+  }
   .card-body {
     position: static;
-    padding: 22px 18px 24px;
+    padding: 20px 16px 22px;
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .card-text { font-size: 14.5px; max-width: none; }
-  .dated { grid-template-columns: 96px 1fr; }
-  .hub-handle { font-size: 32px; }
-  /* Bouche 14 px dans la fiche (< 18 px de padding) : elle ne mord pas le titre. */
-  .clip-edge { left: -25px; top: 26px; width: 46px; height: 46px; }
-  .clip-cv { right: 18px; top: -8px; width: 48px; height: 36px; }
-
-  .how-card {
-    width: calc(100% - 16px);
-    max-width: 420px;
-    min-height: 120px;
-    max-height: none;
-    margin: 26px 0 0 4px;
-    transform: rotate(1.5deg);
+  .card[data-key="desc"] .card-body {
+    padding-left: 26px;
   }
-  .how-card:hover { transform: rotate(1.5deg); }
-  .how-text { overflow: visible; }
-  .how-text.scrolls { -webkit-mask-image: none; mask-image: none; }
-  .sticker-heart { top: -16px; right: -6px; width: 44px; height: 41px; }
-  .sticker-star { right: -10px; bottom: -22px; width: 52px; height: 52px; }
+  .card-title {
+    height: auto;
+    line-height: 1.2;
+    padding-bottom: 10px;
+    margin: 0 0 14px;
+    font-size: 20px;
+    white-space: normal;
+  }
+  .card-text { font-size: 14px; max-width: none; }
+  .dated { grid-template-columns: 96px 1fr; }
+  .hub-handle { font-size: 28px; }
+  .clip-edge { display: none; }
+  .clip-cv { right: 16px; top: -8px; width: 46px; height: 34px; }
+
+  .about-badge-photo { width: 112px; height: 124px; }
+  .about-badge-name { font-size: 18px; }
+  .about-tool-btn { width: 38px; height: 38px; }
 }
 @keyframes abCardIn { from { opacity: 0; transform: translateY(8px); } }
-/* Téléphone (sous 600 px) : le handle sur sa ligne, les quatre chips dessous ;
-   tuiles 9:16 par deux, photos par trois, collabs pleine largeur. */
 @media (max-width: 599px) {
-  .hub-head { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .hub-platforms { margin-left: 0; }
-  /* Quatre chips sur une ligne dans 302 px : 4 × 64 + 3 × 6. */
-  .hub-chip { min-width: 60px; padding: 7px 4px 5px; }
-  .hub-count { font-size: 12px; }
-  .hub-count span { font-size: 8px; letter-spacing: .04em; }
+  .about-root { padding-left: 10px; padding-right: 10px; }
+  .folder { padding: 16px 12px 24px; }
+  .tab,
+  .tab[data-key="desc"],
+  .tab[data-key="cv"],
+  .tab[data-key="contact"] {
+    font-size: 10px;
+    padding: 0 4px;
+    letter-spacing: 0;
+  }
+  .hub-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  .hub-platforms {
+    margin-left: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hub-chip { min-width: 0; padding: 9px 8px 8px; }
+  .hub-count { font-size: 12.5px; }
+  .hub-count span { font-size: 9px; letter-spacing: .04em; }
   .hub-videos .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-photos .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hub-collab .hub-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1011,4 +1572,152 @@ html[data-theme="dark"] .photo-empty { background: #3a3630; color: #bdb6a8; }
 
 @media (prefers-reduced-motion: reduce) {
   .about-root * { transition-duration: 0s !important; animation: none !important; }
+}
+
+/* ============ Tools & Apps Grid inside Notebook ============ */
+.tools-group { margin: 0 0 14px; }
+.tools-group:last-child { margin-bottom: 0; }
+.tools-group-title {
+  margin: 0 0 8px;
+  font: 800 10.5px/1.2 var(--type);
+  letter-spacing: .12em;
+  text-transform: lowercase;
+  color: rgba(35, 32, 28, .62);
+}
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.tool-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(35, 32, 28, .12);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.tool-tile:hover {
+  transform: translateY(-2px);
+  background: #fff;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .28);
+}
+.tool-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  font: 900 13px/1 var(--type);
+  letter-spacing: -.03em;
+}
+.tool-name {
+  font: 700 10px/1.15 var(--type);
+  color: var(--ink-paper);
+  text-align: center;
+  letter-spacing: -.01em;
+}
+
+/* ============ Contact Sheet (Red Notebook Card) ============ */
+.contact-sheet-open {
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .24);
+}
+.contact-sheet-kicker {
+  margin: 0 0 6px;
+  font: 800 10.5px/1.2 var(--type);
+  letter-spacing: .12em;
+  text-transform: lowercase;
+  color: rgba(255, 255, 255, .78);
+}
+.contact-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.contact-email-link {
+  font: 900 clamp(17px, 2.2vw, 24px)/1.15 var(--type);
+  letter-spacing: -.02em;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 2px solid rgba(255, 255, 255, .7);
+  padding-bottom: 2px;
+  overflow-wrap: anywhere;
+  transition: border-color .15s ease, opacity .15s ease;
+}
+.contact-email-link:hover {
+  border-color: #fff;
+  opacity: .92;
+}
+.contact-copy-btn {
+  padding: 5px 10px;
+  border: 1.5px solid rgba(255, 255, 255, .75);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font: 800 10px/1 var(--type);
+  letter-spacing: .1em;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.contact-copy-btn:hover {
+  background: #fff;
+  color: #c9463d;
+}
+.contact-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.contact-social-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .14);
+  border: 1.5px solid rgba(255, 255, 255, .36);
+  color: #fff;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease, transform .16s ease;
+}
+.contact-social-card:hover {
+  background: #fff;
+  color: #c9463d;
+  transform: translateY(-2px);
+}
+.contact-social-card svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.contact-social-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.contact-social-name {
+  font: 800 12px/1.15 var(--type);
+  letter-spacing: -.01em;
+}
+.contact-social-handle {
+  font: 700 10px/1.2 var(--type);
+  opacity: .8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .contact-social-grid { grid-template-columns: 1fr; }
+  .tools-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
 }

@@ -26,17 +26,14 @@
   /* Rien ne doit se comprimer pour tenir : ce qui dépasse défile. */
   .divider-content > * { flex-shrink: 0; }
 
-  /* Croix : dans le flux, en tête, mais collante — elle reste en haut de la
-     zone quand le contenu défile dessous (site.css lui donne déjà ses 44 px de
-     cible tactile ; top: 0 se mesure depuis le padding de la zone, soit 8 px).
-     Marge basse négative : la rangée d'onglets, ou le panneau, monte à sa
-     hauteur ; la rangée lui laisse la place à droite. */
+  /* Close button sits naturally beside the heading inside .divider-header-row */
   .divider-close {
-    position: sticky;
-    top: 0;
+    position: relative;
+    top: auto;
     right: auto;
-    align-self: flex-end;
-    margin: 0 0 -44px;
+    align-self: center;
+    margin: 0;
+    z-index: 6;
   }
 
   /* Onglets de projet : une seule rangée qui défile en largeur (comme les

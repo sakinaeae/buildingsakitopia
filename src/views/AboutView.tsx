@@ -1,44 +1,52 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { AboutData, Language } from '../types';
+import { TOOL_GROUPS } from '../components/ToolIcons';
+import { SOCIAL_LINKS } from '../components/Footer';
+import { SakitopiaLogo } from '../components/SakitopiaLogo';
+import { LanyardBadge } from '../components/LanyardBadge';
+
+export type AboutCardKey = 'desc' | 'cv' | 'contact';
 
 interface AboutViewProps {
   about: AboutData;
   lang: Language;
-  onOpenVideo?: (url: string, title?: string) => void;
+  requestedTab?: AboutCardKey | null;
+  tabRequestKey?: number;
 }
 
-type CardKey = 'desc' | 'cv' | 'hobbies' | 'content';
-const KEYS: CardKey[] = ['desc', 'cv', 'hobbies', 'content'];
+const KEYS: AboutCardKey[] = ['desc', 'cv', 'contact'];
+const ALL_TOOLS = TOOL_GROUPS.flatMap((group) => group.items);
 
-const DATED_REGEX = /^(\d{4}(?:\s*[—–-]\s*(?:\d{4}|auj\.?|aujourd'hui|now))?)\s*[—–-]\s+(.+)$/i;
+const DATED_REGEX = /^(\d{4}(?:\s*[—–-]\s*(?:\d{4}|auj\.?|aujourd'hui|now|present))?)\s*[—–-]\s+(.+)$/i;
 const BULLET_REGEX = /^[-•](?:\s+|$)/;
 
-const PALETTE_MAIN = ['#e65c53', '#3d7ea6', '#729b79', '#d9a74a', '#8a6bb1', '#df7e51'];
-
-export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }) => {
-  const [order, setOrder] = useState<CardKey[]>(() => {
+export const AboutView: React.FC<AboutViewProps> = ({
+  about,
+  lang,
+  requestedTab,
+  tabRequestKey,
+}) => {
+  const [order, setOrder] = useState<AboutCardKey[]>(() => {
+    if (requestedTab && KEYS.includes(requestedTab)) {
+      return [requestedTab, ...KEYS.filter(k => k !== requestedTab)];
+    }
     try {
-      const wanted = new URLSearchParams(window.location.search).get('tab') as CardKey | null;
+      const wanted = new URLSearchParams(window.location.search).get('tab') as AboutCardKey | null;
       if (wanted && KEYS.includes(wanted)) {
         return [wanted, ...KEYS.filter(k => k !== wanted)];
       }
     } catch {}
     return [...KEYS];
   });
-
   const [curPhoto, setCurPhoto] = useState(0);
-  const [leavingPhoto, setLeavingPhoto] = useState<number | null>(null);
-  const [liftingKey, setLiftingKey] = useState<CardKey | null>(null);
+  const [liftingKey, setLiftingKey] = useState<AboutCardKey | null>(null);
   const [liftOrigin, setLiftOrigin] = useState<{ x0: number; y0: number }>({ x0: 0, y0: 0 });
-  const [raisedKey, setRaisedKey] = useState<CardKey | null>(null);
-  const [bigHowOpen, setBigHowOpen] = useState(false);
-  const [bigHowIn, setBigHowIn] = useState(false);
+  const [raisedKey, setRaisedKey] = useState<AboutCardKey | null>(null);
   const [entering, setEntering] = useState(true);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const folderRef = useRef<HTMLDivElement | null>(null);
   const leftRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef<HTMLElement | null>(null);
   const liftTimerRef = useRef<number | null>(null);
 
   // Photos list
@@ -61,96 +69,40 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
     return () => clearTimeout(timer);
   }, []);
 
-  // Fit frame calculation
-  const updateFitFrame = useCallback(() => {
-    const root = rootRef.current;
-    const folderEl = folderRef.current;
-    const leftEl = leftRef.current;
-    const frameEl = frameRef.current;
-
-    if (!root || !folderEl || !leftEl || !frameEl) return;
-    if (window.innerWidth <= 1000) {
-      root.style.removeProperty('--frame-h');
-      root.style.removeProperty('--how-gap');
-      return;
-    }
-
-    const fcs = getComputedStyle(folderEl);
-    const innerH = folderEl.clientHeight - (parseFloat(fcs.paddingTop) || 0) - (parseFloat(fcs.paddingBottom) || 0);
-    const frameLeft = parseFloat(getComputedStyle(frameEl).left) || 20;
-    const colTop = leftEl.offsetTop || 0;
-    const noteEl = leftEl.querySelector('.note') as HTMLElement | null;
-    const howGap = colTop + 36 + (noteEl ? noteEl.offsetHeight + 12 : 26);
-    const byW = leftEl.clientWidth - frameLeft - 10;
-    const byH = colTop + innerH + 30 - howGap - 150;
-    const size = Math.round(Math.max(266, Math.min(440, byW, byH)));
-
-    root.style.setProperty('--frame-h', `${size}px`);
-    root.style.setProperty('--how-gap', `${howGap}px`);
+  // Cleanup lift timer on unmount
+  useEffect(() => {
+    return () => {
+      if (liftTimerRef.current) clearTimeout(liftTimerRef.current);
+    };
   }, []);
 
-  useEffect(() => {
-    updateFitFrame();
-    window.addEventListener('resize', updateFitFrame);
-    return () => window.removeEventListener('resize', updateFitFrame);
-  }, [updateFitFrame]);
-
   // Handle Tab Select
-  const handleSelectTab = (key: CardKey) => {
-    const d0 = order.indexOf(key);
-    if (d0 <= 0) return; // already front
+  const handleSelectTab = useCallback((key: AboutCardKey) => {
+    setOrder(prev => {
+      const d0 = prev.indexOf(key);
+      if (d0 <= 0) return prev;
 
-    const x0 = 4 * d0;
-    const y0 = -40 * d0;
-    setLiftOrigin({ x0, y0 });
-    setLiftingKey(key);
-    setRaisedKey(null);
+      const x0 = 4 * d0;
+      const y0 = -40 * d0;
+      setLiftOrigin({ x0, y0 });
+      setLiftingKey(key);
+      setRaisedKey(null);
 
-    const newOrder = [key, ...order.filter(k => k !== key)];
-    setOrder(newOrder);
+      if (liftTimerRef.current) clearTimeout(liftTimerRef.current);
+      liftTimerRef.current = window.setTimeout(() => {
+        setLiftingKey(null);
+      }, 480);
 
-    if (liftTimerRef.current) clearTimeout(liftTimerRef.current);
-    liftTimerRef.current = window.setTimeout(() => {
-      setLiftingKey(null);
-    }, 480);
-  };
+      return [key, ...prev.filter(k => k !== key)];
+    });
+  }, []);
 
-  // Photo switching
-  const nextPhoto = () => {
-    if (photos.length <= 1) return;
-    const leaving = curPhoto;
-    setLeavingPhoto(leaving);
-    setCurPhoto(prev => (prev + 1) % photos.length);
-    setTimeout(() => {
-      setLeavingPhoto(null);
-    }, 450);
-  };
-
-  const goToPhoto = (idx: number) => {
-    if (idx === curPhoto || photos.length <= 1) return;
-    if (idx === (curPhoto + 1) % photos.length) {
-      nextPhoto();
-    } else {
-      setCurPhoto(idx);
-    }
-  };
-
-  // How overlay animation
+  // React to external tab navigation (e.g. clicking Contact in Header or Footer)
   useEffect(() => {
-    if (bigHowOpen) {
-      const t = setTimeout(() => setBigHowIn(true), 20);
-      const onKey = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setBigHowOpen(false);
-      };
-      window.addEventListener('keydown', onKey);
-      return () => {
-        clearTimeout(t);
-        window.removeEventListener('keydown', onKey);
-      };
-    } else {
-      setBigHowIn(false);
+    if (requestedTab && KEYS.includes(requestedTab)) {
+      handleSelectTab(requestedTab);
     }
-  }, [bigHowOpen]);
+  }, [requestedTab, tabRequestKey, handleSelectTab]);
 
   // Text Formatter
   const renderFormattedText = (text: string) => {
@@ -230,31 +182,89 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
     return nodes;
   };
 
-  const name = about.name || 'SAKITOPIA';
-  const title = lang === 'fr' ? (about.title || '') : (about.title_en || about.title || '');
-  const stampText = lang === 'fr' ? (about.stamp || 'PRESQUE CONFIDENTIEL') : (about.stamp_en || about.stamp || 'ALMOST CONFIDENTIAL');
-  const noteText = lang === 'fr' ? (about.note || '') : (about.note_en || about.note || '');
-  const howText = lang === 'fr' ? (about.how || '') : (about.how_en || about.how || '');
+  const name = 'Sakina Ali';
+  const badgeRole = lang === 'fr' ? 'Designer' : 'Designer';
 
-  const defaultTabLabels: Record<CardKey, { fr: string; en: string }> = {
-    desc: { fr: 'Description de moi', en: 'About me' },
-    cv: { fr: 'CV / Exp pro', en: 'CV / Experience' },
-    hobbies: { fr: 'Hobbies', en: 'Hobbies' },
-    content: { fr: 'Créa de contenu', en: 'Content creation' },
+  const defaultTabLabels: Record<AboutCardKey, { fr: string; en: string }> = {
+    desc: { fr: 'à propos', en: 'about' },
+    cv: { fr: 'parcours', en: 'experience' },
+    contact: { fr: 'création de contenu', en: 'content creation' },
   };
 
-  const getCardLabel = (key: CardKey) => {
-    const c = about.cards?.[key];
-    const custom = lang === 'fr' ? (c?.label || '') : (c?.label_en || c?.label || '');
-    return custom || defaultTabLabels[key][lang];
+  const getCardLabel = (key: AboutCardKey) => defaultTabLabels[key][lang];
+
+  const getCardText = (key: AboutCardKey) => {
+    if (key === 'desc') {
+      const c = about.cards?.desc;
+      return lang === 'fr' ? (c?.text || '') : (c?.text_en || c?.text || '');
+    }
+    if (key === 'cv') {
+      const c = about.cards?.cv;
+      return lang === 'fr' ? (c?.text || '') : (c?.text_en || c?.text || '');
+    }
+    return '';
   };
 
-  const getCardText = (key: CardKey) => {
-    const c = about.cards?.[key];
-    return lang === 'fr' ? (c?.text || '') : (c?.text_en || c?.text || '');
-  };
+  const interestChips = [
+    'graphic design',
+    'brand design',
+    'visual design',
+    'illustration',
+    'packaging design',
+    'interaction design',
+    'UX design',
+    'UI/UX',
+    'art',
+    'music',
+  ];
 
-  const social = about.social;
+  const experiences = [
+    {
+      period: '2026–present',
+      role: 'Freelance Designer — ongoing.',
+      desc: 'Ongoing freelance design work.',
+    },
+    {
+      period: 'may–jul 2026',
+      role: 'Graphic Design Intern — Zinc & Broccoli, Bengaluru',
+      desc: 'Branding, social media creatives, presentations and digital design for clients including Bühler Group, Aetos and Metal Power Analytical.',
+    },
+    {
+      period: 'jun–jul 2024',
+      role: 'Creative Design Intern — Greenwood High International School, Bengaluru',
+      desc: 'Social media posts, videos and visual content editing.',
+    },
+  ];
+
+  const leadership = [
+    {
+      prefix: 'Design Head — ',
+      club: 'DSGNR',
+      url: 'https://www.instagram.com/dsgnr_pesu/',
+      handle: '@dsgnr_pesu',
+      suffix: ', Official Design Club of PES University · 2026–2027',
+    },
+    {
+      prefix: 'Media Head — ',
+      club: 'Meraki',
+      url: 'https://www.instagram.com/pesumeraki/',
+      handle: '@pesumeraki',
+      suffix: ', Official Fashion Club of PES University · 2026–2027',
+    },
+    {
+      prefix: 'Design Head — ',
+      club: 'DCOP',
+      url: 'https://www.instagram.com/danceclubofpes/',
+      handle: '@danceclubofpes',
+      suffix: ', Dance Club of PES University · 2026–2027',
+    },
+  ];
+
+  const instaHighlights = [
+    { label: 'days', img: '/assets/img/insta/highlight-days.png' },
+    { label: 'postcarded', img: '/assets/img/insta/highlight-postcarded.png' },
+    { label: 'starred', img: '/assets/img/insta/highlight-starred.png' },
+  ];
 
   return (
     <main className="about-root" id="about-root" ref={rootRef}>
@@ -262,181 +272,240 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
         {/* SVG Global Definitions */}
         <svg className="about-defs" width="0" height="0" aria-hidden="true" focusable="false">
           <defs>
-            <linearGradient id="ab-shade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity=".45" />
-              <stop offset=".5" stopColor="#fff" stopOpacity=".06" />
-              <stop offset="1" stopColor="#000" stopOpacity=".32" />
-            </linearGradient>
-            <linearGradient id="ab-roll" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#000" stopOpacity=".18" />
-              <stop offset=".3" stopColor="#fff" stopOpacity=".55" />
-              <stop offset="1" stopColor="#000" stopOpacity=".42" />
+            {/* Cylindrical Brushed Chrome (horizontal/vertical barrels & wires) */}
+            <linearGradient id="ab-chrome-v" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1b1e23" />
+              <stop offset="14%" stopColor="#697382" />
+              <stop offset="28%" stopColor="#f8fafc" />
+              <stop offset="40%" stopColor="#cbd3dd" />
+              <stop offset="58%" stopColor="#586170" />
+              <stop offset="76%" stopColor="#9aa4b2" />
+              <stop offset="88%" stopColor="#e2e7ee" />
+              <stop offset="100%" stopColor="#262b33" />
             </linearGradient>
             <linearGradient id="ab-chrome" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#f4f6f8" />
-              <stop offset=".5" stopColor="#9ba2a9" />
-              <stop offset="1" stopColor="#e2e6e9" />
+              <stop offset="0%" stopColor="#eef2f6" />
+              <stop offset="18%" stopColor="#b9c2ce" />
+              <stop offset="34%" stopColor="#616a78" />
+              <stop offset="50%" stopColor="#ffffff" />
+              <stop offset="66%" stopColor="#4c5563" />
+              <stop offset="84%" stopColor="#c9d1dc" />
+              <stop offset="100%" stopColor="#f5f7fa" />
             </linearGradient>
-            <pattern id="ab-dots" width="12" height="12" patternUnits="userSpaceOnUse">
-              <circle cx="3" cy="3" r="2.1" fill="#fff" fillOpacity=".9" />
-              <circle cx="9" cy="9" r="2.1" fill="#fff" fillOpacity=".9" />
-            </pattern>
+            <linearGradient id="ab-chrome-h" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#3c434f" />
+              <stop offset="16%" stopColor="#cfd6df" />
+              <stop offset="32%" stopColor="#ffffff" />
+              <stop offset="52%" stopColor="#86909e" />
+              <stop offset="72%" stopColor="#dce2ea" />
+              <stop offset="86%" stopColor="#6b7482" />
+              <stop offset="100%" stopColor="#2c313a" />
+            </linearGradient>
+            {/* Matte Powder-Coated Black Steel Body */}
+            <linearGradient id="ab-gunmetal-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3a3d45" />
+              <stop offset="10%" stopColor="#1e2026" />
+              <stop offset="42%" stopColor="#2b2e36" />
+              <stop offset="74%" stopColor="#16171c" />
+              <stop offset="92%" stopColor="#0f1014" />
+              <stop offset="100%" stopColor="#282a30" />
+            </linearGradient>
+            <linearGradient id="ab-gunmetal-roll" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0a0b0e" />
+              <stop offset="18%" stopColor="#4e5360" />
+              <stop offset="30%" stopColor="#8c93a3" />
+              <stop offset="48%" stopColor="#292c34" />
+              <stop offset="78%" stopColor="#14151a" />
+              <stop offset="90%" stopColor="#3e424d" />
+              <stop offset="100%" stopColor="#090a0c" />
+            </linearGradient>
+            <linearGradient id="ab-gunmetal-handle" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#4c515c" />
+              <stop offset="28%" stopColor="#23262d" />
+              <stop offset="52%" stopColor="#3b3f49" />
+              <stop offset="78%" stopColor="#18191f" />
+              <stop offset="100%" stopColor="#2b2e35" />
+            </linearGradient>
+            <linearGradient id="ab-jaw-shadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#000" stopOpacity=".5" />
+              <stop offset="100%" stopColor="#000" stopOpacity="0" />
+            </linearGradient>
+            <radialGradient id="ab-bead" cx="34%" cy="30%" r="65%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="28%" stopColor="#dce2e8" />
+              <stop offset="68%" stopColor="#758090" />
+              <stop offset="100%" stopColor="#313740" />
+            </radialGradient>
+            <radialGradient id="ab-rivet" cx="35%" cy="32%" r="65%">
+              <stop offset="0%" stopColor="#f8fafc" />
+              <stop offset="45%" stopColor="#8c96a4" />
+              <stop offset="85%" stopColor="#343a44" />
+              <stop offset="100%" stopColor="#1b1e24" />
+            </radialGradient>
+            <linearGradient id="ab-enamel-red" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ff6b61" />
+              <stop offset="32%" stopColor="#e22c24" />
+              <stop offset="76%" stopColor="#aa1510" />
+              <stop offset="100%" stopColor="#6c0a07" />
+            </linearGradient>
+            <filter id="ab-soft-shadow" x="-20%" y="-20%" width="140%" height="160%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.4" floodColor="#000" floodOpacity="0.42" />
+            </filter>
 
-            {/* Bulldog Standard Clip */}
+            {/* Photorealistic Stamped Matte-Black Bulldog Clip */}
             <symbol id="ab-bulldog" viewBox="0 0 96 72" overflow="visible">
-              <g fill="currentColor">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
+              {/* Contact shadow on paper under jaws */}
+              <path d="M8 65 L88 65 L90 71 Q48 74 6 71 Z" fill="url(#ab-jaw-shadow)" />
+
+              {/* Inner coiled steel spring visible behind hinge notches */}
+              <g stroke="url(#ab-chrome-v)" strokeWidth="2.2" fill="none">
+                <path d="M21 31 V42 M24.5 31 V42 M28 31 V42" />
+                <path d="M68 31 V42 M71.5 31 V42 M75 31 V42" />
               </g>
-              <g fill="url(#ab-shade)">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="none" stroke="rgba(0,0,0,.28)">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="currentColor">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <path fill="none" stroke="rgba(0,0,0,.3)" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              <g fill="currentColor">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <rect x="4.5" y="40.5" width="87" height="27" rx="3" fill="none" stroke="rgba(0,0,0,.3)" />
-              <g fill="currentColor">
-                <rect x="4" y="33" width="88" height="11" rx="5" />
-              </g>
-              <g fill="url(#ab-roll)">
-                <rect x="4" y="33" width="88" height="11" rx="5" />
-              </g>
-              <rect x="4.5" y="33.5" width="87" height="10" rx="5" fill="none" stroke="rgba(0,0,0,.3)" />
-              <path d="M5 44.5h86" stroke="rgba(0,0,0,.28)" />
-              <rect x="9" y="46" width="78" height="1.6" rx=".8" fill="#fff" fillOpacity=".5" />
+
+              {/* Sculpted Stamped Upper Handle with Punched Teardrop Hanging Hole */}
+              <path
+                fillRule="evenodd"
+                d="M31 40 C30 22 33 6 48 6 C63 6 66 22 65 40 Z M48 11.5 A4.6 5.2 0 1 0 48 21.9 A4.6 5.2 0 1 0 48 11.5 Z"
+                fill="url(#ab-gunmetal-handle)"
+                stroke="#0c0d10"
+                strokeWidth="1.1"
+                strokeLinejoin="round"
+              />
+              {/* Beveled metallic rim highlight along upper arch & punched hole */}
+              <path
+                d="M32.5 34 C32 20 35 7.5 48 7.5 C61 7.5 64 20 63.5 34"
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity="0.28"
+                strokeWidth="1"
+              />
+              <ellipse cx="48" cy="16.7" rx="4.9" ry="5.5" fill="none" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="0.8" />
+              {/* Embossed shoulder ridge on handle */}
+              <path d="M36 28 Q48 24 60 28" fill="none" stroke="#000" strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M36 29.4 Q48 25.4 60 29.4" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="0.9" strokeLinecap="round" />
+
+              {/* Rear Curved Steel Wing Ears (tucked seamlessly into hinge barrel) */}
+              <path
+                d="M14 39 C13 28 16 24 21 24 L29 26 L30 39 Z"
+                fill="url(#ab-chrome-h)"
+                stroke="#181b21"
+                strokeWidth="0.9"
+              />
+              <path
+                d="M82 39 C83 28 80 24 75 24 L67 26 L66 39 Z"
+                fill="url(#ab-chrome-h)"
+                stroke="#181b21"
+                strokeWidth="0.9"
+              />
+
+              {/* Tapered Flared Spring-Steel Jaw Plate */}
+              <path
+                d="M6 41 L90 41 L93 64 Q93 68 88 68 L8 68 Q3 68 3 64 Z"
+                fill="url(#ab-gunmetal-body)"
+                stroke="#0b0c0f"
+                strokeWidth="1.1"
+              />
+              {/* Soft diagonal metallic sheen across front jaw */}
+              <path
+                d="M7 42 L56 42 L44 67 L5 67 Z"
+                fill="#ffffff"
+                fillOpacity="0.055"
+              />
+              {/* Stamped horizontal grip ridges near clamping edge */}
+              <line x1="9" y1="57" x2="87" y2="57" stroke="#000" strokeOpacity="0.55" strokeWidth="1.3" />
+              <line x1="9" y1="58.2" x2="87" y2="58.2" stroke="#fff" strokeOpacity="0.16" strokeWidth="0.7" />
+              <line x1="9" y1="62" x2="87" y2="62" stroke="#000" strokeOpacity="0.6" strokeWidth="1.4" />
+              <line x1="9" y1="63.3" x2="87" y2="63.3" stroke="#fff" strokeOpacity="0.18" strokeWidth="0.8" />
+              {/* Crisp bottom clamping edge highlight */}
+              <path d="M8 66.8 L88 66.8" stroke="#ffffff" strokeOpacity="0.24" strokeWidth="0.9" strokeLinecap="round" />
+
+              {/* Cylindrical Rolled Hinge Barrel */}
+              <rect
+                x="4"
+                y="33"
+                width="88"
+                height="11.5"
+                rx="5.5"
+                fill="url(#ab-gunmetal-roll)"
+                stroke="#0a0b0e"
+                strokeWidth="1"
+              />
+              {/* Specular reflection line along barrel */}
+              <rect x="8" y="35.6" width="80" height="1.8" rx="0.9" fill="#ffffff" fillOpacity="0.45" />
+              <rect x="8" y="41.4" width="80" height="1.1" rx="0.55" fill="#000000" fillOpacity="0.55" />
+
+              {/* Turned Chrome Rivet End Caps on Hinge Axis */}
+              <circle cx="9.5" cy="38.8" r="2.7" fill="url(#ab-rivet)" stroke="#0e1014" strokeWidth="0.7" />
+              <circle cx="86.5" cy="38.8" r="2.7" fill="url(#ab-rivet)" stroke="#0e1014" strokeWidth="0.7" />
             </symbol>
 
-            {/* Bulldog Clip with Dots Pattern */}
-            <symbol id="ab-bulldog-dots" viewBox="0 0 96 72" overflow="visible">
-              <g fill="currentColor">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="none" stroke="rgba(0,0,0,.28)">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="currentColor">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <g fill="url(#ab-dots)">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <path fill="none" stroke="rgba(0,0,0,.3)" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              <g fill="currentColor">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <g fill="url(#ab-dots)">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <rect x="4.5" y="40.5" width="87" height="27" rx="3" fill="none" stroke="rgba(0,0,0,.3)" />
-              <g fill="currentColor">
-                <rect x="4" y="33" width="88" height="11" rx="5" />
-              </g>
-              <g fill="url(#ab-roll)">
-                <rect x="4" y="33" width="88" height="11" rx="5" />
-              </g>
-              <rect x="4.5" y="33.5" width="87" height="10" rx="5" fill="none" stroke="rgba(0,0,0,.3)" />
-              <path d="M5 44.5h86" stroke="rgba(0,0,0,.28)" />
-              <rect x="9" y="46" width="78" height="1.6" rx=".8" fill="#fff" fillOpacity=".5" />
-            </symbol>
-
-            {/* Bulldog Clip with Stamped White Logo */}
-            <symbol id="ab-bulldog-logo" viewBox="0 0 96 72" overflow="visible">
-              <g fill="currentColor">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="none" stroke="rgba(0,0,0,.28)">
-                <rect x="11" y="22" width="17" height="16" rx="2.5" transform="rotate(-14 19.5 30)" />
-                <rect x="68" y="22" width="17" height="16" rx="2.5" transform="rotate(14 76.5 30)" />
-              </g>
-              <g fill="currentColor">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <path fillRule="evenodd" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              </g>
-              <path fill="none" stroke="rgba(0,0,0,.3)" d="M34 44V17a14 14 0 0 1 28 0v27zM43.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0z" />
-              <g fill="currentColor">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <g fill="#fff" fillOpacity=".92">
-                <ellipse cx="48" cy="54.5" rx="14" ry="6.5" fill="none" stroke="#fff" strokeOpacity=".92" strokeWidth="1.5" />
-                <rect x="40" y="52" width="16" height="2.2" rx="1.1" />
-                <rect x="43" y="55.8" width="10" height="1.5" rx=".75" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <rect x="4" y="40" width="88" height="28" rx="3" />
-              </g>
-              <rect x="4.5" y="40.5" width="87" height="27" rx="3" fill="none" stroke="rgba(0,0,0,.3)" />
-              <g fill="currentColor">
-                <rect x="4" y="33" width="88" height="11" rx="5" />
-              </g>
-              <g fill="url(#ab-roll)">
-                <rect x="4" y="33" width="88" height="11" rx="5" />
-              </g>
-              <rect x="4.5" y="33.5" width="87" height="10" rx="5" fill="none" stroke="rgba(0,0,0,.3)" />
-              <path d="M5 44.5h86" stroke="rgba(0,0,0,.28)" />
-              <rect x="9" y="46" width="78" height="1.6" rx=".8" fill="#fff" fillOpacity=".5" />
-            </symbol>
-
-            {/* Binder Double Clip */}
+            {/* Photorealistic Matte-Black & Chrome Wire Spring Binder Clip */}
             <symbol id="ab-binder" viewBox="0 0 72 72" overflow="visible">
-              <path d="M18 30V13a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v17M38 30V13a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v17" fill="none" stroke="rgba(0,0,0,.38)" strokeWidth="4" strokeLinecap="round" />
-              <path d="M18 30V13a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v17M38 30V13a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v17" fill="none" stroke="url(#ab-chrome)" strokeWidth="2.8" strokeLinecap="round" />
-              <path d="M18.9 28V13a5.1 5.1 0 0 1 5.1-5.1h4M38.9 28V13a5.1 5.1 0 0 1 5.1-5.1h4" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth=".8" strokeLinecap="round" />
-              <g fill="currentColor">
-                <path d="M8 36h56l-9 28H17z" />
-              </g>
-              <g fill="url(#ab-shade)">
-                <path d="M8 36h56l-9 28H17z" />
-              </g>
-              <g fill="currentColor">
-                <rect x="8" y="27" width="56" height="10" rx="2" />
-              </g>
-              <g fill="url(#ab-roll)">
-                <rect x="8" y="27" width="56" height="10" rx="2" />
-              </g>
-              <path d="M17.5 64h37" stroke="rgba(0,0,0,.5)" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M8.5 27.5h55v9l-9 27.5H17.5l-9-27.5z" fill="none" stroke="rgba(0,0,0,.32)" />
-            </symbol>
+              {/* Cast shadow behind wire handles */}
+              <path
+                d="M21 34 L15 16 C14 9 23 5 29 9 C32 11 33 17 31 34 M51 34 L57 16 C58 9 49 5 43 9 C40 11 39 17 41 34"
+                fill="none"
+                stroke="rgba(0,0,0,0.34)"
+                strokeWidth="4.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                transform="translate(1.5, 2.5)"
+              />
+              {/* Chrome wire handles — outer dark metallic edge */}
+              <path
+                d="M21 34 L15 16 C14 9 23 5 29 9 C32 11 33 17 31 34 M51 34 L57 16 C58 9 49 5 43 9 C40 11 39 17 41 34"
+                fill="none"
+                stroke="#30353f"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* Chrome wire handles — brushed steel core */}
+              <path
+                d="M21 34 L15 16 C14 9 23 5 29 9 C32 11 33 17 31 34 M51 34 L57 16 C58 9 49 5 43 9 C40 11 39 17 41 34"
+                fill="none"
+                stroke="url(#ab-chrome)"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* Sharp specular highlight along wire bend */}
+              <path
+                d="M16 17 C15.2 10 22.8 6.8 28 9.8 M56 17 C56.8 10 49.2 6.8 44 9.8"
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity="0.9"
+                strokeWidth="0.9"
+                strokeLinecap="round"
+              />
 
-            {/* Heart & Star Stickers */}
-            <symbol id="ab-heart" viewBox="0 0 64 60" overflow="visible">
-              <path d="M32 56 C10 40 2 30 2 18 A12 12 0 0 1 32 12 A12 12 0 0 1 62 18 C62 30 54 40 32 56Z" />
-            </symbol>
-            <symbol id="ab-star" viewBox="0 0 64 64" overflow="visible">
-              <path d="M32 3 L40.5 23 L62 25 L45.5 39 L50.5 61 L32 49 L13.5 61 L18.5 39 L2 25 L23.5 23Z" />
+              {/* Ambient shadow under triangular clip body */}
+              <path d="M9 36 L63 36 L55 66 Q36 70 17 66 Z" fill="url(#ab-jaw-shadow)" transform="translate(0, 2.5)" />
+
+              {/* Matte Powder-Coated Black Folded Triangular Body */}
+              <path
+                d="M9 33 Q9 27 15 27 L57 27 Q63 27 63 33 L54 62 Q53 65 50 65 L22 65 Q19 65 18 62 Z"
+                fill="url(#ab-gunmetal-body)"
+                stroke="#0c0d10"
+                strokeWidth="1.1"
+                strokeLinejoin="round"
+              />
+              {/* Left & right folded flank bevel shading */}
+              <path d="M10 34 L22 64 L18 62 L9 33 Z" fill="#ffffff" fillOpacity="0.09" />
+              <path d="M62 34 L50 64 L54 62 L63 33 Z" fill="#000000" fillOpacity="0.32" />
+              {/* Diagonal soft sheen across flat triangular face */}
+              <path d="M16 34 L42 34 L34 64 L22 64 Z" fill="#ffffff" fillOpacity="0.06" />
+
+              {/* Rolled Front Hinge Curls wrapping around the wire levers */}
+              <rect x="11" y="25" width="21" height="9.5" rx="4.75" fill="url(#ab-gunmetal-roll)" stroke="#090a0d" strokeWidth="0.9" />
+              <rect x="40" y="25" width="21" height="9.5" rx="4.75" fill="url(#ab-gunmetal-roll)" stroke="#090a0d" strokeWidth="0.9" />
+              <rect x="13.5" y="27.2" width="16" height="1.5" rx="0.75" fill="#fff" fillOpacity="0.42" />
+              <rect x="42.5" y="27.2" width="16" height="1.5" rx="0.75" fill="#fff" fillOpacity="0.42" />
+
+              {/* Steel Spine Edge & Bottom Clamping Lip */}
+              <path d="M18.5 63.6 L53.5 63.6" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="0.9" strokeLinecap="round" />
+              <path d="M17.5 65.2 L54.5 65.2" stroke="#000000" strokeOpacity="0.7" strokeWidth="2.2" strokeLinecap="round" />
             </symbol>
 
             {/* Social Platform Icons */}
@@ -445,14 +514,14 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
               <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" />
               <circle cx="17.6" cy="6.4" r="1.4" />
             </symbol>
-            <symbol id="ab-tiktok" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" />
+            <symbol id="ab-behance" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-3.074 0-5.564-1.729-5.564-5.675 0-3.91 2.325-5.92 5.466-5.92 3.082 0 4.964 1.782 5.375 4.426.078.506.109 1.188.095 2.14H15.97c.13 3.211 3.483 3.312 4.588 2.029h3.168zm-7.686-4h4.965c-.105-1.547-1.136-2.219-2.477-2.219-1.466 0-2.277.768-2.488 2.219zm-9.574 6.988H0V5.021h6.953c5.476.081 5.58 5.444 2.72 6.906 3.461 1.26 3.577 8.061-3.207 8.061zM3 11h3.584c2.508 0 2.906-3-.312-3H3v3zm3.391 3H3v3.016h3.341c3.055 0 2.868-3.016.05-3.016z" />
             </symbol>
-            <symbol id="ab-twitch" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
+            <symbol id="ab-linkedin" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
             </symbol>
-            <symbol id="ab-youtube" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            <symbol id="ab-linktree" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.736 5.853l4.005-4.117 2.325 2.38-4.2 4.005h5.908v3.305h-5.937l4.229 4.108-2.325 2.334-5.741-5.769-5.741 5.769-2.325-2.334 4.229-4.108H2.226V8.121h5.908l-4.2-4.005 2.324-2.38 4.005 4.117V0h3.473v5.853zM10.263 16.25h3.473V24h-3.473v-7.75z" />
             </symbol>
           </defs>
         </svg>
@@ -463,105 +532,60 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
         {/* The Open Kraft Folder */}
         <div className="folder">
           {/* Vertical Edge Spine Name */}
-          <div className="folder-side">{name}</div>
+          <div className="folder-side">
+            <SakitopiaLogo className="text-[18px] text-[#23201c] rotate-90" />
+          </div>
 
-          {/* Golden Main Folder Clamp on Top */}
-          <svg className="clip folder-clamp" viewBox="0 0 96 72" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-            <use href="#ab-bulldog" />
+          {/* Main Folder Binder Clip on Top */}
+          <svg className="clip folder-clamp" viewBox="0 0 72 72" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <use href="#ab-binder" />
           </svg>
 
-          {/* Folder Label with Washi Tape */}
-          <div className="folder-label">
-            <span className="tape" />
-            <p className="label-name">{name}</p>
-            {title && <p className="label-title">{title}</p>}
-          </div>
-
-          {/* Left Column: Photo Frame + Stamps + Notes */}
+          {/* Left Column: Draggable Lanyard ID Badge + Hover-Bulging App Icons Dock */}
           <div className="col-left" ref={leftRef}>
-            <figure className="photo-frame" ref={frameRef}>
-              <div
-                className={`photo-stack ${photos.length > 1 ? 'is-pile' : ''}`}
-                tabIndex={photos.length > 1 ? 0 : undefined}
-                role={photos.length > 1 ? 'button' : undefined}
-                aria-label={`${name} · ${curPhoto + 1} / ${photos.length}`}
-                onClick={nextPhoto}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    nextPhoto();
-                  }
-                }}
-              >
-                {photos.length === 0 ? (
-                  <div className="photo-print pos-0">
-                    <div className="photo-empty">
-                      <span>{lang === 'fr' ? 'PAS DE PHOTO AU DOSSIER' : 'NO PHOTO ON FILE'}</span>
-                    </div>
-                  </div>
-                ) : (
-                  photos.map((u, i) => {
-                    const pos = (i - curPhoto + photos.length) % photos.length;
-                    const posClass = pos < 3 ? `pos-${pos}` : 'pos-back';
-                    const isLeaving = leavingPhoto === i;
-                    return (
-                      <div
-                        key={u + i}
-                        className={`photo-print ${posClass} ${isLeaving ? 'leaving' : ''}`}
-                        aria-hidden={pos !== 0 ? 'true' : 'false'}
-                      >
-                        <img
-                          className="photo"
-                          src={u}
-                          alt={name}
-                          decoding="async"
-                          draggable={false}
-                          crossOrigin="anonymous"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    );
-                  })
-                )}
-              </div>
+            <LanyardBadge
+              name={name}
+              badgeRole={badgeRole}
+              lang={lang}
+              photos={photos}
+              curPhoto={curPhoto}
+              onSelectPhoto={setCurPhoto}
+            />
 
-              {/* Mint Green Bulldog Clamp with Stamped Logo */}
-              <svg className="clip clip-photo" viewBox="0 0 96 72" aria-hidden="true" focusable="false">
-                <use href="#ab-bulldog-logo" />
-              </svg>
-            </figure>
-
-            {/* Photo Pagination Dots */}
-            {photos.length > 1 && (
-              <div className="photo-dots">
-                {photos.map((_, i) => (
+            {/* Apps & Tools Icons Dock (icons only at rest; bulge + name tooltip on hover) */}
+            <div className="about-tools-dock" aria-label={lang === 'fr' ? 'Applications et outils' : 'Apps and tools'}>
+              <p className="about-tools-label">
+                {lang === 'fr' ? 'outils & apps' : 'tools & apps'}
+              </p>
+              <div className="about-tools-icons">
+                {ALL_TOOLS.map((tool) => (
                   <button
-                    key={i}
+                    key={tool.id}
                     type="button"
-                    className={`dot ${i === curPhoto ? 'is-on' : ''}`}
-                    title={String(i + 1)}
-                    aria-current={i === curPhoto ? 'true' : 'false'}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      goToPhoto(i);
+                    className={`about-tool-btn ${tool.fullBleed ? 'is-fullbleed' : ''}`}
+                    aria-label={tool.name}
+                    style={{
+                      background: tool.bg,
+                      border: tool.border ? `1px solid ${tool.border}` : 'none',
                     }}
-                  />
+                  >
+                    <img
+                      src={tool.img}
+                      alt={tool.name}
+                      draggable={false}
+                      className={`about-tool-img ${tool.fullBleed ? 'is-fullbleed' : ''} ${tool.invert ? 'is-invert' : ''}`}
+                    />
+                    <span className="about-tool-tooltip" aria-hidden="true">
+                      {tool.name}
+                    </span>
+                  </button>
                 ))}
               </div>
-            )}
-
-            {/* Ink Stamp */}
-            {stampText && <div className="stamp">{stampText}</div>}
-
-            {/* Handwritten Ink Note */}
-            {noteText && <p className="note">{noteText}</p>}
+            </div>
           </div>
 
-          {/* Right Column: Cascading Stack of 4 Cards & Tabs */}
+          {/* Right Column: Cascading Stack of 3 Cards & Tabs */}
           <div className="stack">
-            {/* 4 Cards in Depth Order */}
             {KEYS.map((key) => {
               const depth = order.indexOf(key);
               const isFront = depth === 0;
@@ -595,192 +619,227 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
                     if (raisedKey === key) setRaisedKey(null);
                   }}
                 >
-                  {/* Red Binder Clip on Left Edge of the Front Card */}
+                  {/* Binder Clip on Left Edge of the Front Card */}
                   <svg className="clip clip-edge" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
                     <use href="#ab-binder" />
                   </svg>
 
-                  {/* Polka Dot Bulldog Clip on CV Card */}
-                  {key === 'cv' && (
-                    <svg className="clip clip-cv" viewBox="0 0 96 72" aria-hidden="true" focusable="false">
-                      <use href="#ab-bulldog-dots" />
-                    </svg>
-                  )}
-
                   {/* Card Body Content */}
                   <div className="card-body">
-                    <h2 className="card-title">{cardLabel}</h2>
+                    <h2 className="card-title">
+                      {key === 'contact' && lang !== 'fr' ? 'Content Creation' : cardLabel}
+                    </h2>
 
-                    {/* Content Hub on the Red Card */}
-                    {key === 'content' && social ? (
-                      <div className="hub">
-                        <header className="hub-head">
-                          {social.handle && <p className="hub-handle">{social.handle}</p>}
-                          {social.platforms && social.platforms.length > 0 && (
-                            <div className="hub-platforms">
-                              {social.platforms.map((p, pIdx) => {
-                                const kind = p.kind || 'instagram';
-                                return (
-                                  <a
-                                    key={pIdx}
-                                    href={p.url || '#'}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={`hub-chip hub-chip-${kind}`}
-                                    title={kind.toUpperCase()}
-                                  >
-                                    <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                      <use href={`#ab-${kind}`} />
-                                    </svg>
-                                    {p.followers && (
-                                      <span className="hub-count">
-                                        <b>{p.followers}</b>
-                                        <span>{lang === 'fr' ? 'abonnés' : 'followers'}</span>
-                                      </span>
-                                    )}
-                                  </a>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </header>
+                    {/* Tab 1: about */}
+                    {key === 'desc' && (
+                      <div className="flex flex-col gap-3.5">
+                        <p className="text-[15px] font-extrabold text-[#23201c] leading-snug m-0">
+                          hello, i&apos;m Sakina Ali
+                        </p>
 
-                        {/* Optional Card Text above grids */}
-                        {cardText && cardText.trim() && (
-                          <div className="card-text mb-4">
-                            {renderFormattedText(cardText)}
+                        <p className="text-[13.5px] font-medium text-[#23201c]/90 leading-relaxed m-0">
+                          I&apos;m a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!
+                        </p>
+
+                        <div className="pt-3 border-t border-black/10">
+                          <p className="text-[10.5px] font-extrabold lowercase tracking-[0.12em] text-[#23201c]/60 m-0 mb-2">
+                            interests
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {interestChips.map((chip) => (
+                              <span
+                                key={chip}
+                                className="inline-flex items-center px-3 py-1 rounded-full bg-[#23201c] text-[#faf8f4] text-[12px] font-bold tracking-[0.01em]"
+                              >
+                                {chip}
+                              </span>
+                            ))}
                           </div>
-                        )}
+                        </div>
+                      </div>
+                    )}
 
-                        {/* Video Shorts Grid (9:16) */}
-                        {social.videos && social.videos.length > 0 && (
-                          <section className="hub-section hub-videos">
-                            <h3>{lang === 'fr' ? 'Vidéos' : 'Videos'}</h3>
-                            <div className="hub-grid">
-                              {social.videos.map((vid, vIdx) => {
-                                const isExternal = vid.url && (vid.url.includes('instagram.com') || vid.url.includes('tiktok.com'));
-                                return (
-                                  <a
-                                    key={vIdx}
-                                    href={vid.url}
-                                    target={isExternal ? '_blank' : undefined}
-                                    rel="noopener noreferrer"
-                                    className="hub-tile tile-9x16 cursor-pointer"
-                                    onClick={(e) => {
-                                      if (!isExternal && onOpenVideo && vid.url) {
-                                        e.preventDefault();
-                                        onOpenVideo(vid.url, vid.title || (lang === 'fr' ? 'Vidéo' : 'Video'));
-                                      }
-                                    }}
-                                  >
-                                    {vid.cover ? (
-                                      <img
-                                        src={vid.cover}
-                                        alt={vid.title || 'Video cover'}
-                                        className="thumb"
-                                        crossOrigin="anonymous"
-                                      />
-                                    ) : (
-                                      <div
-                                        className="thumb flex items-center justify-center font-bold text-white text-xs p-2 text-center"
-                                        style={{ background: PALETTE_MAIN[vIdx % PALETTE_MAIN.length] }}
-                                      >
-                                        {vid.title || 'VIDEO'}
-                                      </div>
-                                    )}
-                                    {vid.url && (vid.url.includes('instagram.com') || vid.url.includes('tiktok.com')) && (
-                                      <svg className="hub-badge" viewBox="0 0 24 24" aria-hidden="true">
-                                        <use href={vid.url.includes('tiktok.com') ? '#ab-tiktok' : '#ab-instagram'} />
-                                      </svg>
-                                    )}
-                                    {vid.title && <div className="tile-label">{vid.title}</div>}
-                                  </a>
-                                );
-                              })}
+                    {/* Tab 2: experience */}
+                    {key === 'cv' && (
+                      <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-2.5">
+                          {experiences.map((exp) => (
+                            <div key={exp.role} className="flex flex-col gap-0.5">
+                              <span className="text-[10.5px] font-extrabold lowercase tracking-[0.08em] text-[#c8231c]">
+                                {exp.period}
+                              </span>
+                              <p className="text-[13px] font-extrabold text-[#23201c] leading-snug m-0">
+                                {exp.role}
+                              </p>
+                              <p className="text-[12.5px] font-medium text-[#23201c]/85 leading-snug m-0">
+                                {exp.desc}
+                              </p>
                             </div>
-                          </section>
-                        )}
+                          ))}
+                        </div>
 
-                        {/* Photos Grid (4 cols square) */}
-                        {social.photos && social.photos.length > 0 && (
-                          <section className="hub-section hub-photos">
-                            <h3>{lang === 'fr' ? 'Photos' : 'Photos'}</h3>
-                            <div className="hub-grid">
-                              {social.photos.map((photo, pIdx) => {
-                                const imgSrc = photo.img || photo.url;
-                                const linkUrl = photo.link;
-                                return (
-                                  <a
-                                    key={pIdx}
-                                    href={linkUrl || '#'}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="hub-photo"
-                                  >
-                                    <img
-                                      src={imgSrc}
-                                      alt=""
-                                      decoding="async"
-                                      loading="lazy"
-                                      crossOrigin="anonymous"
-                                      onError={(e) => {
-                                        (e.target as HTMLElement).style.display = 'none';
-                                      }}
-                                    />
-                                  </a>
-                                );
-                              })}
-                            </div>
-                          </section>
-                        )}
-
-                        {/* Collabs Grid (16:9) */}
-                        {social.collabs && social.collabs.length > 0 && (
-                          <section className="hub-section hub-collab">
-                            <h3>{lang === 'fr' ? 'Collab' : 'Collab'}</h3>
-                            <div className="hub-grid">
-                              {social.collabs.map((col, cIdx) => (
+                        <div className="pt-2.5 border-t border-black/10">
+                          <p className="text-[10.5px] font-extrabold lowercase tracking-[0.12em] text-[#23201c]/60 m-0 mb-1.5">
+                            leadership
+                          </p>
+                          <ul className="m-0 pl-4 space-y-1 text-[12.5px] font-semibold text-[#23201c]/90 leading-snug">
+                            {leadership.map((item) => (
+                              <li key={item.club}>
+                                {item.prefix}
                                 <a
-                                  key={cIdx}
-                                  href={col.url}
+                                  href={item.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="hub-tile tile-16x9"
+                                  title={item.handle}
+                                  className="font-extrabold text-[#23201c] underline decoration-[#23201c]/45 underline-offset-2 hover:text-[#c8231c] hover:decoration-[#c8231c] transition-colors"
                                 >
-                                  {col.cover ? (
-                                    <img
-                                      src={col.cover}
-                                      alt={col.title || 'Collab cover'}
-                                      className="thumb"
-                                      crossOrigin="anonymous"
-                                    />
-                                  ) : (
-                                    <div
-                                      className="thumb flex items-center justify-center font-bold text-white text-xs p-2 text-center"
-                                      style={{ background: PALETTE_MAIN[(cIdx + 3) % PALETTE_MAIN.length] }}
-                                    >
-                                      {col.title || 'COLLAB'}
-                                    </div>
-                                  )}
-                                  {col.title && <div className="tile-label">{col.title}</div>}
+                                  {item.club}
+                                </a>
+                                {item.suffix}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="pt-2.5 border-t border-black/10">
+                          <p className="text-[10.5px] font-extrabold lowercase tracking-[0.12em] text-[#23201c]/60 m-0 mb-1">
+                            education
+                          </p>
+                          <p className="text-[12.5px] font-bold text-[#23201c] leading-snug m-0">
+                            PES University, B.Des 2024–2028 · CGPA 9.64
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Tab 3: Content Creation (Red Sheet) */}
+                    {key === 'contact' && (() => {
+                      const social = about.social;
+                      const igPlatform = social?.platforms?.find(
+                        (p) => (p.kind || '').toLowerCase() === 'instagram'
+                      );
+                      const igUrl = igPlatform?.url || SOCIAL_LINKS.instagram;
+                      const igHandle = social?.handle || igPlatform?.handle || '@sakitopia';
+                      const igFollowers = igPlatform?.followers?.trim() || '26.4K';
+
+                      return (
+                        <div className="hub">
+                          <header className="hub-head">
+                            <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
+                              {lang === 'fr'
+                                ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
+                                : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!'}
+                            </p>
+
+                            <div className="hub-platforms">
+                              <a
+                                href={igUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="hub-chip hub-chip-instagram min-w-[92px] px-3 py-2.5"
+                                title={igHandle}
+                              >
+                                <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                  <use href="#ab-instagram" />
+                                </svg>
+                                <span className="hub-count">
+                                  <b>{igFollowers}</b>
+                                  <span>Followers</span>
+                                </span>
+                              </a>
+                              <a
+                                href={SOCIAL_LINKS.linktree}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="hub-chip min-w-[92px] px-3 py-2.5"
+                                title="linktr.ee/sakitopia"
+                              >
+                                <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                  <use href="#ab-linktree" />
+                                </svg>
+                                <span className="hub-count">
+                                  <b>Linktree</b>
+                                  <span>All Links</span>
+                                </span>
+                              </a>
+                            </div>
+                          </header>
+
+                          {/* Linked @sakitopia Instagram Profile Card */}
+                          <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-3.5 sm:p-4 text-[#f7f0e4]">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <a
+                                href={igUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-3 text-inherit no-underline group min-w-0"
+                              >
+                                <img
+                                  src="/assets/img/insta/avatar.png"
+                                  alt="Sakina (@sakitopia) Instagram profile photo"
+                                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-[#f7f0e4]/40 shrink-0 transition-transform duration-200 group-hover:scale-105"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                                    <span className="text-[14.5px] sm:text-[15px] font-extrabold leading-none tracking-[-0.01em] group-hover:underline">
+                                      {igHandle}
+                                    </span>
+                                    <span className="text-[12px] sm:text-[12.5px] font-medium opacity-75 leading-none">
+                                      Sakina
+                                    </span>
+                                  </div>
+                                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] sm:text-[12px] opacity-90">
+                                    <span><strong className="font-bold">7</strong> Posts</span>
+                                    <span><strong className="font-bold">{igFollowers}</strong> Followers</span>
+                                    <span><strong className="font-bold">174</strong> Following</span>
+                                  </div>
+                                  <div className="mt-1 text-[11px] sm:text-[11.5px] opacity-85 truncate">
+                                    Art &amp; Design · Bangalore
+                                  </div>
+                                </div>
+                              </a>
+
+                              <a
+                                href={igUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f7f0e4] px-4 py-2 text-[12px] font-bold text-[#a82622] no-underline transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white w-full sm:w-auto shrink-0"
+                              >
+                                View Profile ↗
+                              </a>
+                            </div>
+
+                            <div className="mt-3.5 pt-3 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-3">
+                              {instaHighlights.map((hl) => (
+                                <a
+                                  key={hl.label}
+                                  href={igUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-1.5 text-[#f7f0e4]/90 no-underline hover:text-white transition-colors"
+                                >
+                                  <img
+                                    src={hl.img}
+                                    alt={`${hl.label} highlight`}
+                                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-[#f7f0e4]/45"
+                                  />
+                                  <span className="text-[11px] sm:text-[11.5px] font-semibold capitalize">
+                                    {hl.label}
+                                  </span>
                                 </a>
                               ))}
                             </div>
-                          </section>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="card-text">
-                        {renderFormattedText(cardText)}
-                      </div>
-                    )}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </section>
               );
             })}
 
-            {/* The 4 Tab Handles */}
-            <div className="tabs" role="tablist" aria-label={lang === 'fr' ? 'Dossier À propos' : 'About me file'}>
+            {/* The 3 Tab Handles */}
+            <div className="tabs" role="tablist" aria-label={lang === 'fr' ? 'Dossier À propos' : 'About file'}>
               {KEYS.map((key) => {
                 const depth = order.indexOf(key);
                 const isFront = depth === 0;
@@ -819,75 +878,8 @@ export const AboutView: React.FC<AboutViewProps> = ({ about, lang, onOpenVideo }
               })}
             </div>
           </div>
-
-          {/* Yellow Post-it Note « Comment j'♥ taffer » */}
-          <article
-            className="how-card"
-            role="button"
-            tabIndex={0}
-            aria-expanded={bigHowOpen ? 'true' : 'false'}
-            onClick={() => setBigHowOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setBigHowOpen(true);
-              }
-            }}
-          >
-            <span className="tape" />
-            <h3 className="how-title">
-              <span>{lang === 'fr' ? 'COMMENT J\'' : 'HOW I '}</span>
-              <svg className="how-heart" viewBox="0 0 64 60" aria-hidden="true">
-                <use href="#ab-heart" />
-              </svg>
-              <span>{lang === 'fr' ? 'TAFFER' : 'WORK'}</span>
-            </h3>
-
-            {howText && <div className="how-text">{renderFormattedText(howText)}</div>}
-
-            <svg className="sticker sticker-heart" viewBox="0 0 64 60" aria-hidden="true">
-              <use href="#ab-heart" />
-            </svg>
-            <svg className="sticker sticker-star" viewBox="0 0 64 64" aria-hidden="true">
-              <use href="#ab-star" />
-            </svg>
-          </article>
         </div>
       </div>
-
-      {/* Expanded Big Post-It Modal */}
-      {bigHowOpen && (
-        <div className={`how-overlay ${bigHowIn ? 'in' : ''}`}>
-          <div className="how-backdrop" onClick={() => setBigHowOpen(false)} />
-          <div className="how-card how-big" role="dialog" aria-modal="true">
-            <span className="tape" />
-            <button
-              type="button"
-              className="how-close"
-              aria-label={lang === 'fr' ? 'Fermer' : 'Close'}
-              onClick={() => setBigHowOpen(false)}
-            >
-              ✕
-            </button>
-            <h3 className="how-title">
-              <span>{lang === 'fr' ? 'COMMENT J\'' : 'HOW I '}</span>
-              <svg className="how-heart" viewBox="0 0 64 60" aria-hidden="true">
-                <use href="#ab-heart" />
-              </svg>
-              <span>{lang === 'fr' ? 'TAFFER' : 'WORK'}</span>
-            </h3>
-            <div className="how-text scrolls">
-              {renderFormattedText(howText)}
-            </div>
-            <svg className="sticker sticker-heart" viewBox="0 0 64 60" aria-hidden="true">
-              <use href="#ab-heart" />
-            </svg>
-            <svg className="sticker sticker-star" viewBox="0 0 64 64" aria-hidden="true">
-              <use href="#ab-star" />
-            </svg>
-          </div>
-        </div>
-      )}
     </main>
   );
 };

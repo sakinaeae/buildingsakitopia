@@ -558,7 +558,8 @@ export const BrandView: React.FC<BrandViewProps> = ({ clients, lang }) => {
                       backgroundRepeat: 'no-repeat, repeat',
                       backgroundBlendMode: 'color, normal',
                       color: text,
-                      fontFamily: client.font ? `${client.font}, sans-serif` : 'inherit',
+                      fontFamily: client.font || 'inherit',
+                      fontWeight: 800,
                     } as React.CSSProperties}
                     aria-label={client.name}
                     aria-expanded={isOpened}
@@ -622,11 +623,16 @@ export const BrandView: React.FC<BrandViewProps> = ({ clients, lang }) => {
                   }}
                 >
                   {/* Header with Client Name and Volume Number */}
-                  <div className="cover-head">
+                  <div className="cover-head relative">
+                    <span
+                      className="tape"
+                      style={{ top: '-12px', right: '36px', transform: 'rotate(-4deg)', zIndex: 10 }}
+                    />
                     <h2
                       className="cover-title"
                       style={{
-                        fontFamily: openedClient.font ? `${openedClient.font}, sans-serif` : 'inherit',
+                        fontFamily: openedClient.font || 'inherit',
+                        fontWeight: 900,
                         fontSize:
                           openedClient.name.length <= 14
                             ? '34px'
@@ -674,7 +680,8 @@ export const BrandView: React.FC<BrandViewProps> = ({ clients, lang }) => {
                               setGalleryPhotoIdx(0);
                             }}
                             style={{
-                              fontFamily: openedClient.font ? `${openedClient.font}, sans-serif` : 'inherit',
+                              fontFamily: openedClient.font || 'inherit',
+                              fontWeight: 800,
                               backgroundColor: tabBg,
                               backgroundImage: isTabActive
                                 ? undefined
@@ -789,7 +796,7 @@ export const BrandView: React.FC<BrandViewProps> = ({ clients, lang }) => {
                             {caption && (
                               <p
                                 className="phone-cap text-xs font-bold text-center truncate mb-1.5 opacity-90 tracking-wider"
-                                style={{ fontFamily: openedClient.font ? `${openedClient.font}, sans-serif` : 'inherit' }}
+                                style={{ fontFamily: openedClient.font || 'inherit', fontWeight: 700 }}
                               >
                                 {caption}
                               </p>
@@ -867,7 +874,7 @@ export const BrandView: React.FC<BrandViewProps> = ({ clients, lang }) => {
 
                   {/* Mode 5: Placeholder */}
                   {!videoParsed?.embedUrl && currentMode !== 'gallery' && currentMode !== 'phones' && (
-                    <div className="player-placeholder w-full aspect-video flex items-center justify-center bg-black/80 rounded-lg text-xs font-mono uppercase tracking-widest opacity-60">
+                    <div className="player-placeholder w-full aspect-video flex items-center justify-center bg-black/80 rounded-lg text-xs font-bold uppercase tracking-widest opacity-60">
                       {lang === 'fr' ? 'PROJET EN COURS' : 'PROJECT COMING SOON'}
                     </div>
                   )}
@@ -884,7 +891,8 @@ export const BrandView: React.FC<BrandViewProps> = ({ clients, lang }) => {
                         backgroundRepeat: 'no-repeat, repeat',
                         backgroundBlendMode: 'color, normal',
                         color: clientText,
-                        fontFamily: openedClient.font ? `${openedClient.font}, sans-serif` : 'inherit',
+                        fontFamily: openedClient.font || 'inherit',
+                        fontWeight: 800,
                       }}
                     >
                       {currentRole}

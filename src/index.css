@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Montserrat', system-ui, -apple-system, sans-serif;
+}
+
 /* Video Modal overlay adjustments */
 .player-overlay {
   position: fixed;
@@ -105,8 +110,9 @@
 
 .player-role {
   font-size: 0.85rem;
+  font-weight: 700;
   color: #f87171;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
   margin-top: 2px;
 }
 
