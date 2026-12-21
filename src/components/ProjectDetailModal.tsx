@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Client, Language, Project } from '../types';
 import { parseVideoEmbed } from './VideoModal';
 import { getToolItems, ToolItem } from './ToolIcons';
+import { AataCaseStudy } from './AataCaseStudy';
 
 export interface CardOriginRect {
   top: number;
@@ -268,8 +269,10 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               </div>
             </header>
 
-            {/* Continuous Scrollable Work */}
-            {continuousImages.length > 0 ? (
+            {/* AATA editorial case study uses real text and individually exported visual assets */}
+            {project.id === 'aata-ranga-shankara' ? (
+              <AataCaseStudy />
+            ) : continuousImages.length > 0 ? (
               project.seamlessScroll ? (
                 <div className="flex flex-col gap-0 w-full bg-[#f5efe0]">
                   {continuousImages.map((imgSrc, idx) => (
