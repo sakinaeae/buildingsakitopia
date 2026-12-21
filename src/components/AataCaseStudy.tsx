@@ -9,7 +9,10 @@ type AssetName =
   | 'play-schedule'
   | 'play-posters'
   | 'leaflets'
-  | 'social-grid';
+  | 'social-grid'
+  | 'tickets'
+  | 'logo-iterations'
+  | 'banners';
 
 const AataImage: React.FC<{ name: AssetName; alt: string; className?: string }> = ({ name, alt, className = '' }) => {
   const host = useRef<HTMLDivElement>(null);
@@ -119,7 +122,7 @@ export const AataCaseStudy: React.FC = () => (
     </AataSection>
 
     <AataSection index="03" title="Environmental Branding" copy="Large-format graphics and festival visuals carry the identity into the venue and its surrounding spaces." dark>
-      <AataImage name="festival-poster" alt="Environmental festival branding poster" />
+      <AataImage name="banners" alt="Ranga Shankara environmental branding banners" />
     </AataSection>
 
     <AataSection index="04" title="Signage System" copy="A consistent visual language helps audiences recognise festival information and navigate the venue.">
@@ -135,8 +138,7 @@ export const AataCaseStudy: React.FC = () => (
 
     <AataSection index="06" title="Tickets" copy="Ticketing becomes another branded touchpoint in the audience's festival experience.">
       <div className="grid gap-4 sm:grid-cols-2">
-        <AataImage name="card-back" alt="Festival printed collateral detail" />
-        <AataImage name="play-schedule" alt="Festival programme and ticketing collateral" />
+        <AataImage name="tickets" alt="Ranga Shankara theatre festival play tickets" />
       </div>
     </AataSection>
 
@@ -146,6 +148,10 @@ export const AataCaseStudy: React.FC = () => (
 
     <AataSection index="08" title="Instagram Grid & Carousel" copy="The social system adapts the identity for digital announcements, play highlights and audience-facing updates." dark>
       <AataImage name="social-grid" alt="Ranga Shankara festival Instagram grid and carousel designs" />
+    </AataSection>
+
+    <AataSection index="09" title="Logo Iterations" copy="The identity explorations develop a recognisable theatre mark and a distinctive visual signature for Ranga Shankara." >
+      <AataImage name="logo-iterations" alt="Ranga Shankara logo exploration" />
     </AataSection>
 
     <footer className="bg-[#f2b705] px-5 py-12 sm:px-9 sm:py-16">
