@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { Client, Language, Project } from '../types';
-import { ProjectDetailModal } from '../components/ProjectDetailModal';
+import { CardOriginRect, ProjectDetailModal } from '../components/ProjectDetailModal';
 
 interface YouTubeViewProps {
   clients: Client[];
@@ -29,6 +29,10 @@ const TAB_SHAPES = [
   { radius: '20px 3px 0 0', w: 112, h: 28 },
   { radius: '14px 14px 0 0', w: 142, h: 32 },
 ];
+
+const CARD_PALETTE = ['#4B82B0', '#C9A200', '#0E8ED4', '#E07A3A', '#DA4C8E', '#0D9488'];
+
+const CARD_TILTS = [7.5, 6.5, 8.2, 6.8, 7.8, 7.0];
 
 const BRICOLAGE = "'Bricolage Grotesque', system-ui, -apple-system, sans-serif";
 
@@ -94,6 +98,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
   const [activeProject, setActiveProject] = useState<{
     clientIdx: number;
     project: Project;
+    originRect: CardOriginRect | null;
+    accentColor: string;
   } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -375,10 +381,11 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
             client.font ||
             DEFAULT_FONTS[i % DEFAULT_FONTS.length];
 
-          const isDarkText = clientText === '#14161f';
           const transformParts: string[] = [];
           if (angle !== 0) transformParts.push(`rotate(${angle}deg)`);
-          if (isBulged) transformParts.push('translateY(-10px) scale(1.012)');
+          if (isBulged) {
+            transformParts.push(isLast ? 'scale(1.012)' : 'translateY(-10px) scale(1.012)');
+          }
           const sheetTransform = transformParts.length > 0 ? transformParts.join(' ') : 'none';
 
           return (
@@ -392,6 +399,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                 zIndex: i + 1,
               }}
             >
+
               {/* Colored Cardboard File Sheet — ends strictly at the bottom of the white paper sheet when open */}
               <div
                 className={`divider-sheet${isOpen ? ' is-open' : ''}`}
@@ -410,6 +418,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                 style={{
                   marginLeft: '-14px',
                   marginRight: '-14px',
+                  transformOrigin: isLast && isBulged ? 'bottom center' : 'center center',
                   transform: sheetTransform,
                   backgroundImage: `linear-gradient(${clientBg}, ${clientBg}), url(${tex})`,
                   backgroundSize: '100% 100%, 180px 180px',
@@ -418,8 +427,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                   boxShadow: isOpen
                     ? '0 -4px 18px rgba(0,0,0,0.14)'
                     : isHovered
-                    ? '0 14px 28px rgba(0,0,0,0.24), inset 0 -5px 0 #ffffff'
-                    : '0 6px 14px rgba(0,0,0,0.16), inset 0 -5px 0 #ffffff',
+                    ? '0 14px 28px rgba(0,0,0,0.22)'
+                    : '0 6px 14px rgba(0,0,0,0.14)',
                 }}
               >
                 {/* Protruding File Tab Flap (clean index number) */}
@@ -434,7 +443,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                     width: `${shape.w}px`,
                     maxWidth: '28vw',
                     borderRadius: shape.radius,
-                    color: clientText,
+                    color: '#000000',
                     fontFamily: BRICOLAGE,
                     fontSize: '11px',
                     fontWeight: 800,
@@ -446,7 +455,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                     boxShadow: '0 -3px 8px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.45)',
                   }}
                 >
-                  <span className="select-none opacity-85">{indexLabel}</span>
+                  <span className="select-none">{indexLabel}</span>
                 </div>
 
                 {/* Realistic Jumbo Paperclip placed on the opposite end of the folder, away from the heading */}
@@ -470,41 +479,41 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                   </svg>
                 )}
 
-                {/* Always-visible Folder Heading Row (next folders stay seamlessly readable & ready to explore) */}
+                {/* Always-visible Folder Heading Row (bold large headings inside same folder height) */}
                 <div
                   className="divider-header-row"
                   style={{
-                    minHeight: isOpen ? 'auto' : 'clamp(96px, 12.5vh, 118px)',
-                    paddingTop: isOpen ? '14px' : '22px',
+                    minHeight: isOpen ? 'auto' : 'clamp(132px, 16.5vh, 162px)',
+                    height: isOpen ? 'auto' : 'clamp(132px, 16.5vh, 162px)',
+                    paddingTop: isOpen ? '14px' : '12px',
                     paddingBottom: isOpen ? '6px' : '28px',
                     paddingLeft: isOpen
-                      ? 'clamp(34px, 4.5vw, 60px)'
+                      ? 'clamp(28px, 3.8vw, 52px)'
                       : nextTabSide === 'left'
-                      ? 'clamp(124px, 32vw, 200px)'
-                      : 'clamp(34px, 4.5vw, 60px)',
+                      ? 'clamp(124px, 18vw, 200px)'
+                      : 'clamp(28px, 3.8vw, 52px)',
                     paddingRight: isOpen
-                      ? 'clamp(28px, 4vw, 48px)'
+                      ? 'clamp(24px, 3.2vw, 44px)'
                       : nextTabSide === 'right'
-                      ? 'clamp(124px, 32vw, 200px)'
-                      : 'clamp(34px, 4.5vw, 60px)',
+                      ? 'clamp(124px, 18vw, 200px)'
+                      : 'clamp(28px, 3.8vw, 52px)',
                   }}
                 >
                   <div
                     className="divider-toptitle"
                     style={{
                       fontFamily: clientFont,
-                      color: clientText,
+                      color: '#000000',
                       textAlign: alignRight ? 'right' : 'left',
                       fontSize: isOpen
-                        ? 'clamp(24px, 3.2vw, 44px)'
-                        : 'clamp(17px, 2.4vw, 36px)',
-                      lineHeight: 1.08,
+                        ? 'clamp(28px, 4.4vw, 62px)'
+                        : 'clamp(22px, 4.1vw, 58px)',
+                      fontWeight: 900,
+                      lineHeight: 0.96,
                       letterSpacing:
-                        client.font === 'Oswald' || client.font === 'Anton' ? '0.03em' : '0em',
+                        client.font === 'Oswald' || client.font === 'Anton' ? '0.02em' : '-0.02em',
                       opacity: 1,
-                      textShadow: isDarkText
-                        ? '0 1px 0 rgba(255,255,255,0.35)'
-                        : '0 2px 6px rgba(0,0,0,0.22)',
+                      textShadow: 'none',
                     }}
                   >
                     {displayName}
@@ -576,16 +585,16 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                                   key={`half-${half}`}
                                   aria-hidden={half === 1 ? 'true' : undefined}
                                 >
-                                  {loopProjects.map(({ proj, loopIdx }) => {
+                                  {loopProjects.map(({ proj, loopIdx, baseIdx }) => {
                                     const projTitle =
                                       (lang === 'fr' ? proj.title : proj.title_en || proj.title) ||
                                       displayName;
-                                    const projDesc =
-                                      (lang === 'fr' ? proj.desc : proj.desc_en || proj.desc) ||
-                                      (lang === 'fr' ? client.desc : client.desc_en || client.desc) ||
-                                      '';
                                     const thumb = proj.cover || proj.photos?.[0];
-                                    const cardAccent = proj.bg || clientBg;
+                                    const cardAccent =
+                                      proj.bg || CARD_PALETTE[(i * 2 + baseIdx) % CARD_PALETTE.length];
+                                    const cardContrast = getContrastText(cardAccent);
+                                    const artTilt = CARD_TILTS[(i + baseIdx) % CARD_TILTS.length];
+                                    const pillTilt = baseIdx % 2 === 0 ? -7 : -5;
 
                                     return (
                                       <button
@@ -593,49 +602,105 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                                         type="button"
                                         tabIndex={half === 1 ? -1 : 0}
                                         className="work-project-card"
-                                        onClick={() => {
-                                          setActiveProject({ clientIdx: i, project: proj });
+                                        onClick={(e) => {
+                                          const artEl = e.currentTarget.querySelector('.work-card-art');
+                                          const rect = (artEl || e.currentTarget).getBoundingClientRect();
+                                          setActiveProject({
+                                            clientIdx: i,
+                                            project: proj,
+                                            originRect: {
+                                              top: rect.top,
+                                              left: rect.left,
+                                              width: rect.width,
+                                              height: rect.height,
+                                            },
+                                            accentColor: cardAccent,
+                                          });
                                         }}
-                                        style={{
-                                          fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif",
-                                        }}
+                                        style={
+                                          {
+                                            fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif",
+                                            '--card-tilt': `${artTilt}deg`,
+                                            '--pill-tilt': `${pillTilt}deg`,
+                                          } as React.CSSProperties
+                                        }
                                       >
-                                        {/* Clean Image Space */}
+                                        {/* White ruled index card body */}
+                                        <div className="work-card-paper">
+                                          {/* Subtle punched notebook holes down the left margin */}
+                                          <div className="work-card-holes" aria-hidden="true">
+                                            <span />
+                                            <span />
+                                            <span />
+                                            <span />
+                                            <span />
+                                          </div>
+
+                                          {/* Only Title and Open Project in the written section */}
+                                          <div className="work-card-text">
+                                            <h3 className="work-card-title">{projTitle}</h3>
+                                            <span className="work-card-open-pill">
+                                              <span>{lang === 'fr' ? 'Voir le projet' : 'Open project'}</span>
+                                              <span aria-hidden="true">↗</span>
+                                            </span>
+                                          </div>
+                                        </div>
+
+                                        {/* Tilted rounded artwork card resting on top */}
                                         <div
-                                          className="relative w-full aspect-[16/9] overflow-hidden"
+                                          className="work-card-art"
                                           style={{
                                             backgroundColor: cardAccent,
                                             backgroundImage: thumb
                                               ? undefined
-                                              : `linear-gradient(145deg, ${cardAccent}, ${darken(cardAccent, 0.16)})`,
+                                              : 'radial-gradient(circle at 72% 24%, rgba(255,255,255,0.22), transparent 60%)',
                                           }}
                                         >
-                                          {thumb && (
+                                          {thumb ? (
                                             <img
                                               src={thumb}
                                               alt={projTitle}
-                                              className="absolute inset-0 w-full h-full object-cover"
+                                              className="work-card-art-media w-full h-full object-cover"
                                               loading="lazy"
                                             />
+                                          ) : (
+                                            <div
+                                              className="work-card-art-media w-[54%] aspect-square rounded-lg border-2 flex items-center justify-center"
+                                              style={{
+                                                borderColor:
+                                                  cardContrast === '#ffffff'
+                                                    ? 'rgba(255,255,255,0.4)'
+                                                    : 'rgba(20,22,31,0.25)',
+                                              }}
+                                            >
+                                              <div
+                                                className="w-8 h-8 rounded-full"
+                                                style={{
+                                                  backgroundColor:
+                                                    cardContrast === '#ffffff'
+                                                      ? 'rgba(255,255,255,0.85)'
+                                                      : 'rgba(20,22,31,0.75)',
+                                                }}
+                                              />
+                                            </div>
                                           )}
                                         </div>
 
-                                        {/* Heading, Brief Description Space & Open Project */}
-                                        <div className="flex-1 flex flex-col justify-between gap-2 p-4">
-                                          <div className="space-y-1.5">
-                                            <h3 className="m-0 text-[13.5px] sm:text-[14.5px] font-extrabold leading-snug tracking-[-0.01em] text-[#171717] line-clamp-2">
-                                              {projTitle}
-                                            </h3>
-                                            <p className="m-0 min-h-[2.75em] text-[12px] font-medium leading-relaxed text-[#171717]/70 line-clamp-2">
-                                              {projDesc}
-                                            </p>
-                                          </div>
-
-                                          <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#c8231c]">
-                                            <span>{lang === 'fr' ? 'Voir le projet' : 'Open project'}</span>
-                                            <span aria-hidden="true">↗</span>
-                                          </span>
-                                        </div>
+                                        {/* Sleek wire paperclip gripping the top edge of the tilted card */}
+                                        <svg
+                                          className="work-card-wireclip"
+                                          viewBox="0 0 28 64"
+                                          fill="none"
+                                          aria-hidden="true"
+                                        >
+                                          <path
+                                            d="M7 48 V14 C7 6.5 20 6.5 20 14 V44 C20 50 11 50 11 44 V20 C11 16.5 16.5 16.5 16.5 20 V41"
+                                            stroke="#1b2326"
+                                            strokeWidth="2.1"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                          />
+                                        </svg>
                                       </button>
                                     );
                                   })}
@@ -674,7 +739,7 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
         </div>
       )}
 
-      {/* Scrollable Case-Study Screen for Any Clicked Project */}
+      {/* Expanding Card-to-Page Case Study Sheet for Any Clicked Project */}
       <ProjectDetailModal
         isOpen={Boolean(activeProject)}
         project={activeProject?.project || null}
@@ -683,10 +748,17 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
         onClose={() => setActiveProject(null)}
         onSelectProject={(nextProj) => {
           if (activeProject) {
-            setActiveProject({ clientIdx: activeProject.clientIdx, project: nextProj });
+            setActiveProject({
+              clientIdx: activeProject.clientIdx,
+              project: nextProj,
+              originRect: activeProject.originRect,
+              accentColor: nextProj.bg || activeProject.accentColor,
+            });
           }
         }}
         lang={lang}
+        originRect={activeProject?.originRect || null}
+        accentColor={activeProject?.accentColor}
       />
     </main>
   );
