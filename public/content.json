@@ -12,6 +12,33 @@
         "desc_en": "Brand identity systems, visual guidelines, and global creative direction.",
         "projects": [
           {
+            "id": "design-santhe",
+            "title": "DESIGN SANTHE ’26 — BRAND IDENTITY",
+            "title_en": "DESIGN SANTHE ’26 — BRAND IDENTITY",
+            "role": "Identité visuelle, illustration & signalétique",
+            "role_en": "Brand Identity, Illustration & Event Collateral",
+            "desc": "Brand identity and illustrated visual system for Design Santhe ’26, an annual design festival organised by the DSGNR Club at PES University’s Design Department. Inspired by Bauhaus geometry and bold visual expression, the identity brings together a distinctive wordmark, graphic elements, colour palette and cohesive applications across posters, event collaterals, signage, installations and social media.",
+            "desc_en": "Brand identity and illustrated visual system for Design Santhe ’26, an annual design festival organised by the DSGNR Club at PES University’s Design Department. Inspired by Bauhaus geometry and bold visual expression, the identity brings together a distinctive wordmark, graphic elements, colour palette and cohesive applications across posters, event collaterals, signage, installations and social media.",
+            "bg": "#2754A5",
+            "text": "#FFFFFF",
+            "cover": "/assets/aistudio/ppt_bf802984.png",
+            "tools": ["ai", "ps", "procreate"],
+            "seamlessScroll": true,
+            "images": [
+              "/assets/img/design-santhe/part-01.webp",
+              "/assets/img/design-santhe/part-02.webp",
+              "/assets/img/design-santhe/part-03.webp",
+              "/assets/img/design-santhe/part-04.webp",
+              "/assets/img/design-santhe/part-05.webp",
+              "/assets/img/design-santhe/part-06.webp",
+              "/assets/img/design-santhe/part-07.webp",
+              "/assets/img/design-santhe/part-08.webp",
+              "/assets/img/design-santhe/part-09.webp",
+              "/assets/img/design-santhe/part-10.webp",
+              "/assets/img/design-santhe/part-11.webp"
+            ]
+          },
+          {
             "id": "branding-1",
             "title": "STUDIO ARCHIPEL — VISUAL IDENTITY & BRAND SYSTEM",
             "title_en": "STUDIO ARCHIPEL — VISUAL IDENTITY & BRAND SYSTEM",

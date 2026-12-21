@@ -45,35 +45,26 @@ function isLightColor(hexBg?: string): boolean {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
 }
 
-const ToolBadge: React.FC<{ tool: ToolItem; lightSurface: boolean }> = ({ tool, lightSurface }) => (
-  <div className="inline-flex items-center gap-2">
-    <span
-      className="w-7 h-7 rounded-[7px] flex items-center justify-center shrink-0 overflow-hidden shadow-xs"
-      style={{
-        backgroundColor: tool.bg,
-        border: lightSurface
-          ? '1px solid rgba(0, 0, 0, 0.12)'
-          : '1px solid rgba(255, 255, 255, 0.24)',
-      }}
-    >
-      <img
-        src={tool.img}
-        alt={tool.name}
-        className={
-          tool.fullBleed
-            ? 'w-full h-full object-cover block'
-            : 'w-[17px] h-[17px] object-contain block'
-        }
-        style={tool.invert ? { filter: 'invert(1)' } : undefined}
-      />
-    </span>
-    <span
-      className="text-[12.5px] font-semibold"
-      style={{ color: lightSurface ? 'rgba(20, 22, 31, 0.85)' : 'rgba(255, 255, 255, 0.9)' }}
-    >
+const ToolIconButton: React.FC<{ tool: ToolItem }> = ({ tool }) => (
+  <button
+    type="button"
+    className={`about-tool-btn ${tool.fullBleed ? 'is-fullbleed' : ''}`}
+    aria-label={tool.name}
+    style={{
+      background: tool.bg,
+      border: tool.border ? `1px solid ${tool.border}` : 'none',
+    }}
+  >
+    <img
+      src={tool.img}
+      alt={tool.name}
+      draggable={false}
+      className={`about-tool-img ${tool.fullBleed ? 'is-fullbleed' : ''} ${tool.invert ? 'is-invert' : ''}`}
+    />
+    <span className="about-tool-tooltip" aria-hidden="true">
       {tool.name}
     </span>
-  </div>
+  </button>
 );
 
 export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
@@ -258,10 +249,21 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                   )}
 
                   {tools.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-2">
-                      {tools.map((tool) => (
-                        <ToolBadge key={tool.id} tool={tool} lightSurface={heroLight} />
-                      ))}
+                    <div
+                      className="flex flex-col items-start gap-2.5 pt-2"
+                      aria-label={lang === 'fr' ? 'Outils utilisés' : 'Tools used'}
+                    >
+                      <p
+                        className="m-0 text-[10px] font-extrabold leading-none tracking-[0.16em] lowercase"
+                        style={{ color: heroSubInk }}
+                      >
+                        {lang === 'fr' ? 'outils utilisés' : 'tools used'}
+                      </p>
+                      <div className="about-tools-icons !justify-start">
+                        {tools.map((tool) => (
+                          <ToolIconButton key={tool.id} tool={tool} />
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
