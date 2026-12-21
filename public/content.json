@@ -32,6 +32,23 @@
             "desc": "Système modulaire d’emballage durable et catalogue imprimé en sérigraphie.",
             "desc_en": "Sustainable packaging architecture and silkscreen-printed editorial catalog.",
             "text": "#FFFFFF"
+          },
+          {
+            "id": "aata-ranga-shankara",
+            "title": "RANGA SHANKARA — THEATRE FESTIVAL 2026",
+            "title_en": "RANGA SHANKARA — THEATRE FESTIVAL 2026",
+            "role": "Brand Identity & Communication Design",
+            "role_en": "Brand Identity & Communication Design",
+            "desc": "A visual identity and communication system for Ranga Shankara Theatre Festival 2026, spanning branding, merchandise, environmental graphics, signage, play posters, tickets, leaflets and social media.",
+            "desc_en": "A visual identity and communication system for Ranga Shankara Theatre Festival 2026, spanning branding, merchandise, environmental graphics, signage, play posters, tickets, leaflets and social media.",
+            "bg": "#E31D1C",
+            "text": "#FFFFFF",
+            "tools": [
+              "ai",
+              "ps",
+              "id",
+              "figma"
+            ]
           }
         ]
       },
