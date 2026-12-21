@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Client, Language, Project } from '../types';
 import { parseVideoEmbed } from './VideoModal';
@@ -174,7 +175,9 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
     .replace('autoplay=1', 'autoplay=0')
     .replace('?autoplay=0&', '?');
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && project && category && (
         <div
@@ -339,6 +342,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

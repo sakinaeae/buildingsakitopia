@@ -252,6 +252,7 @@ html[data-theme="dark"] .home-btn svg { filter: invert(1); }
 /* --- Entrée : la page est nue, chaque élément arrive à son tour --- */
 html.intro .home-title .letter,
 html.intro .home-title .excla,
+html.intro .saki-letter,
 html.intro .home-script,
 html.intro .home-star,
 html.intro .site-header,
@@ -280,7 +281,8 @@ html.intro .site-controls {
   from { opacity: 0; transform: translateY(-10px); }
   to   { opacity: 1; transform: none; }
 }
-html.playing .home-title .letter {
+html.playing .home-title .letter,
+html.playing .saki-letter {
   animation: letterIn 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 html.playing .home-title .excla {
@@ -296,6 +298,9 @@ html.playing .site-header,
 html.playing .site-controls {
   animation: chromeIn 0.7s ease both;
 }
+html.playing .site-header--home {
+  animation: chromeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
+}
 
 /* --- Boucle : lettres, puis l'exclamation, puis les étoiles --- */
 @keyframes letterBump {
@@ -310,25 +315,34 @@ html.playing .site-controls {
   0%, 16%, 100% { transform: translateY(0); }
   8%            { transform: translateY(-10px); }
 }
-html.loaded .home-title .letter { animation: letterBump var(--loop) ease-in-out infinite; }
+html.loaded .home-title .letter,
+html.loaded .saki-letter        { animation: letterBump var(--loop) ease-in-out infinite; }
 html.loaded .home-title .excla  { animation: exclaBump  var(--loop) ease-in-out infinite; }
 html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out infinite; }
+
+.saki-letter {
+  display: inline-block;
+  will-change: transform;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html.intro .home-title .letter,
   html.intro .home-title .excla,
+  html.intro .saki-letter,
   html.intro .home-script,
   html.intro .home-star,
   html.intro .site-header,
   html.intro .site-controls { opacity: 1; }
   html.playing .home-title .letter,
   html.playing .home-title .excla,
+  html.playing .saki-letter,
   html.playing .home-script,
   html.playing .home-star,
   html.playing .site-header,
   html.playing .site-controls,
   html.loaded .home-title .letter,
   html.loaded .home-title .excla,
+  html.loaded .saki-letter,
   html.loaded .home-star { animation: none; }
 }
 
@@ -341,6 +355,7 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   display: flex;
   flex-direction: column;
   padding-top: calc(var(--chrome-h) + 22px);
+  padding-bottom: 28px;
   /* Rogne les débordements décoratifs (grands titres, feuilles inclinées) sans
      empêcher la page de grandir : au-delà de 10 clients c'est le document qui
      défile, pas un conteneur interne. */
@@ -390,7 +405,7 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   position: absolute;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-bottom: none;
-  box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 -8px 18px -2px rgba(0, 0, 0, 0.22), 0 -2px 5px rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -637,14 +652,15 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
 }
 .work-card-wireclip {
   position: absolute;
-  top: -39px;
-  left: 33%;
+  top: -46px;
+  left: 32%;
   z-index: 5;
-  width: 24px;
-  height: 54px;
+  width: 20px;
+  height: 76px;
+  object-fit: contain;
   pointer-events: none;
   transform: rotate(12deg);
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(1.5px 3px 3px rgba(0, 0, 0, 0.28));
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .work-card-text {
@@ -1519,10 +1535,110 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
 /* Realistic Jumbo Paperclip */
 .real-paperclip {
   position: absolute;
-  width: 30px;
-  height: 76px;
+  width: 24px;
+  height: 92px;
+  object-fit: contain;
   z-index: 12;
   pointer-events: none;
-  filter: drop-shadow(1.5px 3px 3px rgba(0,0,0,0.34));
+  filter: drop-shadow(1.5px 3px 4px rgba(0,0,0,0.34));
 }
+
+/* ============ Sakitopia Vector Pond-Ripple Intro ============ */
+.saki-ripple-svg {
+  position: absolute;
+  width: 2200px;
+  height: 2200px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  shape-rendering: geometricPrecision;
+  transition: opacity 0.32s ease;
+}
+
+.saki-dot-drop {
+  transform-origin: center top;
+  animation: sakiDotDrop 0.82s cubic-bezier(0.28, 0.84, 0.42, 1) both;
+}
+
+@keyframes sakiDotDrop {
+  0% {
+    transform: translateY(-0.95em) scale(1.18, 0.84);
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  68% {
+    transform: translateY(0.06em) scale(1.22, 0.78);
+    opacity: 1;
+  }
+  84% {
+    transform: translateY(-0.08em) scale(0.92, 1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saki-dot-drop {
+    animation: none !important;
+    opacity: 1;
+  }
+  .saki-ripple-svg {
+    display: none;
+  }
+}
+
+/* ============ Silky-Smooth Enter Transition into Work ============ */
+.saki-home-exiting .home-center {
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+  transform: translate(-50%, -53%) scale(0.975);
+  opacity: 0;
+}
+
+.saki-home-exiting .saki-ripple-svg {
+  opacity: 0;
+}
+
+.saki-exit-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(236, 116, 72, 0.14) 0%, #fafaf7 68%);
+  transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.saki-exit-wash.is-active {
+  opacity: 1;
+}
+
+.saki-page-enter {
+  animation: sakiPageEnter 0.56s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes sakiPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saki-home-exiting .home-center,
+  .saki-exit-wash,
+  .saki-page-enter {
+    animation: none !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
 

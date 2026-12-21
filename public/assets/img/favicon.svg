@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="sakitopia">
+  <!-- Crisp circular badge -->
+  <circle cx="32" cy="32" r="30" fill="#fafaf7" stroke="#171717" stroke-width="3.2" />
+
+  <!-- Bold lowercase "s" matching sakitopia's punchy rounded Bricolage Grotesque mark -->
+  <path
+    d="M35.6 25.4
+       C34.2 22.8 31.1 21.6 27.6 21.6
+       C23.1 21.6 19.6 23.8 19.6 27.4
+       C19.6 31.2 23.2 32.6 27.8 33.4
+       C31.9 34.1 33.8 35.1 33.8 37.1
+       C33.8 39.2 31.6 40.5 28.1 40.5
+       C24.4 40.5 21.7 39.1 20.1 36.7
+       L16.2 40.4
+       C18.7 43.9 22.9 45.6 28.2 45.6
+       C34.7 45.6 39.2 42.3 39.2 36.8
+       C39.2 32.0 35.6 29.8 29.8 28.8
+       C26.4 28.2 24.9 27.6 24.9 26.2
+       C24.9 24.8 26.4 24.0 28.4 24.0
+       C30.8 24.0 32.5 24.9 33.5 26.6
+       Z"
+    fill="#171717"
+    transform="translate(-4.5, 0) scale(1.06, 1.06) translate(0, -1.5)"
+  />
+
+  <!-- Signature sakitopia crimson "i" dot -->
+  <circle cx="44.8" cy="24.2" r="5.6" fill="#c8231c" />
+  <!-- Minimalist dotless "i" stem tucked right below -->
+  <rect x="40.4" y="32.2" width="8.8" height="14.2" rx="2.6" fill="#171717" />
+</svg>

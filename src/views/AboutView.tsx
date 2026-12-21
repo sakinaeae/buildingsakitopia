@@ -206,15 +206,19 @@ export const AboutView: React.FC<AboutViewProps> = ({
   };
 
   const interestChips = [
-    'graphic design',
-    'brand design',
-    'visual design',
-    'illustration',
-    'packaging design',
+    'communication design',
+    'visual storytelling',
+    'brand identity',
     'interaction design',
-    'UX design',
-    'UI/UX',
-    'art',
+    'ui/ux design',
+    'creative direction',
+    'typography & graphics',
+    'editorial design',
+    'digital experiences',
+    'illustration',
+    'art direction',
+    'experimentation',
+    'content creation',
     'music',
   ];
 
@@ -536,10 +540,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
             <SakitopiaLogo className="text-[18px] text-[#23201c] rotate-90" />
           </div>
 
-          {/* Main Folder Binder Clip on Top */}
-          <svg className="clip folder-clamp" viewBox="0 0 72 72" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-            <use href="#ab-binder" />
-          </svg>
+          {/* Frosted Washi Tape strip securing the top edge of the kraft folder */}
+          <span className="tape folder-top-tape" aria-hidden="true" />
 
           {/* Left Column: Draggable Lanyard ID Badge + Hover-Bulging App Icons Dock */}
           <div className="col-left" ref={leftRef}>
@@ -620,9 +622,13 @@ export const AboutView: React.FC<AboutViewProps> = ({
                   }}
                 >
                   {/* Binder Clip on Left Edge of the Front Card */}
-                  <svg className="clip clip-edge" viewBox="0 0 72 72" aria-hidden="true" focusable="false">
-                    <use href="#ab-binder" />
-                  </svg>
+                  <img
+                    className="clip clip-edge"
+                    src="/assets/img/hardware/binder-clip.png"
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                  />
 
                   {/* Card Body Content */}
                   <div className="card-body">

@@ -149,13 +149,26 @@ export default function App() {
   }, []);
 
   const openContactInAbout = useCallback(() => {
-    const footer = document.getElementById('site-footer');
-    if (footer) {
-      footer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const scrollFooter = () => {
+      const footer = document.getElementById('site-footer');
+      if (footer) {
+        footer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      } else {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+      }
+    };
+    if (currentRoute === 'home') {
+      setIsIntroSplash(false);
+      setCurrentRoute('youtube');
+      setAboutTab(null);
+      if (window.location.pathname !== '/youtube') {
+        window.history.pushState(null, '', '/youtube');
+      }
+      window.setTimeout(scrollFooter, 120);
     } else {
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+      scrollFooter();
     }
-  }, []);
+  }, [currentRoute]);
 
   const openVideo = useCallback((url: string, title?: string, role?: string, desc?: string, photos?: string[]) => {
     setVideoModal({
@@ -174,16 +187,14 @@ export default function App() {
 
   return (
     <div className="sakitopia-app-container min-h-screen flex flex-col relative" id="sakitopia-app">
-      {/* Global Navigation Header (hidden during initial splash intro) */}
-      {!(currentRoute === 'home' && isIntroSplash) && (
-        <Header
-          currentRoute={currentRoute}
-          onNavigate={navigateTo}
-          onOpenContact={openContactInAbout}
-          isContactOpen={currentRoute === 'about' && aboutTab === 'contact'}
-          lang={lang}
-        />
-      )}
+      {/* Global Navigation Header (subtly fades in on home after welcome to sakitopia loads) */}
+      <Header
+        currentRoute={currentRoute}
+        onNavigate={navigateTo}
+        onOpenContact={openContactInAbout}
+        isContactOpen={currentRoute === 'about' && aboutTab === 'contact'}
+        lang={lang}
+      />
 
       {/* Main Routed Content View */}
       <div className="flex-1 w-full">
@@ -206,11 +217,13 @@ export default function App() {
         )}
 
         {currentRoute === 'youtube' && (
-          <YouTubeView
-            clients={data.youtube?.clients || []}
-            lang={lang}
-            onOpenVideo={openVideo}
-          />
+          <div className="saki-page-enter">
+            <YouTubeView
+              clients={data.youtube?.clients || []}
+              lang={lang}
+              onOpenVideo={openVideo}
+            />
+          </div>
         )}
 
         {currentRoute === 'shorts' && (
@@ -229,8 +242,8 @@ export default function App() {
         )}
       </div>
 
-      {/* Global Footer (hidden during initial splash intro) */}
-      {!(currentRoute === 'home' && isIntroSplash) && (
+      {/* Global Footer (never shown on the welcome to sakitopia home screen) */}
+      {currentRoute !== 'home' && (
         <Footer
           currentRoute={currentRoute}
           onNavigate={navigateTo}

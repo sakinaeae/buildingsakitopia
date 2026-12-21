@@ -16,6 +16,21 @@ const TAB_SIDE: ('left' | 'right')[] = ['right', 'right', 'left', 'right', 'left
 const HEADING_ALIGN: ('left' | 'right')[] = ['left', 'right', 'left', 'right', 'left', 'right', 'left'];
 const TAB_OFFSET_PCT = [6, 7, 6, 7, 6, 7, 6];
 const TILTS = [0.35, -0.6, 0.5, -0.45, 0.55, -0.5, 0.35];
+
+// Scattered organic paperclip placements on closed folders — varied side, offset, depth, and tilt
+// while staying clear of each folder's protruding tab and bold heading (even on longer titles/mobile).
+const PAPERCLIP_SPOTS: (
+  | { side: 'left' | 'right'; offset: string; top: string; rotate: number }
+  | null
+)[] = [
+  null,
+  { side: 'left', offset: '11%', top: '-36px', rotate: -19 },
+  { side: 'right', offset: 'clamp(28px, 6vw, 88px)', top: '-24px', rotate: 11 },
+  { side: 'left', offset: '26%', top: '-30px', rotate: 17 },
+  null,
+  { side: 'left', offset: 'clamp(22px, 4.5vw, 62px)', top: '-22px', rotate: -8 },
+  { side: 'right', offset: '19%', top: '-34px', rotate: -15 },
+];
 const TEXTURES = [
   '/assets/img/carton-1.jpg',
   '/assets/img/carton-2.jpg',
@@ -425,10 +440,10 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                   backgroundRepeat: 'no-repeat, repeat',
                   backgroundBlendMode: 'color, normal',
                   boxShadow: isOpen
-                    ? '0 -4px 18px rgba(0,0,0,0.14)'
+                    ? '0 -14px 30px -2px rgba(0,0,0,0.22), 0 -3px 8px rgba(0,0,0,0.12), 0 18px 34px -6px rgba(0,0,0,0.24)'
                     : isHovered
-                    ? '0 14px 28px rgba(0,0,0,0.22)'
-                    : '0 6px 14px rgba(0,0,0,0.14)',
+                    ? '0 -18px 34px -2px rgba(0,0,0,0.28), 0 -4px 10px rgba(0,0,0,0.16), 0 22px 40px -6px rgba(0,0,0,0.30)'
+                    : '0 -12px 26px -2px rgba(0,0,0,0.22), 0 -2px 6px rgba(0,0,0,0.12), 0 14px 28px -6px rgba(0,0,0,0.24)',
                 }}
               >
                 {/* Protruding File Tab Flap (clean index number) */}
@@ -452,32 +467,35 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                     backgroundSize: '100% 100%, 180px 180px',
                     backgroundRepeat: 'no-repeat, repeat',
                     backgroundBlendMode: 'color, normal',
-                    boxShadow: '0 -3px 8px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.45)',
+                    boxShadow: '0 -8px 18px -2px rgba(0,0,0,0.22), 0 -2px 5px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.45)',
                   }}
                 >
                   <span className="select-none">{indexLabel}</span>
                 </div>
 
-                {/* Realistic Jumbo Paperclip placed on the opposite end of the folder, away from the heading */}
-                {i % 2 === 1 && !isOpen && (
-                  <svg
-                    className="real-paperclip"
-                    viewBox="0 0 32 80"
-                    style={{
-                      width: '30px',
-                      height: '76px',
-                      top: '-24px',
-                      zIndex: 6,
-                      ...(alignRight
-                        ? { left: 'clamp(34px, 5vw, 72px)' }
-                        : { right: 'clamp(34px, 5vw, 72px)' }),
-                      transform: `rotate(${i % 4 === 1 ? -5 : 5}deg)`,
-                    }}
-                    aria-hidden="true"
-                  >
-                    <use href="#yt-paperclip" />
-                  </svg>
-                )}
+                {/* Realistic Jumbo Paperclip scattered organically along closed folders */}
+                {(() => {
+                  const clipSpot = PAPERCLIP_SPOTS[i % PAPERCLIP_SPOTS.length];
+                  if (!clipSpot || isOpen) return null;
+                  return (
+                    <img
+                      className="real-paperclip"
+                      src="/assets/img/hardware/paperclip.png"
+                      alt=""
+                      style={{
+                        width: '24px',
+                        height: '92px',
+                        top: clipSpot.top,
+                        zIndex: 6,
+                        objectFit: 'contain',
+                        [clipSpot.side]: clipSpot.offset,
+                        transform: `rotate(${clipSpot.rotate}deg)`,
+                      }}
+                      aria-hidden="true"
+                      draggable={false}
+                    />
+                  );
+                })()}
 
                 {/* Always-visible Folder Heading Row (bold large headings inside same folder height) */}
                 <div
@@ -686,21 +704,14 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                                           )}
                                         </div>
 
-                                        {/* Sleek wire paperclip gripping the top edge of the tilted card */}
-                                        <svg
+                                        {/* Realistic brushed-steel paperclip gripping the top edge of the tilted card */}
+                                        <img
                                           className="work-card-wireclip"
-                                          viewBox="0 0 28 64"
-                                          fill="none"
+                                          src="/assets/img/hardware/paperclip.png"
+                                          alt=""
                                           aria-hidden="true"
-                                        >
-                                          <path
-                                            d="M7 48 V14 C7 6.5 20 6.5 20 14 V44 C20 50 11 50 11 44 V20 C11 16.5 16.5 16.5 16.5 20 V41"
-                                            stroke="#1b2326"
-                                            strokeWidth="2.1"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                          />
-                                        </svg>
+                                          draggable={false}
+                                        />
                                       </button>
                                     );
                                   })}

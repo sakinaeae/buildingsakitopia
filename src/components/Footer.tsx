@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageRoute } from '../types';
 import { SakitopiaLogo } from './SakitopiaLogo';
+import { FOLDER_CYCLE_FRAMES } from '../data/folderPalette';
 
 interface FooterProps {
   currentRoute: PageRoute;
@@ -25,6 +26,23 @@ const ICON_CLASS = 'w-4 h-4 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0';
 const LABEL_CLASS = 'hidden sm:inline';
 
 export const Footer: React.FC<FooterProps> = () => {
+  const [frameIdx, setFrameIdx] = useState(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const timer = window.setInterval(() => {
+      setFrameIdx((prev) => (prev + 1) % FOLDER_CYCLE_FRAMES.length);
+    }, 360);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const talkFrame = FOLDER_CYCLE_FRAMES[frameIdx];
+
   return (
     <footer
       className="relative z-20 w-full bg-[#fafaf7] text-[#171717] overflow-hidden"
@@ -33,18 +51,39 @@ export const Footer: React.FC<FooterProps> = () => {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-10 pt-14 sm:pt-16 md:pt-24 pb-8 md:pb-10">
         <div className="text-center flex flex-col items-center">
-          {/* Giant Two-Tone Display Headline */}
+          {/* Giant Two-Tone Display Headline — 'talk' snaps through Work folder colors & carton paper textures like a GIF */}
           <h2 className="m-0 font-extrabold tracking-[-0.048em] leading-[0.88] text-[clamp(62px,13vw,168px)] select-none">
             <span className="text-[#171717]">let&apos;s </span>
-            <span className="text-[#c8231c]">talk</span>
+            <span
+              className="inline-block origin-center pr-[0.06em] pb-[0.04em]"
+              style={{
+                backgroundImage: `linear-gradient(${talkFrame.color}, ${talkFrame.color}), url(${talkFrame.texture})`,
+                backgroundSize: '100% 100%, 160px 160px',
+                backgroundRepeat: 'no-repeat, repeat',
+                backgroundPosition: `0 0, ${talkFrame.pos}`,
+                backgroundBlendMode: 'color, normal',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                color: 'transparent',
+                WebkitTextFillColor: 'transparent',
+                transform: `rotate(${talkFrame.rotate}deg) scale(${talkFrame.scale})`,
+                WebkitTextStroke: talkFrame.stroke ? '1.5px rgba(23, 23, 23, 0.24)' : '0px transparent',
+                paintOrder: 'stroke fill',
+                filter: talkFrame.stroke
+                  ? 'drop-shadow(0 2px 0 rgba(23, 23, 23, 0.14))'
+                  : 'drop-shadow(0 2px 2px rgba(0, 0, 0, 0.10))',
+              }}
+            >
+              talk
+            </span>
           </h2>
 
           {/* Single-row icon circles on mobile; full labeled pills on sm+ */}
           <div className="mt-6 sm:mt-8 md:mt-10 flex flex-nowrap sm:flex-wrap items-center justify-center gap-2 sm:gap-2.5 md:gap-3">
             <a
               href={`mailto:${SOCIAL_LINKS.email}`}
-              aria-label="Email"
-              title="Email"
+              aria-label={SOCIAL_LINKS.email}
+              title={SOCIAL_LINKS.email}
               className={PILL_CLASS}
             >
               <svg
@@ -60,34 +99,7 @@ export const Footer: React.FC<FooterProps> = () => {
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
-              <span className={LABEL_CLASS}>Email</span>
-            </a>
-
-            <a
-              href={SOCIAL_LINKS.cv}
-              download="Sakitopia-CV.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Download CV"
-              title="Download CV"
-              className={PILL_CLASS}
-            >
-              <svg
-                className={ICON_CLASS}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <path d="M11.1 12.3c-.5-.7-1.2-1.1-2-1.1-1.5 0-2.3 1.5-2.3 3.4s.8 3.4 2.3 3.4c.8 0 1.5-.4 2-1.1" strokeWidth="1.85" />
-                <path d="M12.7 11.3L15 17.9l2.3-6.6" strokeWidth="1.85" />
-              </svg>
-              <span className={LABEL_CLASS}>Download CV</span>
+              <span className={LABEL_CLASS}>{SOCIAL_LINKS.email}</span>
             </a>
 
             <a

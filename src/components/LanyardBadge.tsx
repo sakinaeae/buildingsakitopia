@@ -13,8 +13,11 @@ interface LanyardBadgeProps {
 }
 
 const STRAP_ANCHOR_X = 170;
-const STRAP_ANCHOR_Y = 6;
-const STRAP_REST_LEN = 92;
+const STRAP_ANCHOR_Y = 0;
+const STRAP_REST_LEN = 114;
+const STRAP_TOP_LEFT_X = 116;
+const STRAP_TOP_RIGHT_X = 224;
+const STRAP_TOP_Y = -2;
 
 interface PhysicsState {
   x: number;
@@ -100,73 +103,46 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
   const activePhoto = photos[curPhoto] || '';
 
   const updateStrapVisuals = useCallback((x: number, y: number, rotZ: number, charmAngle: number) => {
-    const ax = STRAP_ANCHOR_X;
-    const ay = STRAP_ANCHOR_Y;
     const ex = STRAP_ANCHOR_X + x;
     const ey = STRAP_ANCHOR_Y + STRAP_REST_LEN + y;
 
-    const dx = ex - ax;
-    const dy = ey - ay;
-    const dist = Math.max(28, Math.hypot(dx, dy));
-
-    // Quadratic curve control point bows slightly downward with gravity/slack
-    const slack = Math.max(0, STRAP_REST_LEN - dist * 0.85);
-    const ctrlX = ax + dx * 0.5;
-    const ctrlY = ay + dy * 0.48 + slack * 0.25;
-
-    const evalPt = (t: number) => {
-      const mt = 1 - t;
+    const buildStrap = (ax: number, ay: number, endX: number, endY: number, wTop: number, wBot: number) => {
+      const dx = endX - ax;
+      const dy = endY - ay;
+      const len = Math.max(0.001, Math.hypot(dx, dy));
+      const nx = -dy / len;
+      const ny = dx / len;
+      const hwT = wTop * 0.5;
+      const hwB = wBot * 0.5;
+      const pts = [
+        `${(ax + nx * hwT).toFixed(2)},${(ay + ny * hwT).toFixed(2)}`,
+        `${(endX + nx * hwB).toFixed(2)},${(endY + ny * hwB).toFixed(2)}`,
+        `${(endX - nx * hwB).toFixed(2)},${(endY - ny * hwB).toFixed(2)}`,
+        `${(ax - nx * hwT).toFixed(2)},${(ay - ny * hwT).toFixed(2)}`,
+      ];
+      const shT = Math.max(0, hwT - 2.3);
+      const shB = Math.max(0, hwB - 2.3);
       return {
-        px: mt * mt * ax + 2 * mt * t * ctrlX + t * t * ex,
-        py: mt * mt * ay + 2 * mt * t * ctrlY + t * t * ey,
-        tx: 2 * mt * (ctrlX - ax) + 2 * t * (ex - ctrlX),
-        ty: 2 * mt * (ctrlY - ay) + 2 * t * (ey - ctrlY),
+        fill: `M${pts.join(' L')} Z`,
+        stitchL: `M${(ax + nx * shT).toFixed(2)},${(ay + ny * shT).toFixed(2)} L${(endX + nx * shB).toFixed(2)},${(endY + ny * shB).toFixed(2)}`,
+        stitchR: `M${(ax - nx * shT).toFixed(2)},${(ay - ny * shT).toFixed(2)} L${(endX - nx * shB).toFixed(2)},${(endY - ny * shB).toFixed(2)}`,
+        shadow: `M${(ax + 5).toFixed(1)},${(ay + 4).toFixed(1)} L${(endX + 6).toFixed(1)},${(endY + 5).toFixed(1)}`,
       };
     };
 
-    const getRibbonEdges = (tStart: number, tEnd: number, wStart: number, wEnd: number, steps: number) => {
-      const leftPts: string[] = [];
-      const rightPts: string[] = [];
-      const stitchL: string[] = [];
-      const stitchR: string[] = [];
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
-        const t = tStart + (tEnd - tStart) * u;
-        const { px, py, tx, ty } = evalPt(t);
-        const len = Math.max(0.001, Math.hypot(tx, ty));
-        const nx = -ty / len;
-        const ny = tx / len;
-        const hw = (wStart + (wEnd - wStart) * u) * 0.5;
-        leftPts.push(`${(px + nx * hw).toFixed(2)},${(py + ny * hw).toFixed(2)}`);
-        rightPts.unshift(`${(px - nx * hw).toFixed(2)},${(py - ny * hw).toFixed(2)}`);
-        const shw = Math.max(0, hw - 2.4);
-        stitchL.push(`${i === 0 ? 'M' : 'L'}${(px + nx * shw).toFixed(2)},${(py + ny * shw).toFixed(2)}`);
-        stitchR.push(`${i === 0 ? 'M' : 'L'}${(px - nx * shw).toFixed(2)},${(py - ny * shw).toFixed(2)}`);
-      }
-      return {
-        fill: `M${leftPts.join(' L')} L${rightPts.join(' L')} Z`,
-        stitchL: stitchL.join(' '),
-        stitchR: stitchR.join(' '),
-      };
-    };
+    // Dual V-shaped straps meeting at the crimped metallic clasp top
+    const leftStrap = buildStrap(STRAP_TOP_LEFT_X, STRAP_TOP_Y, ex - 6, ey - 6, 20, 16);
+    const rightStrap = buildStrap(STRAP_TOP_RIGHT_X, STRAP_TOP_Y, ex + 6, ey - 6, 20, 16);
 
-    // Twisted ribbon waist at t = 0.36 (just like the twisted lanyard fold in reference)
-    const twistT = 0.36;
-    const upper = getRibbonEdges(0, twistT, 32, 4, 8);
-    const lower = getRibbonEdges(twistT, 1, 4, 30, 10);
-
-    if (upperRibbonRef.current) upperRibbonRef.current.setAttribute('d', upper.fill);
-    if (upperEdgeRef.current) upperEdgeRef.current.setAttribute('d', upper.stitchL);
-    if (lowerRibbonRef.current) lowerRibbonRef.current.setAttribute('d', lower.fill);
-    if (lowerPatternRef.current) lowerPatternRef.current.setAttribute('d', lower.fill);
-    if (lowerStitchLRef.current) lowerStitchLRef.current.setAttribute('d', lower.stitchL);
-    if (lowerStitchRRef.current) lowerStitchRRef.current.setAttribute('d', lower.stitchR);
+    if (upperRibbonRef.current) upperRibbonRef.current.setAttribute('d', leftStrap.fill);
+    if (upperEdgeRef.current) upperEdgeRef.current.setAttribute('d', leftStrap.fill);
+    if (lowerRibbonRef.current) lowerRibbonRef.current.setAttribute('d', rightStrap.fill);
+    if (lowerPatternRef.current) lowerPatternRef.current.setAttribute('d', rightStrap.fill);
+    if (lowerStitchLRef.current) lowerStitchLRef.current.setAttribute('d', `${leftStrap.stitchL} ${leftStrap.stitchR}`);
+    if (lowerStitchRRef.current) lowerStitchRRef.current.setAttribute('d', `${rightStrap.stitchL} ${rightStrap.stitchR}`);
 
     if (shadowRibbonRef.current) {
-      shadowRibbonRef.current.setAttribute(
-        'd',
-        `M${(ax + 6).toFixed(1)},${(ay + 6).toFixed(1)} Q${(ctrlX + 8).toFixed(1)},${(ctrlY + 8).toFixed(1)} ${(ex + 7).toFixed(1)},${(ey + 6).toFixed(1)}`
-      );
+      shadowRibbonRef.current.setAttribute('d', `${leftStrap.shadow} ${rightStrap.shadow}`);
     }
 
     if (ringGroupRef.current) {
@@ -391,7 +367,7 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
       {/* Dynamic Woven Fabric Lanyard Ribbon & Hardware (tracks card displacement in 60fps) */}
       <svg
         className="about-lanyard-svg"
-        viewBox="0 0 340 160"
+        viewBox="0 0 340 176"
         overflow="visible"
         aria-hidden="true"
         focusable="false"
@@ -426,76 +402,84 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
             <stop offset="0%" stopColor="#000" stopOpacity="0.28" />
             <stop offset="100%" stopColor="#000" stopOpacity="0" />
           </linearGradient>
+
+          {/* Soft vertical fade right at the very top edge of the board */}
+          <linearGradient id="ab-lanyard-topfade-grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="28" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="160" stopColor="#ffffff" stopOpacity="1" />
+          </linearGradient>
+          <mask id="ab-lanyard-topfade" maskUnits="userSpaceOnUse" x="0" y="-12" width="340" height="200">
+            <rect x="0" y="-12" width="340" height="200" fill="url(#ab-lanyard-topfade-grad)" />
+          </mask>
         </defs>
 
-        {/* Soft ambient shadow behind strap */}
-        <path
-          ref={shadowRibbonRef}
-          d="M176,12 Q178,56 177,104"
-          fill="none"
-          stroke="rgba(0,0,0,0.22)"
-          strokeWidth="22"
-          strokeLinecap="round"
-        />
+        <g mask="url(#ab-lanyard-topfade)">
+          {/* Soft ambient shadows behind both V-shaped straps */}
+          <path
+            ref={shadowRibbonRef}
+            d=""
+            fill="none"
+            stroke="rgba(0,0,0,0.18)"
+            strokeWidth="16"
+            strokeLinecap="round"
+          />
 
-        {/* Top brass/chrome grommet pin holding the lanyard strap above the card */}
-        <circle cx={STRAP_ANCHOR_X} cy={STRAP_ANCHOR_Y} r="7.5" fill="url(#ab-chrome)" stroke="#232830" strokeWidth="1.1" />
-        <circle cx={STRAP_ANCHOR_X} cy={STRAP_ANCHOR_Y} r="2.8" fill="#1b1e23" />
+          {/* Left woven crimson strap descending from the top edge of the board */}
+          <path
+            ref={upperRibbonRef}
+            d=""
+            fill="#8c1510"
+            stroke="#590b08"
+            strokeWidth="0.9"
+            strokeLinejoin="round"
+          />
+          <path
+            ref={upperEdgeRef}
+            d=""
+            fill="url(#ab-lanyard-weave)"
+            opacity="0.82"
+            pointerEvents="none"
+          />
 
-        {/* Upper twisted ribbon segment (underside fold) */}
-        <path
-          ref={upperRibbonRef}
-          d=""
-          fill="url(#ab-lanyard-backface)"
-          stroke="#4d0805"
-          strokeWidth="0.9"
-          strokeLinejoin="round"
-        />
-        <path
-          ref={upperEdgeRef}
-          d=""
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity="0.22"
-          strokeWidth="0.9"
-        />
+          {/* Right woven crimson strap descending from the top edge of the board */}
+          <path
+            ref={lowerRibbonRef}
+            d=""
+            fill="#b51e18"
+            stroke="#6e0e0a"
+            strokeWidth="0.9"
+            strokeLinejoin="round"
+          />
+          <path
+            ref={lowerPatternRef}
+            d=""
+            fill="url(#ab-lanyard-weave)"
+            pointerEvents="none"
+          />
 
-        {/* Lower front woven ribbon segment */}
-        <path
-          ref={lowerRibbonRef}
-          d=""
-          fill="#c8231c"
-          stroke="#7e110c"
-          strokeWidth="0.9"
-          strokeLinejoin="round"
-        />
-        <path
-          ref={lowerPatternRef}
-          d=""
-          fill="url(#ab-lanyard-weave)"
-          pointerEvents="none"
-        />
-        {/* Crisp woven edge stitching lines */}
-        <path
-          ref={lowerStitchLRef}
-          d=""
-          fill="none"
-          stroke="#ffe4e2"
-          strokeOpacity="0.34"
-          strokeWidth="0.9"
-          strokeDasharray="2.5 2"
-        />
-        <path
-          ref={lowerStitchRRef}
-          d=""
-          fill="none"
-          stroke="#ffe4e2"
-          strokeOpacity="0.34"
-          strokeWidth="0.9"
-          strokeDasharray="2.5 2"
-        />
+          {/* Subtle woven edge stitching on both straps */}
+          <path
+            ref={lowerStitchLRef}
+            d=""
+            fill="none"
+            stroke="#ffe4e2"
+            strokeOpacity="0.32"
+            strokeWidth="0.9"
+            strokeDasharray="2.5 2"
+          />
+          <path
+            ref={lowerStitchRRef}
+            d=""
+            fill="none"
+            stroke="#ffe4e2"
+            strokeOpacity="0.34"
+            strokeWidth="0.9"
+            strokeDasharray="2.5 2"
+          />
+        </g>
 
-        {/* Hanging Steel Ball Chain & Red Enamel Star Charm off the split ring */}
+        {/* Hanging Steel Ball Chain & Glossy Cream Daisy Enamel Charm (crimson center echoes sakitopia dot) */}
         <g ref={charmGroupRef} transform={`translate(${STRAP_ANCHOR_X + 6}, ${STRAP_ANCHOR_Y + STRAP_REST_LEN + 4})`}>
           <circle cx="0" cy="4" r="3" fill="none" stroke="#2c313a" strokeWidth="2.1" />
           <circle cx="0" cy="4" r="3" fill="none" stroke="url(#ab-chrome)" strokeWidth="1.2" />
@@ -517,31 +501,47 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
           ))}
           <circle cx="15.5" cy="38.5" r="2.9" fill="none" stroke="#2c313a" strokeWidth="2" />
           <circle cx="15.5" cy="38.5" r="2.9" fill="none" stroke="url(#ab-chrome)" strokeWidth="1.2" />
-          {/* Glossy Red Star Charm */}
-          <path
-            d="M15.5 40.5 L18.5 48.2 L26.8 48.7 L20.2 53.9 L22.5 62.1 L15.5 57.4 L8.5 62.1 L10.8 53.9 L4.2 48.7 L12.5 48.2 Z"
-            fill="url(#ab-enamel-red)"
-            stroke="#f8fafc"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-            filter="url(#ab-soft-shadow)"
-          />
-          <path
-            d="M15.5 42.6 L17.6 48.6 L23.8 49 L15.5 51 L7.2 49 L13.4 48.6 Z"
-            fill="#ffffff"
-            fillOpacity="0.26"
-          />
+          {/* Glossy Cream & Crimson Daisy Enamel Charm */}
+          <g transform="translate(15.5, 51)" filter="url(#ab-soft-shadow)">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <ellipse
+                key={`daisy-petal-${deg}`}
+                cx="0"
+                cy="-6.2"
+                rx="4.4"
+                ry="5.6"
+                transform={`rotate(${deg})`}
+                fill="#faf7f0"
+                stroke="#d6cfc2"
+                strokeWidth="0.9"
+              />
+            ))}
+            {/* Soft inner petal gloss */}
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <ellipse
+                key={`daisy-gloss-${deg}`}
+                cx="0"
+                cy="-6.8"
+                rx="2.3"
+                ry="3.1"
+                transform={`rotate(${deg})`}
+                fill="#ffffff"
+                fillOpacity="0.65"
+              />
+            ))}
+            {/* Signature crimson enamel center dot */}
+            <circle cx="0" cy="0" r="4.2" fill="url(#ab-enamel-red)" stroke="#f8fafc" strokeWidth="0.9" />
+            <ellipse cx="-1.3" cy="-1.5" rx="1.4" ry="0.9" transform="rotate(-24 -1.3 -1.5)" fill="#ffffff" fillOpacity="0.62" />
+          </g>
         </g>
 
-        {/* Bottom Crimped Strap Fold + Brushed Chrome Split O-Ring */}
+        {/* Bottom Crimped Strap Fold feeding into the real chrome O-ring clasp */}
         <g ref={ringGroupRef} transform={`translate(${STRAP_ANCHOR_X}, ${STRAP_ANCHOR_Y + STRAP_REST_LEN})`}>
           {/* Stitched hem tab at ribbon base */}
           <rect x="-15" y="-12" width="30" height="12" rx="2" fill="#9f1913" stroke="#5c0c08" strokeWidth="0.9" />
           <line x1="-12" y1="-6" x2="12" y2="-6" stroke="#ffe4e2" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="2.5 2" />
-          {/* Chrome Split Key-Ring */}
-          <circle cx="0" cy="4" r="9.5" fill="none" stroke="#282d35" strokeWidth="4.4" />
-          <circle cx="0" cy="4" r="9.5" fill="none" stroke="url(#ab-chrome)" strokeWidth="2.8" />
-          <path d="M-5.5 -2 A9.5 9.5 0 0 1 6 -1.5" fill="none" stroke="#fff" strokeOpacity="0.82" strokeWidth="1" strokeLinecap="round" />
+          {/* Dark shadow under hem where it wraps the real O-ring */}
+          <rect x="-9" y="-1.5" width="18" height="3" rx="1.2" fill="rgba(0,0,0,0.34)" />
         </g>
       </svg>
 
@@ -553,26 +553,14 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
         onPointerMove={handleCardHoverMove}
         onPointerLeave={handleCardHoverLeave}
       >
-        {/* Brushed-Chrome Swivel Snap Clasp hooking O-ring into the badge pouch slot */}
-        <svg
+        {/* Photorealistic Brushed-Chrome Lanyard O-Ring & Swivel Snap Clasp */}
+        <img
           className="about-badge-swivel"
-          viewBox="0 0 56 46"
+          src="/assets/img/hardware/lanyard-clasp.png"
+          alt=""
           aria-hidden="true"
-          focusable="false"
-          filter="url(#ab-soft-shadow)"
-        >
-          {/* Upper swivel eye */}
-          <circle cx="28" cy="7" r="4.5" fill="none" stroke="#2c313a" strokeWidth="3.2" />
-          <circle cx="28" cy="7" r="4.5" fill="none" stroke="url(#ab-chrome)" strokeWidth="2" />
-          {/* Swivel collar */}
-          <rect x="22" y="10" width="12" height="6" rx="2" fill="url(#ab-chrome-v)" stroke="#232830" strokeWidth="0.8" />
-          {/* Vertical J-hook stem */}
-          <rect x="23.5" y="15" width="9" height="22" rx="3" fill="url(#ab-chrome-h)" stroke="#252a32" strokeWidth="0.9" />
-          <line x1="26.5" y1="17" x2="26.5" y2="35" stroke="#fff" strokeOpacity="0.7" strokeWidth="1.2" strokeLinecap="round" />
-          {/* Bottom clasp latch biting into horizontal slot */}
-          <rect x="15" y="34" width="26" height="8.5" rx="4" fill="url(#ab-chrome-v)" stroke="#20252d" strokeWidth="0.9" />
-          <line x1="18" y1="36.5" x2="38" y2="36.5" stroke="#fff" strokeOpacity="0.75" strokeWidth="1" strokeLinecap="round" />
-        </svg>
+          draggable={false}
+        />
 
         {/* Translucent Plastic Pouch */}
         <div className="about-badge-holder" ref={holderRef}>

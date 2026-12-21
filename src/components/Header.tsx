@@ -51,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label={lang === 'fr' ? 'Accueil' : 'Home'}
           id="sakitopia-home-logo-btn"
         >
-          <SakitopiaLogo className="text-[28px]" />
+          <SakitopiaLogo className="text-[28px]" animateDot followHover />
         </a>
       )}
 
