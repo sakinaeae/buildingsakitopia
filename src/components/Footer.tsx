@@ -7,6 +7,7 @@ interface FooterProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute) => void;
   onOpenContact: () => void;
+  lang?: string;
 }
 
 export const SOCIAL_LINKS = {
@@ -25,7 +26,7 @@ const PILL_CLASS =
 const ICON_CLASS = 'w-4 h-4 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 flex-shrink-0';
 const LABEL_CLASS = 'hidden sm:inline';
 
-export const Footer: React.FC<FooterProps> = () => {
+export const Footer: React.FC<FooterProps> = ({ lang }) => {
   const [frameIdx, setFrameIdx] = useState(0);
 
   useEffect(() => {
@@ -77,6 +78,24 @@ export const Footer: React.FC<FooterProps> = () => {
               talk
             </span>
           </h2>
+
+          {/* Subtitle inviting work and collaborations */}
+          <p
+            className="mt-4 sm:mt-5 mb-0 text-[14px] sm:text-[15.5px] font-medium text-[#171717]/70 max-w-[52ch] mx-auto leading-relaxed lowercase"
+            style={{ fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif" }}
+          >
+            {lang === 'fr' ? (
+              <>
+                disponible pour des projets freelance, collaborations créatives ou juste pour échanger —
+                <span className="block mt-1">au plaisir de connecter !</span>
+              </>
+            ) : (
+              <>
+                got an idea, a project, a collaboration in mind or just want to say hi?
+                <span className="block mt-1">feel free to connect!</span>
+              </>
+            )}
+          </p>
 
           {/* Single-row icon circles on mobile; full labeled pills on sm+ */}
           <div className="mt-6 sm:mt-8 md:mt-10 flex flex-nowrap sm:flex-wrap items-center justify-center gap-2 sm:gap-2.5 md:gap-3">

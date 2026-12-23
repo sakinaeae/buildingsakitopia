@@ -27,7 +27,7 @@ body {
 
 /* ============ Header commun ============ */
 .site-header {
-  position: absolute;
+  position: fixed;
   top: 0; left: 0; right: 0;
   height: var(--chrome-h);
   z-index: 90;
@@ -38,13 +38,17 @@ body {
   justify-content: flex-start;
   gap: 8px;
   padding-top: 22px;
+  transition: background 0.32s ease;
   /* Les entourages rouges débordent de 16 px autour de chaque entrée : sur un
      téléphone, celui du dernier bouton sortirait de l'écran et ferait défiler
      la page en largeur. */
   overflow: clip;
 }
+.site-header.is-scrolled {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent) 46%, transparent 100%);
+}
 .site-header--home {
-  padding-top: 34px;
+  padding-top: 22px;
 }
 .site-header a,
 .site-header button { pointer-events: auto; }
@@ -171,7 +175,7 @@ html[data-theme="dark"] .home-btn svg { filter: invert(1); }
 @media (max-width: 860px) {
   :root { --chrome-h: 108px; }
   .site-header { padding-top: 18px; gap: 6px; }
-  .site-header--home { padding-top: 28px; }
+  .site-header--home { padding-top: 18px; }
   .site-nav { height: 30px; gap: 20px; }
   .nav-item { font-size: 13px; height: 30px; padding: 0 4px; }
   .site-controls { top: 14px; right: 14px; }

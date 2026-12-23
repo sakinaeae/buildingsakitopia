@@ -5,13 +5,13 @@ export const fallbackPortfolioData: PortfolioData = {
   youtube: {
     clients: [
       {
-        id: 'work-branding',
-        name: 'Branding & Identity',
+        id: 'work-graphic-brand',
+        name: 'graphic & brand design',
         bg: '#EC7448',
         text: '#FFFFFF',
-        font: 'Anton',
-        desc: 'Identités visuelles, systèmes de marque et direction artistique globale.',
-        desc_en: 'Brand identity systems, visual guidelines, and global creative direction.',
+        font: 'Space Grotesk',
+        desc: 'Identités visuelles, systèmes de marque, affiches et direction artistique globale.',
+        desc_en: 'Brand identity systems, visual guidelines, posters, and global creative direction.',
         projects: [
           {
             id: 'design-santhe',
@@ -61,18 +61,7 @@ export const fallbackPortfolioData: PortfolioData = {
             desc: 'Système modulaire d’emballage durable et catalogue imprimé en sérigraphie.',
             desc_en: 'Sustainable packaging architecture and silkscreen-printed editorial catalog.',
             text: '#FFFFFF'
-          }
-        ]
-      },
-      {
-        id: 'work-graphic',
-        name: 'Graphic Design',
-        bg: '#E9F072',
-        text: '#1C2440',
-        font: 'Oswald',
-        desc: 'Affiches, typographies expérimentales, éditorial et supports visuels.',
-        desc_en: 'Posters, experimental typography, editorial systems, and visual communications.',
-        projects: [
+          },
           {
             id: 'posters-1',
             title: 'FESTIVAL CINÉMA MUTANT — SÉRIE D’AFFICHES SÉRIGRAPHIÉES',
@@ -88,7 +77,7 @@ export const fallbackPortfolioData: PortfolioData = {
       },
       {
         id: 'work-uiux',
-        name: 'UI/UX & Experience Design',
+        name: 'ui/ux & digital design',
         bg: '#3B82F6',
         text: '#FFFFFF',
         font: 'Space Grotesk',
@@ -110,7 +99,7 @@ export const fallbackPortfolioData: PortfolioData = {
       },
       {
         id: 'work-motion',
-        name: 'Motion & Animation',
+        name: 'motion & animation',
         bg: '#FF8A00',
         text: '#181206',
         font: 'Archivo',
@@ -132,7 +121,7 @@ export const fallbackPortfolioData: PortfolioData = {
       },
       {
         id: 'work-art-illustration',
-        name: 'Art & Illustration',
+        name: 'art & illustration',
         bg: '#FF4D80',
         text: '#FFFFFF',
         font: 'Syne',
@@ -164,8 +153,8 @@ export const fallbackPortfolioData: PortfolioData = {
         ]
       },
       {
-        id: 'work-more',
-        name: 'Experiments & Explorations',
+        id: 'work-experiments',
+        name: 'experiments & explorations',
         bg: '#14B8A6',
         text: '#042F2C',
         font: 'Righteous',
@@ -197,8 +186,30 @@ export const fallbackPortfolioData: PortfolioData = {
         ]
       },
       {
+        id: 'work-content-creation',
+        name: 'content creation',
+        bg: '#A855F7',
+        text: '#FFFFFF',
+        font: 'Bebas Neue',
+        desc: 'Création de contenu, formats courts et dynamiques pour plateformes digitales.',
+        desc_en: 'Content creation, short-form video formats, and digital storytelling.',
+        projects: [
+          {
+            id: 'content-1',
+            title: 'CONTENT CREATION & SOCIAL REELS',
+            title_en: 'CONTENT CREATION & SOCIAL REELS',
+            url: 'https://www.youtube.com/watch?v=5kK_v1V_GfM',
+            role: 'Video Editing & Direction',
+            role_en: 'Video Editing & Direction',
+            desc: 'Engaging short-form video content and dynamic visual storytelling.',
+            desc_en: 'Engaging short-form video content and dynamic visual storytelling.',
+            text: '#FFFFFF'
+          }
+        ]
+      },
+      {
         id: 'work-internship',
-        name: 'Internship Projects',
+        name: 'internship projects',
         bg: '#EC4899',
         text: '#FFFFFF',
         font: 'Special Elite',

@@ -1,35 +1,36 @@
 import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Client, Language, Project } from '../types';
 import { CardOriginRect, ProjectDetailModal } from '../components/ProjectDetailModal';
+import { IntroStatement } from '../components/IntroStatement';
 
 interface YouTubeViewProps {
   clients: Client[];
   lang: Language;
   onOpenVideo: (url: string, title?: string, role?: string, desc?: string, photos?: string[]) => void;
+  embedded?: boolean;
 }
 
 // Explicit alternating tab placement so every heading sits cleanly on the opposite side of the next tab below it:
-// 1 Branding (left title, right tab) -> 2 Graphic (right title, right tab) -> 3 UI/UX (left title, left tab)
-// -> 4 Motion (right title, right tab) -> 5 Art (left title, left tab) -> 6 Experiments (right title, right tab)
-// -> 7 Internship (left title, left tab, bottom of stack)
-const TAB_SIDE: ('left' | 'right')[] = ['right', 'right', 'left', 'right', 'left', 'right', 'left'];
+// 1 Graphic & Brand -> 2 UI/UX -> 3 Motion -> 4 Art -> 5 Experiments -> 6 Content Creation -> 7 Internship
+const TAB_SIDE: ('left' | 'right')[] = ['right', 'left', 'right', 'left', 'right', 'left', 'right'];
 const HEADING_ALIGN: ('left' | 'right')[] = ['left', 'right', 'left', 'right', 'left', 'right', 'left'];
 const TAB_OFFSET_PCT = [6, 7, 6, 7, 6, 7, 6];
-const TILTS = [0.35, -0.6, 0.5, -0.45, 0.55, -0.5, 0.35];
+const TILTS = [0.35, -0.6, 0.5, -0.45, 0.55, -0.4, 0.35];
 
-// Scattered organic paperclip placements on closed folders — varied side, offset, depth, and tilt
-// while staying clear of each folder's protruding tab and bold heading (even on longer titles/mobile).
+// Scattered organic paperclip placements on closed folders — placed securely near the top corners
+// completely clear of each folder's protruding tab and title text.
 const PAPERCLIP_SPOTS: (
   | { side: 'left' | 'right'; offset: string; top: string; rotate: number }
   | null
 )[] = [
   null,
-  { side: 'left', offset: '11%', top: '-36px', rotate: -19 },
-  { side: 'right', offset: 'clamp(28px, 6vw, 88px)', top: '-24px', rotate: 11 },
-  { side: 'left', offset: '26%', top: '-30px', rotate: 17 },
+  { side: 'right', offset: '24px', top: '-18px', rotate: 9 },
+  { side: 'left', offset: '22px', top: '-16px', rotate: -8 },
   null,
-  { side: 'left', offset: 'clamp(22px, 4.5vw, 62px)', top: '-22px', rotate: -8 },
-  { side: 'right', offset: '19%', top: '-34px', rotate: -15 },
+  { side: 'right', offset: '26px', top: '-18px', rotate: 11 },
+  { side: 'left', offset: '22px', top: '-16px', rotate: -7 },
+  { side: 'right', offset: '24px', top: '-18px', rotate: 8 },
 ];
 const TEXTURES = [
   '/assets/img/carton-1.jpg',
@@ -78,7 +79,7 @@ const DEFAULT_FONTS = [
 ];
 
 function formatCategoryName(name: string): string {
-  return (name || '').trim();
+  return (name || '').trim().toLowerCase();
 }
 
 function getContrastText(hexBg: string | undefined, fallback?: string): string {
@@ -106,7 +107,8 @@ function darken(hex: string | undefined, ratio: number): string {
   return out;
 }
 
-export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
+export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedded = false }) => {
+  const prefersReduced = Boolean(useReducedMotion());
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [instantCloseIdx, setInstantCloseIdx] = useState<number | null>(null);
@@ -129,11 +131,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
     const outerRaf = window.requestAnimationFrame(() => {
       const el = slotRefs.current[scrollTargetIdx];
       if (el) {
-        // Keep the site header visible for the very first folder; for others, clear the protruding tab
-        const targetTop =
-          scrollTargetIdx === 0
-            ? 0
-            : Math.max(0, window.scrollY + el.getBoundingClientRect().top - 40);
+        // Clear the site header and protruding folder tab cleanly for every folder (including folder 0 below the intro)
+        const targetTop = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 96);
         const prefersReduced =
           typeof window.matchMedia === 'function' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -204,8 +203,24 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
       ? [activeProject.project]
       : [];
 
+  const WrapperTag = embedded ? 'section' : 'main';
+
   return (
-    <main className="divider-page" id="divider-page" style={{ overflow: 'clip' }}>
+    <WrapperTag
+      className={embedded ? 'w-full relative pt-8 pb-8' : 'divider-page'}
+      id={embedded ? 'work-folders-section' : 'divider-page'}
+      aria-label={embedded ? (lang === 'fr' ? 'Projets' : 'Work folders') : undefined}
+      style={{ overflow: 'clip', ...(embedded ? {} : { paddingTop: '124px' }) }}
+    >
+      {!embedded && (
+        <section
+          aria-label={lang === 'fr' ? 'À propos de sakitopia' : 'About sakitopia'}
+          className="w-full px-6 sm:px-10 md:px-14 flex justify-center"
+          style={{ paddingTop: '16px', paddingBottom: '48px' }}
+        >
+          <IntroStatement prefersReduced={prefersReduced} />
+        </section>
+      )}
       {/* SVG Defs for Realistic Tactile Clips */}
       <svg className="sr-only" aria-hidden="true" width="0" height="0">
         <defs>
@@ -483,8 +498,8 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
                       src="/assets/img/hardware/paperclip.png"
                       alt=""
                       style={{
-                        width: '24px',
-                        height: '92px',
+                        width: '20px',
+                        height: '76px',
                         top: clipSpot.top,
                         zIndex: 6,
                         objectFit: 'contain',
@@ -771,6 +786,6 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang }) => {
         originRect={activeProject?.originRect || null}
         accentColor={activeProject?.accentColor}
       />
-    </main>
+    </WrapperTag>
   );
 };

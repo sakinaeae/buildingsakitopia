@@ -1,307 +1,623 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Language, PageRoute } from '../types';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import type { Client, Language, PageRoute } from '../types';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
-import { FOLDER_CYCLE_FRAMES } from '../data/folderPalette';
+import { IntroStatement } from '../components/IntroStatement';
+import { YouTubeView } from './YouTubeView';
 
 interface HomeViewProps {
   onNavigate: (route: PageRoute) => void;
   lang: Language;
-  autoRedirect?: boolean;
-  onIntroComplete?: () => void;
+  clients: Client[];
+  onOpenVideo: (url: string, title?: string, role?: string, desc?: string, photos?: string[]) => void;
+  onRippleComplete?: () => void;
+  initialSection?: 'hero' | 'work';
 }
 
-const FOLDER_COLORS = FOLDER_CYCLE_FRAMES.map((f) => f.color);
-const RIPPLE_COLORS = FOLDER_COLORS.slice(0, 5);
-const RIPPLE_START_MS = 760;
-const RIPPLE_STEP_MS = 260;
+interface RippleOrigin {
+  x: number;
+  y: number;
+  maxRadius: number;
+}
+
+interface LayoutMetrics {
+  gap: number;
+  pullUp: number;
+  trackHeight: number;
+  pourEndProgress: number;
+}
+
+const RIPPLE_WAVE_COLORS = ['#EC7448', '#3B82F6', '#FF4D80', '#E9F072'];
+const FLOOD_COLOR = '#E9F072';
+const PAGE_BEIGE = '#fafaf7';
+
+// Outward wave band timing: thin line leading edge, followed by vibrant expanding color band
+const RIPPLE_FIRST_DELAY = 0.54;
+const RIPPLE_STEP = 0.34;
+const RING_DURATION = 1.02;
+const FILL_LAG = 0.14;
+const FILL_DURATION = 1.06;
+const FINAL_WAVE_IDX = RIPPLE_WAVE_COLORS.length - 1;
+const FLOOD_DELAY = RIPPLE_FIRST_DELAY + FINAL_WAVE_IDX * RIPPLE_STEP + FILL_LAG;
+const FLOOD_DURATION = FILL_DURATION;
+const FLOOD_EASE: [number, number, number, number] = [0.22, 0.88, 0.3, 1];
+
+/**
+ * Silky, single-surface organic liquid curve — calm broad swell with gentle velocity slosh
+ * that settles cleanly flat as beige finishes sweeping away the yellow hero.
+ */
+function buildCleanWavePath(
+  fillRatio: number,
+  phase: number,
+  sloshTilt: number,
+  energy: number
+): string {
+  // Smooth ease-in-out curve so the wave accelerates gracefully and glides off the top edge
+  const eased = fillRatio < 0.5
+    ? 2 * fillRatio * fillRatio
+    : 1 - Math.pow(-2 * fillRatio + 2, 2) / 2;
+
+  const baseTop = 1040 - eased * 1160;
+  // Envelope fades smoothly to 0 at start and end so the liquid settles completely flat
+  const envelope = Math.sin(Math.max(0, Math.min(1, fillRatio)) * Math.PI);
+  const boost = 1 + Math.min(0.45, energy * 0.45);
+  const steps = 16;
+  const pts: { x: number; y: number }[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const tilt = (t - 0.5) * sloshTilt * 8 * envelope;
+    const primarySwell = Math.sin(t * Math.PI * 1.35 + phase) * 52 * envelope * boost;
+    const secondaryWave = Math.sin(t * Math.PI * 2.4 - phase * 0.7 + 0.9) * 18 * envelope;
+    pts.push({
+      x: t * 1000,
+      y: baseTop + tilt + primarySwell + secondaryWave,
+    });
+  }
+
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const midX = ((pts[i].x + pts[i + 1].x) * 0.5).toFixed(1);
+    const midY = ((pts[i].y + pts[i + 1].y) * 0.5).toFixed(1);
+    d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX} ${midY}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)} L 1000 1080 L 0 1080 Z`;
+  return d;
+}
 
 export const HomeView: React.FC<HomeViewProps> = ({
-  onNavigate,
   lang,
-  onIntroComplete,
+  clients,
+  onOpenVideo,
+  onRippleComplete,
+  initialSection = 'hero',
 }) => {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const isDirectWork = initialSection === 'work';
+  const prefersReduced = Boolean(useReducedMotion());
+  const trackRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
-  const [exiting, setExiting] = useState(false);
-  const [showScrollHint, setShowScrollHint] = useState(false);
-  const [rippleOrigin, setRippleOrigin] = useState<{ x: number; y: number } | null>(null);
-  // Lock dot color index directly to each expanding ripple wave so they match 100%
-  const [dotFrameIdx, setDotFrameIdx] = useState<number | undefined>(0);
-  const enteringRef = useRef(false);
-  const touchStartYRef = useRef<number | null>(null);
+  const followWrapRef = useRef<HTMLDivElement>(null);
+  const line1Ref = useRef<HTMLHeadingElement>(null);
+  const line2Ref = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLElement>(null);
+  const pourWavePathRef = useRef<SVGPathElement>(null);
 
-  const handleEnter = useCallback(() => {
-    if (enteringRef.current) return;
-    enteringRef.current = true;
-    setExiting(true);
+  const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null);
+  const [layoutMetrics, setLayoutMetrics] = useState<LayoutMetrics | null>(null);
+  const [dotFrameIdx, setDotFrameIdx] = useState<number | undefined>(isDirectWork ? undefined : 0);
+  const [rippleDone, setRippleDone] = useState(prefersReduced || isDirectWork);
+  const [hasScrolled, setHasScrolled] = useState(isDirectWork);
 
-    // Match the exact duration of the silky CSS exit fade before mounting Work
-    window.setTimeout(() => {
-      if (onIntroComplete) {
-        onIntroComplete();
-      } else {
-        onNavigate('youtube');
-      }
-    }, 460);
-  }, [onIntroComplete, onNavigate]);
+  const pointerTargetRef = useRef({ x: 0, y: 0, active: false });
+  const pointerStateRef = useRef({ rx: 0, ry: 0, lift: 0 });
+  const hasFollowedRef = useRef(false);
+  const rippleDoneRef = useRef(prefersReduced || isDirectWork);
+  const completedOnceRef = useRef(prefersReduced || isDirectWork);
+  const pourEndProgressRef = useRef(0.62);
 
-  // Measure the exact center of the "i" dot so concentric ripples radiate directly from it
+  const finishRipple = useCallback(() => {
+    if (completedOnceRef.current) return;
+    completedOnceRef.current = true;
+    rippleDoneRef.current = true;
+    document.documentElement.classList.remove('intro', 'playing');
+    document.documentElement.classList.add('loaded');
+    setDotFrameIdx(undefined);
+    setRippleDone(true);
+    onRippleComplete?.();
+  }, [onRippleComplete]);
+
+  // When initialSection is 'work', scroll straight to the work section once layout is ready
   useLayoutEffect(() => {
-    const measureDot = () => {
-      const root = rootRef.current;
-      const dot = dotRef.current;
-      if (!root || !dot) return;
-      const rootRect = root.getBoundingClientRect();
-      const dotRect = dot.getBoundingClientRect();
-      setRippleOrigin({
-        x: dotRect.left - rootRect.left + dotRect.width * 0.5,
-        y: dotRect.top - rootRect.top + dotRect.height * 0.16,
+    if (isDirectWork) {
+      document.documentElement.classList.remove('intro', 'playing');
+      document.documentElement.classList.add('loaded');
+      onRippleComplete?.();
+      const raf = requestAnimationFrame(() => {
+        const el = introRef.current || document.getElementById('work-folders-section');
+        if (el) {
+          const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 96);
+          window.scrollTo({ top, behavior: 'auto' });
+        }
       });
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [isDirectWork, onRippleComplete]);
+
+  // Measure resting "i" dot origin + exact tight symmetric gap between "welcome to sakitopia", intro, and folder 1
+  useLayoutEffect(() => {
+    let active = true;
+
+    const measureLayout = () => {
+      if (!active) return;
+      const hero = heroRef.current;
+      const wordmark = followWrapRef.current;
+      const dot = dotRef.current;
+      if (!hero) return;
+
+      const heroRect = hero.getBoundingClientRect();
+      const vh = heroRect.height || window.innerHeight;
+
+      if (dot && !completedOnceRef.current) {
+        const dotRect = dot.getBoundingClientRect();
+        const x = dotRect.left - heroRect.left + dotRect.width * 0.5;
+        const y = dotRect.top - heroRect.top + dotRect.height * 0.16;
+        const maxX = Math.max(x, heroRect.width - x);
+        const maxY = Math.max(y, heroRect.height - y);
+        const maxRadius = Math.ceil(Math.hypot(maxX, maxY) * 1.08);
+        setRippleOrigin({ x, y, maxRadius });
+      }
+
+      if (wordmark && vh > 0) {
+        const wordmarkH = wordmark.offsetHeight || wordmark.getBoundingClientRect().height;
+        // Tight symmetric distance above and below the intro paragraph (~44-48px)
+        const gap = Math.round(Math.max(36, Math.min(48, vh * 0.05)));
+        const heroBottomEmpty = Math.max(0, vh * 0.5 - wordmarkH * 0.5);
+        const pullUp = Math.max(0, Math.round(heroBottomEmpty - gap));
+        const pourScrollPx = Math.round(vh * 0.44);
+        const trackHeight = Math.round(vh + pullUp + pourScrollPx);
+        const stickyTravel = Math.max(1, trackHeight - vh);
+        const pourEndProgress = Math.max(0.35, Math.min(0.88, pourScrollPx / stickyTravel));
+
+        pourEndProgressRef.current = pourEndProgress;
+        setLayoutMetrics({ gap, pullUp, trackHeight, pourEndProgress });
+      }
     };
 
-    measureDot();
-    const raf = requestAnimationFrame(measureDot);
-    window.addEventListener('resize', measureDot);
+    measureLayout();
+    const raf = requestAnimationFrame(measureLayout);
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measureLayout).catch(() => {});
+    }
+    window.addEventListener('resize', measureLayout);
     return () => {
+      active = false;
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', measureDot);
+      window.removeEventListener('resize', measureLayout);
     };
   }, []);
 
+  // Coordinate intro letter wave & dot colors with GPU ripple timeline
   useEffect(() => {
-    document.documentElement.classList.add('intro');
+    if (prefersReduced) {
+      finishRipple();
+      return;
+    }
 
+    document.documentElement.classList.add('intro');
     const startPlay = requestAnimationFrame(() => {
       document.documentElement.classList.add('playing');
     });
 
-    const timer = setTimeout(() => {
-      document.documentElement.classList.remove('intro', 'playing');
-      document.documentElement.classList.add('loaded');
-    }, 2200);
-
-    // Sync the dot's color to the exact millisecond each solid ripple bursts out from it
     const syncTimers: number[] = [];
-    FOLDER_COLORS.forEach((_, idx) => {
+    // Sync "i" dot color with each unique ripple wave (coral=0, blue=2, pink=4, yellow=1)
+    const dotColorIndices = [0, 2, 4, 1];
+    RIPPLE_WAVE_COLORS.forEach((_, idx) => {
       const t = window.setTimeout(() => {
-        setDotFrameIdx(idx);
-      }, RIPPLE_START_MS + idx * RIPPLE_STEP_MS);
+        if (!completedOnceRef.current) setDotFrameIdx(dotColorIndices[idx]);
+      }, Math.round((RIPPLE_FIRST_DELAY + idx * RIPPLE_STEP) * 1000));
       syncTimers.push(t);
     });
 
-    // After the final cream wipe finishes, let the dot gently keep cycling on its own
-    const releaseTimer = window.setTimeout(() => {
-      setDotFrameIdx(undefined);
-    }, RIPPLE_START_MS + RIPPLE_COLORS.length * RIPPLE_STEP_MS + 450);
-    syncTimers.push(releaseTimer);
-
-    // Subtly reveal the "scroll ↓" cue right after the welcome ripples settle
-    const hintTimer = window.setTimeout(() => {
-      setShowScrollHint(true);
-    }, 1250);
+    const fallbackTimer = window.setTimeout(
+      finishRipple,
+      Math.round((FLOOD_DELAY + FLOOD_DURATION + 0.35) * 1000)
+    );
+    syncTimers.push(fallbackTimer);
 
     return () => {
       cancelAnimationFrame(startPlay);
-      clearTimeout(timer);
-      clearTimeout(hintTimer);
       syncTimers.forEach((id) => window.clearTimeout(id));
       document.documentElement.classList.remove('intro', 'playing', 'loaded');
     };
-  }, []);
+  }, [finishRipple, prefersReduced]);
 
-  // Scroll down (wheel, touch swipe up, or ArrowDown/PageDown/Space) to transition one-way into Work
+  // Fade away scroll cue immediately on scroll
   useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 14) {
-        e.preventDefault();
-        handleEnter();
+    const onScroll = () => {
+      const y = window.scrollY;
+      setHasScrolled(y > 18);
+      if (y > 24 && !rippleDoneRef.current) {
+        finishRipple();
       }
     };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [finishRipple]);
 
-    const onTouchStart = (e: TouchEvent) => {
-      touchStartYRef.current = e.touches[0]?.clientY ?? null;
-    };
+  const { scrollYProgress: rawPourProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  });
+  const smoothPour = useSpring(rawPourProgress, {
+    stiffness: 260,
+    damping: 32,
+    mass: 0.28,
+  });
 
-    const onTouchMove = (e: TouchEvent) => {
-      if (touchStartYRef.current === null) return;
-      const currentY = e.touches[0]?.clientY ?? touchStartYRef.current;
-      if (touchStartYRef.current - currentY > 28) {
-        touchStartYRef.current = null;
-        handleEnter();
+  // 60fps follow-text 3D tracking + clean silky single-surface beige pour wave
+  useEffect(() => {
+    if (prefersReduced) return;
+    let rafId = 0;
+    let phase = 0;
+    let prevP = smoothPour.get();
+    let smoothedTilt = 0;
+    let smoothedEnergy = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // --- 1. Follow-text 3D gaze + lingering soft lifted shadow ---
+      const active = rippleDoneRef.current;
+      const pointer = pointerTargetRef.current;
+      const textLerp = 1 - Math.exp(-dt * 8.5);
+
+      const targetRy = active && pointer.active ? pointer.x * 16 : 0;
+      const targetRx = active && pointer.active ? -pointer.y * 13 : 0;
+      const targetLift = hasFollowedRef.current ? 1 : 0;
+
+      const state = pointerStateRef.current;
+      state.rx += (targetRx - state.rx) * textLerp;
+      state.ry += (targetRy - state.ry) * textLerp;
+      state.lift += (targetLift - state.lift) * (1 - Math.exp(-dt * 4.2));
+
+      if (followWrapRef.current) {
+        followWrapRef.current.style.transform = `perspective(920px) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(2)}deg)`;
       }
-    };
 
-    const onTouchEnd = () => {
-      touchStartYRef.current = null;
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        handleEnter();
+      if (line1Ref.current) {
+        const tx = state.ry * 0.72;
+        const ty = -state.rx * 0.52;
+        const sx = -state.ry * 0.85;
+        const sy = 10 + state.rx * 0.65;
+        const a1 = (0.19 * state.lift).toFixed(3);
+        const a2 = (0.11 * state.lift).toFixed(3);
+        line1Ref.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 24px)`;
+        line1Ref.current.style.textShadow =
+          state.lift > 0.02
+            ? `${sx.toFixed(1)}px ${sy.toFixed(1)}px 22px rgba(23,23,23,${a1}), ${(sx * 0.45).toFixed(1)}px ${(sy * 0.45).toFixed(1)}px 8px rgba(23,23,23,${a2})`
+            : 'none';
       }
+
+      if (line2Ref.current) {
+        const tx = state.ry * 1.15;
+        const ty = -state.rx * 0.8;
+        const sx = -state.ry * 1.05;
+        const sy = 14 + state.rx * 0.75;
+        const a1 = (0.22 * state.lift).toFixed(3);
+        const a2 = (0.12 * state.lift).toFixed(3);
+        line2Ref.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 44px)`;
+        line2Ref.current.style.filter =
+          state.lift > 0.02
+            ? `drop-shadow(${sx.toFixed(1)}px ${sy.toFixed(1)}px 20px rgba(23,23,23,${a1})) drop-shadow(${(sx * 0.4).toFixed(1)}px ${(sy * 0.4).toFixed(1)}px 6px rgba(23,23,23,${a2}))`
+            : 'none';
+      }
+
+      // --- 2. Clean silky beige pour sweeping smoothly over the yellow hero ---
+      const p = Math.max(0, Math.min(1, smoothPour.get()));
+      const pourRatio = Math.max(0, Math.min(1, p / pourEndProgressRef.current));
+      const velocity = (p - prevP) / dt;
+      prevP = p;
+
+      const targetTilt = Math.max(-6, Math.min(6, velocity * 10));
+      const targetEnergy = Math.min(1, Math.abs(velocity) * 1.8);
+      const waveLerp = 1 - Math.exp(-dt * 4.6);
+      smoothedTilt += (targetTilt - smoothedTilt) * waveLerp;
+      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * 3.2));
+
+      phase += dt * (1.1 + smoothedEnergy * 1.25);
+
+      if (pourWavePathRef.current) {
+        pourWavePathRef.current.setAttribute(
+          'd',
+          buildCleanWavePath(pourRatio, phase, smoothedTilt, smoothedEnergy)
+        );
+      }
+
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [prefersReduced, smoothPour]);
 
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('keydown', onKeyDown);
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = heroRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+    pointerTargetRef.current = {
+      x: Math.max(-1, Math.min(1, nx)),
+      y: Math.max(-1, Math.min(1, ny)),
+      active: true,
     };
-  }, [handleEnter]);
+    if (rippleDoneRef.current) {
+      hasFollowedRef.current = true;
+    }
+  };
+
+  const handleHeroPointerLeave = () => {
+    pointerTargetRef.current.active = false;
+  };
+
+  const scrollToIntro = () => {
+    const introEl = introRef.current;
+    if (!introEl) return;
+    const rect = introEl.getBoundingClientRect();
+    const targetY = window.scrollY + rect.top - window.innerHeight * 0.25;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: prefersReduced ? 'auto' : 'smooth' });
+  };
+
+  const scrollToFolders = () => {
+    const el = document.getElementById('work-folders-section');
+    if (!el) return;
+    const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 108);
+    window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' });
+  };
+
+  const { scrollYProgress: introScroll } = useScroll({
+    target: introRef,
+    offset: ['start end', 'end start'],
+  });
+  const introOpacity = useTransform(introScroll, [0, 0.18, 0.92, 1], [0.4, 1, 1, 0.9]);
+
+  const floodDiameter = rippleOrigin ? rippleOrigin.maxRadius * 2 : 0;
 
   return (
-    <main
-      className={`home-root relative overflow-hidden ${exiting ? 'saki-home-exiting' : ''}`}
-      ref={rootRef}
-      id="home-root"
-    >
-      {/* Original concentric outline pond ripples (crisp vector SVG so they never pixelate) */}
-      {rippleOrigin && (
-        <svg
-          className="saki-ripple-svg"
-          width="2200"
-          height="2200"
-          viewBox="-1100 -1100 2200 2200"
-          style={{
-            left: `${rippleOrigin.x}px`,
-            top: `${rippleOrigin.y}px`,
-          }}
-          aria-hidden="true"
-        >
-          {RIPPLE_COLORS.map((color, idx) => {
-            const begin = `${((RIPPLE_START_MS + idx * RIPPLE_STEP_MS) / 1000).toFixed(2)}s`;
-            return (
-              <circle
-                key={`ripple-${color}-${idx}`}
-                cx="0"
-                cy="0"
-                r="14"
-                fill="none"
-                stroke={color}
-                strokeWidth="6"
-                opacity="0"
-              >
-                <animate
-                  attributeName="r"
-                  from="14"
-                  to="860"
-                  dur="1.95s"
-                  begin={begin}
-                  fill="freeze"
-                  calcMode="spline"
-                  keySplines="0.16 0.84 0.34 1"
-                  keyTimes="0;1"
-                />
-                <animate
-                  attributeName="stroke-width"
-                  values="8;4;1.2"
-                  dur="1.95s"
-                  begin={begin}
-                  fill="freeze"
-                />
-                <animate
-                  attributeName="opacity"
-                  values="0;0.92;0.55;0"
-                  keyTimes="0;0.06;0.45;1"
-                  dur="1.95s"
-                  begin={begin}
-                  fill="freeze"
-                />
-              </circle>
-            );
-          })}
-        </svg>
-      )}
-
-      {/* Lightweight GPU opacity wash for a silky-smooth transition into Work */}
+    <main className="relative w-full" id="home-main" style={{ backgroundColor: PAGE_BEIGE }}>
+      {/* 1. Pinned Hero Track: seamless ripples fill yellow (then stop) -> clean silky beige pour behind "welcome to sakitopia" -> tight handoff to intro */}
       <div
-        className={`saki-exit-wash ${exiting ? 'is-active' : ''}`}
-        aria-hidden="true"
-      />
-
-      <div className="home-center relative z-10 flex flex-col items-center justify-center">
-        {/* Line 1: "welcome to" headline */}
-        <h1
-          className="home-title m-0"
-          aria-label="welcome to sakitopia"
-          style={{ fontSize: 'clamp(36px, 6.2vw, 88px)', lineHeight: 0.92 }}
-        >
-          <span className="line">
-            <span className="word">
-              <span className="letter" style={{ animationDelay: '0s' }}>w</span>
-              <span className="letter" style={{ animationDelay: '0.045s' }}>e</span>
-              <span className="letter" style={{ animationDelay: '0.09s' }}>l</span>
-              <span className="letter" style={{ animationDelay: '0.135s' }}>c</span>
-              <span className="letter" style={{ animationDelay: '0.18s' }}>o</span>
-              <span className="letter" style={{ animationDelay: '0.225s' }}>m</span>
-              <span className="letter" style={{ animationDelay: '0.27s' }}>e</span>
-            </span>
-            <span className="letter space">&nbsp;</span>
-            <span className="word">
-              <span className="letter" style={{ animationDelay: '0.33s' }}>t</span>
-              <span className="letter" style={{ animationDelay: '0.375s' }}>o</span>
-            </span>
-          </span>
-        </h1>
-
-        {/* Line 2: Lowercase "sakitopia" logo with wave/bump letters + falling, ripple-synced dot */}
-        <div
-          className="leading-none"
+        ref={trackRef}
+        className="relative w-full"
+        style={{
+          backgroundColor: PAGE_BEIGE,
+          height: prefersReduced
+            ? undefined
+            : layoutMetrics
+            ? `${layoutMetrics.trackHeight}px`
+            : '175svh',
+        }}
+      >
+        <section
+          className="home-root"
+          ref={heroRef}
+          id="home-root"
+          onPointerMove={handleHeroPointerMove}
+          onPointerLeave={handleHeroPointerLeave}
           style={{
-            fontSize: 'clamp(60px, 15.2vw, 206px)',
-            marginTop: '0.02em',
+            position: prefersReduced ? 'relative' : 'sticky',
+            top: prefersReduced ? undefined : 0,
+            overflow: 'hidden',
+            backgroundColor: rippleDone && !prefersReduced ? FLOOD_COLOR : PAGE_BEIGE,
+            transition: 'none',
           }}
         >
-          <SakitopiaLogo
-            className="text-[#171717]"
-            animateDot
-            frameIdxOverride={dotFrameIdx}
-            animateLetters
-            letterDelayStart={0.44}
-            dropDot
-            followHover={!exiting}
-            dotRef={dotRef}
-          />
-        </div>
+          {/* Layer 1: Outward ripple wave bands: each starts as a thin line at the dot and fills vibrant color outwards (transparent center so it's never heavy solid color throughout) */}
+          {rippleOrigin && !prefersReduced && !rippleDone && (
+            <div
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+              style={{ zIndex: 1 }}
+              aria-hidden="true"
+            >
+              {RIPPLE_WAVE_COLORS.map((color, idx) => {
+                const waveDelay = RIPPLE_FIRST_DELAY + idx * RIPPLE_STEP;
+                const isFinal = idx === FINAL_WAVE_IDX;
+                return (
+                  <React.Fragment key={`ripple-wave-${color}-${idx}`}>
+                    {/* Expanding wave band: starts with a prominent thick line and throws rich color outwards */}
+                    <motion.div
+                      className="absolute rounded-full will-change-transform"
+                      style={{
+                        left: rippleOrigin.x,
+                        top: rippleOrigin.y,
+                        width: floodDiameter,
+                        height: floodDiameter,
+                        marginLeft: -floodDiameter / 2,
+                        marginTop: -floodDiameter / 2,
+                        border: `clamp(16px, 2.4vw, 24px) solid ${color}`,
+                        background: `radial-gradient(circle, transparent 0%, transparent 64%, ${color}45 76%, ${color}d0 90%, ${color} 100%)`,
+                        transformOrigin: 'center center',
+                      }}
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: [0, 0.95, 0.9, 0] }}
+                      transition={{
+                        duration: RING_DURATION,
+                        delay: waveDelay,
+                        ease: FLOOD_EASE,
+                        opacity: {
+                          duration: RING_DURATION,
+                          delay: waveDelay,
+                          times: [0, 0.08, 0.72, 1],
+                          ease: 'easeOut',
+                        },
+                      }}
+                    />
+
+                    {/* Final wave smoothly washes outward into the sunny yellow backdrop */}
+                    {isFinal && (
+                      <motion.div
+                        className="absolute rounded-full will-change-transform"
+                        style={{
+                          left: rippleOrigin.x,
+                          top: rippleOrigin.y,
+                          width: floodDiameter,
+                          height: floodDiameter,
+                          marginLeft: -floodDiameter / 2,
+                          marginTop: -floodDiameter / 2,
+                          backgroundColor: color,
+                          transformOrigin: 'center center',
+                        }}
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{
+                          duration: FLOOD_DURATION,
+                          delay: waveDelay + FILL_LAG,
+                          ease: FLOOD_EASE,
+                        }}
+                        onAnimationComplete={finishRipple}
+                      />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Layer 2: Silky single-surface organic beige pour wave rising smoothly behind "welcome to sakitopia" */}
+          {!prefersReduced && (
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 w-full h-full"
+              style={{ zIndex: 2 }}
+              viewBox="0 0 1000 1000"
+              preserveAspectRatio="none"
+            >
+              <path ref={pourWavePathRef} d="M 0 1080 L 1000 1080 Z" fill={PAGE_BEIGE} />
+            </svg>
+          )}
+
+          {/* Layer 3: "welcome to sakitopia" stays crisp & locked in place throughout and after the pour */}
+          <div
+            className="home-center flex flex-col items-center justify-center"
+            style={{ zIndex: 4 }}
+          >
+            <div
+              ref={followWrapRef}
+              className="flex flex-col items-center justify-center will-change-transform"
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              <h1
+                ref={line1Ref}
+                className="home-title m-0 will-change-transform"
+                aria-label="welcome to sakitopia"
+                style={{ fontSize: 'clamp(36px, 6.2vw, 88px)', lineHeight: 0.92 }}
+              >
+                <span className="line">
+                  <span className="word">
+                    <span className="letter" style={{ animationDelay: '0s' }}>w</span>
+                    <span className="letter" style={{ animationDelay: '0.045s' }}>e</span>
+                    <span className="letter" style={{ animationDelay: '0.09s' }}>l</span>
+                    <span className="letter" style={{ animationDelay: '0.135s' }}>c</span>
+                    <span className="letter" style={{ animationDelay: '0.18s' }}>o</span>
+                    <span className="letter" style={{ animationDelay: '0.225s' }}>m</span>
+                    <span className="letter" style={{ animationDelay: '0.27s' }}>e</span>
+                  </span>
+                  <span className="letter space">&nbsp;</span>
+                  <span className="word">
+                    <span className="letter" style={{ animationDelay: '0.33s' }}>t</span>
+                    <span className="letter" style={{ animationDelay: '0.375s' }}>o</span>
+                  </span>
+                </span>
+              </h1>
+
+              <div
+                ref={line2Ref}
+                className="leading-none will-change-transform"
+                style={{
+                  fontSize: 'clamp(60px, 15.2vw, 206px)',
+                  marginTop: '0.02em',
+                }}
+              >
+                <SakitopiaLogo
+                  className="text-[#171717]"
+                  animateDot
+                  frameIdxOverride={dotFrameIdx}
+                  animateLetters
+                  letterDelayStart={0.44}
+                  dropDot={!prefersReduced}
+                  followHover={rippleDone}
+                  dotRef={dotRef}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Layer 4: Scroll cue — fades out immediately on scroll */}
+          <button
+            type="button"
+            onClick={scrollToIntro}
+            className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-[5] flex flex-col items-center gap-1.5 text-[11.5px] font-bold lowercase tracking-[0.1em] text-[#171717]/65 hover:text-[#171717] transition-all duration-500 ease-out cursor-pointer ${
+              rippleDone && !hasScrolled
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-2 pointer-events-none'
+            }`}
+            style={{ fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif" }}
+            aria-label={lang === 'fr' ? 'Défiler vers les projets' : 'Scroll down'}
+          >
+            <span>scroll</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={prefersReduced ? '' : 'animate-bounce'}
+              aria-hidden="true"
+            >
+              <path d="M12 5v14" />
+              <path d="m19 12-7 7-7-7" />
+            </svg>
+          </button>
+        </section>
       </div>
 
-      {/* Minimal subtle scroll indicator anchored gently near bottom center */}
-      <button
-        type="button"
-        onClick={handleEnter}
-        className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-[11.5px] font-bold lowercase tracking-[0.1em] text-[#171717]/60 hover:text-[#171717] transition-all duration-500 ease-out ${
-          showScrollHint && !exiting
-            ? 'opacity-100 translate-y-0'
-            : 'opacity-0 translate-y-2 pointer-events-none'
-        }`}
-        style={{ fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif" }}
-        aria-label={lang === 'fr' ? 'Défiler vers les projets' : 'Scroll to view work'}
+      {/* 2. Intro paragraph tightly placed right after "welcome to sakitopia" (equidistant to folder 1 below) */}
+      <motion.section
+        ref={introRef}
+        id="intro-statement-section"
+        aria-label={lang === 'fr' ? 'À propos de sakitopia' : 'About sakitopia'}
+        className="relative z-[6] w-full px-6 sm:px-10 md:px-14 flex justify-center"
+        style={{
+          backgroundColor: PAGE_BEIGE,
+          marginTop:
+            !prefersReduced && layoutMetrics
+              ? `-${layoutMetrics.pullUp}px`
+              : prefersReduced
+              ? '0px'
+              : '-26svh',
+          paddingTop: '0px',
+          // YouTubeView embedded wrapper has pt-8 (32px) with a 28px protruding tab => 4px clear above tab
+          paddingBottom: layoutMetrics ? `${Math.max(30, layoutMetrics.gap - 4)}px` : '44px',
+          ...(prefersReduced ? {} : { opacity: introOpacity }),
+        }}
       >
-        <span>scroll</span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="animate-bounce"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14" />
-          <path d="m19 12-7 7-7-7" />
-        </svg>
-      </button>
+        <IntroStatement prefersReduced={prefersReduced} onScrollToFolders={scrollToFolders} />
+      </motion.section>
+
+      {/* 3. Stacked Work Folders sitting directly underneath */}
+      <YouTubeView
+        clients={clients}
+        lang={lang}
+        onOpenVideo={onOpenVideo}
+        embedded
+      />
     </main>
   );
 };

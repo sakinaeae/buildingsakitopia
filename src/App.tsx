@@ -4,9 +4,7 @@ import { Footer } from './components/Footer';
 import { VideoModal } from './components/VideoModal';
 import { HomeView } from './views/HomeView';
 import { AboutView, AboutCardKey } from './views/AboutView';
-import { YouTubeView } from './views/YouTubeView';
 import { ShortsView } from './views/ShortsView';
-import { BrandView } from './views/BrandView';
 import { fetchPortfolioData, fallbackPortfolioData } from './data/portfolioData';
 import { Language, PageRoute, PortfolioData, Theme } from './types';
 
@@ -15,7 +13,6 @@ function getInitialRoute(): PageRoute {
   if (path === 'about' || path === 'contact') return 'about';
   if (path === 'youtube' || path === 'work' || path === 'works') return 'youtube';
   if (path === 'shorts' || path === 'instagram') return 'shorts';
-  if (path === 'brand' || path === 'services') return 'brand';
   return 'home';
 }
 
@@ -36,7 +33,8 @@ function getInitialAboutTab(): AboutCardKey | null {
 export default function App() {
   const [data, setData] = useState<PortfolioData>(fallbackPortfolioData);
   const [currentRoute, setCurrentRoute] = useState<PageRoute>(getInitialRoute);
-  const [isIntroSplash, setIsIntroSplash] = useState<boolean>(() => getInitialRoute() === 'home');
+  const [homeHeaderReady, setHomeHeaderReady] = useState<boolean>(() => getInitialRoute() !== 'home');
+  const [homeResetKey, setHomeResetKey] = useState(0);
   const [aboutTab, setAboutTab] = useState<AboutCardKey | null>(getInitialAboutTab);
   const [tabRequestKey, setTabRequestKey] = useState(0);
 
@@ -104,9 +102,9 @@ export default function App() {
     const titles: Record<PageRoute, string> = {
       home: 'sakitopia — Portfolio',
       about: lang === 'fr' ? 'À propos — sakitopia' : 'About — sakitopia',
-      youtube: 'Works — sakitopia',
+      youtube: 'Work — sakitopia',
       shorts: 'Instagram — sakitopia',
-      brand: 'Services — sakitopia',
+      brand: 'sakitopia — Portfolio',
     };
     document.title = titles[currentRoute] || 'sakitopia — Portfolio';
   }, [currentRoute, aboutTab, lang]);
@@ -123,8 +121,33 @@ export default function App() {
   }, []);
 
   const navigateTo = useCallback((route: PageRoute) => {
-    setIsIntroSplash(false);
+    if (route === 'youtube') {
+      // Work is integrated directly into the welcome to sakitopia page layout so users can scroll back up to the hero
+      setCurrentRoute('home');
+      setHomeHeaderReady(true);
+      setAboutTab(null);
+      if (window.location.pathname !== '/work' && window.location.pathname !== '/youtube') {
+        window.history.pushState(null, '', '/work');
+      }
+      requestAnimationFrame(() => {
+        const target =
+          document.getElementById('intro-statement-section') ||
+          document.getElementById('work-folders-section');
+        if (target) {
+          const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - 96);
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+      return;
+    }
+
     setCurrentRoute(route);
+    if (route === 'home') {
+      setHomeHeaderReady(false);
+      setHomeResetKey((k) => k + 1);
+    } else {
+      setHomeHeaderReady(true);
+    }
     if (route === 'about') {
       setAboutTab('desc');
       setTabRequestKey((k) => k + 1);
@@ -135,17 +158,11 @@ export default function App() {
     if (window.location.pathname + window.location.search !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: route === 'home' ? 'auto' : 'smooth' });
   }, []);
 
-  const handleIntroComplete = useCallback(() => {
-    setIsIntroSplash(false);
-    setCurrentRoute('youtube');
-    setAboutTab(null);
-    if (window.location.pathname !== '/youtube') {
-      window.history.replaceState(null, '', '/youtube');
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+  const handleHomeRippleComplete = useCallback(() => {
+    setHomeHeaderReady(true);
   }, []);
 
   const openContactInAbout = useCallback(() => {
@@ -157,18 +174,13 @@ export default function App() {
         window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
       }
     };
-    if (currentRoute === 'home') {
-      setIsIntroSplash(false);
-      setCurrentRoute('youtube');
-      setAboutTab(null);
-      if (window.location.pathname !== '/youtube') {
-        window.history.pushState(null, '', '/youtube');
-      }
+    if (currentRoute === 'home' && !homeHeaderReady) {
+      setHomeHeaderReady(true);
       window.setTimeout(scrollFooter, 120);
     } else {
       scrollFooter();
     }
-  }, [currentRoute]);
+  }, [currentRoute, homeHeaderReady]);
 
   const openVideo = useCallback((url: string, title?: string, role?: string, desc?: string, photos?: string[]) => {
     setVideoModal({
@@ -187,23 +199,27 @@ export default function App() {
 
   return (
     <div className="sakitopia-app-container min-h-screen flex flex-col relative" id="sakitopia-app">
-      {/* Global Navigation Header (subtly fades in on home after welcome to sakitopia loads) */}
+      {/* Global Navigation Header (appears on home right after the ripple animation finishes) */}
       <Header
         currentRoute={currentRoute}
         onNavigate={navigateTo}
         onOpenContact={openContactInAbout}
         isContactOpen={currentRoute === 'about' && aboutTab === 'contact'}
+        hiddenUntilReady={currentRoute === 'home' && !homeHeaderReady}
         lang={lang}
       />
 
       {/* Main Routed Content View */}
       <div className="flex-1 w-full">
-        {currentRoute === 'home' && (
+        {(currentRoute === 'home' || currentRoute === 'youtube') && (
           <HomeView
+            key={homeResetKey}
             onNavigate={navigateTo}
             lang={lang}
-            autoRedirect={isIntroSplash}
-            onIntroComplete={handleIntroComplete}
+            clients={data.youtube?.clients || []}
+            onOpenVideo={openVideo}
+            onRippleComplete={handleHomeRippleComplete}
+            initialSection={currentRoute === 'youtube' ? 'work' : 'hero'}
           />
         )}
 
@@ -216,38 +232,21 @@ export default function App() {
           />
         )}
 
-        {currentRoute === 'youtube' && (
-          <div className="saki-page-enter">
-            <YouTubeView
-              clients={data.youtube?.clients || []}
-              lang={lang}
-              onOpenVideo={openVideo}
-            />
-          </div>
-        )}
-
         {currentRoute === 'shorts' && (
           <ShortsView
             items={data.shorts?.items || []}
             lang={lang}
           />
         )}
-
-        {currentRoute === 'brand' && (
-          <BrandView
-            clients={data.brand?.clients || []}
-            lang={lang}
-            onOpenVideo={openVideo}
-          />
-        )}
       </div>
 
-      {/* Global Footer (never shown on the welcome to sakitopia home screen) */}
-      {currentRoute !== 'home' && (
+      {/* Global Footer (shown after home ripple finishes and on all subpages) */}
+      {(currentRoute !== 'home' || homeHeaderReady) && (
         <Footer
           currentRoute={currentRoute}
           onNavigate={navigateTo}
           onOpenContact={openContactInAbout}
+          lang={lang}
         />
       )}
 

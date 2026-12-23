@@ -560,27 +560,31 @@ export const AboutView: React.FC<AboutViewProps> = ({
                 {lang === 'fr' ? 'outils & apps' : 'tools & apps'}
               </p>
               <div className="about-tools-icons">
-                {ALL_TOOLS.map((tool) => (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    className={`about-tool-btn ${tool.fullBleed ? 'is-fullbleed' : ''}`}
-                    aria-label={tool.name}
-                    style={{
-                      background: tool.bg,
-                      border: tool.border ? `1px solid ${tool.border}` : 'none',
-                    }}
-                  >
-                    <img
-                      src={tool.img}
-                      alt={tool.name}
-                      draggable={false}
-                      className={`about-tool-img ${tool.fullBleed ? 'is-fullbleed' : ''} ${tool.invert ? 'is-invert' : ''}`}
-                    />
-                    <span className="about-tool-tooltip" aria-hidden="true">
-                      {tool.name}
-                    </span>
-                  </button>
+                {[ALL_TOOLS.slice(0, 7), ALL_TOOLS.slice(7)].map((row, rowIdx) => (
+                  <div className="about-tools-row" key={`tools-row-${rowIdx}`}>
+                    {row.map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        className={`about-tool-btn ${tool.fullBleed ? 'is-fullbleed' : ''}`}
+                        aria-label={tool.name}
+                        style={{
+                          background: tool.bg,
+                          border: tool.border ? `1px solid ${tool.border}` : 'none',
+                        }}
+                      >
+                        <img
+                          src={tool.img}
+                          alt={tool.name}
+                          draggable={false}
+                          className={`about-tool-img ${tool.fullBleed ? 'is-fullbleed' : ''} ${tool.invert ? 'is-invert' : ''}`}
+                        />
+                        <span className="about-tool-tooltip" aria-hidden="true">
+                          {tool.name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
