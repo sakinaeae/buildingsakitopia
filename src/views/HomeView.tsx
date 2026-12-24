@@ -11,6 +11,7 @@ interface HomeViewProps {
   clients: Client[];
   onOpenVideo: (url: string, title?: string, role?: string, desc?: string, photos?: string[]) => void;
   onRippleComplete?: () => void;
+  onPourCompleteChange?: (complete: boolean) => void;
   initialSection?: 'hero' | 'work';
 }
 
@@ -91,6 +92,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   clients,
   onOpenVideo,
   onRippleComplete,
+  onPourCompleteChange,
   initialSection = 'hero',
 }) => {
   const isDirectWork = initialSection === 'work';
@@ -116,6 +118,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const rippleDoneRef = useRef(prefersReduced || isDirectWork);
   const completedOnceRef = useRef(prefersReduced || isDirectWork);
   const pourEndProgressRef = useRef(0.62);
+  const pourCompleteRef = useRef(prefersReduced || isDirectWork);
+  const onPourCompleteChangeRef = useRef(onPourCompleteChange);
+  onPourCompleteChangeRef.current = onPourCompleteChange;
 
   const finishRipple = useCallback(() => {
     if (completedOnceRef.current) return;
@@ -134,6 +139,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       document.documentElement.classList.remove('intro', 'playing');
       document.documentElement.classList.add('loaded');
       onRippleComplete?.();
+      pourCompleteRef.current = true;
+      onPourCompleteChangeRef.current?.(true);
       const raf = requestAnimationFrame(() => {
         const el = introRef.current || document.getElementById('work-folders-section');
         if (el) {
@@ -202,6 +209,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   useEffect(() => {
     if (prefersReduced) {
       finishRipple();
+      pourCompleteRef.current = true;
+      onPourCompleteChangeRef.current?.(true);
       return;
     }
 
@@ -336,6 +345,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
           'd',
           buildCleanWavePath(pourRatio, phase, smoothedTilt, smoothedEnergy)
         );
+      }
+
+      // Notify header visibility only once the beige pour scroll has completely finished (with hysteresis)
+      const shouldShowHeader = pourCompleteRef.current
+        ? pourRatio >= 0.92
+        : pourRatio >= 0.985;
+      if (shouldShowHeader !== pourCompleteRef.current) {
+        pourCompleteRef.current = shouldShowHeader;
+        onPourCompleteChangeRef.current?.(shouldShowHeader);
       }
 
       rafId = window.requestAnimationFrame(tick);

@@ -34,6 +34,7 @@ export default function App() {
   const [data, setData] = useState<PortfolioData>(fallbackPortfolioData);
   const [currentRoute, setCurrentRoute] = useState<PageRoute>(getInitialRoute);
   const [homeHeaderReady, setHomeHeaderReady] = useState<boolean>(() => getInitialRoute() !== 'home');
+  const [homePourComplete, setHomePourComplete] = useState<boolean>(() => getInitialRoute() !== 'home');
   const [homeResetKey, setHomeResetKey] = useState(0);
   const [aboutTab, setAboutTab] = useState<AboutCardKey | null>(getInitialAboutTab);
   const [tabRequestKey, setTabRequestKey] = useState(0);
@@ -125,6 +126,7 @@ export default function App() {
       // Work is integrated directly into the welcome to sakitopia page layout so users can scroll back up to the hero
       setCurrentRoute('home');
       setHomeHeaderReady(true);
+      setHomePourComplete(true);
       setAboutTab(null);
       if (window.location.pathname !== '/work' && window.location.pathname !== '/youtube') {
         window.history.pushState(null, '', '/work');
@@ -144,9 +146,11 @@ export default function App() {
     setCurrentRoute(route);
     if (route === 'home') {
       setHomeHeaderReady(false);
+      setHomePourComplete(false);
       setHomeResetKey((k) => k + 1);
     } else {
       setHomeHeaderReady(true);
+      setHomePourComplete(true);
     }
     if (route === 'about') {
       setAboutTab('desc');
@@ -165,6 +169,10 @@ export default function App() {
     setHomeHeaderReady(true);
   }, []);
 
+  const handleHomePourCompleteChange = useCallback((complete: boolean) => {
+    setHomePourComplete(complete);
+  }, []);
+
   const openContactInAbout = useCallback(() => {
     const scrollFooter = () => {
       const footer = document.getElementById('site-footer');
@@ -174,13 +182,14 @@ export default function App() {
         window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
       }
     };
-    if (currentRoute === 'home' && !homeHeaderReady) {
+    if (currentRoute === 'home' && (!homeHeaderReady || !homePourComplete)) {
       setHomeHeaderReady(true);
+      setHomePourComplete(true);
       window.setTimeout(scrollFooter, 120);
     } else {
       scrollFooter();
     }
-  }, [currentRoute, homeHeaderReady]);
+  }, [currentRoute, homeHeaderReady, homePourComplete]);
 
   const openVideo = useCallback((url: string, title?: string, role?: string, desc?: string, photos?: string[]) => {
     setVideoModal({
@@ -199,13 +208,13 @@ export default function App() {
 
   return (
     <div className="sakitopia-app-container min-h-screen flex flex-col relative" id="sakitopia-app">
-      {/* Global Navigation Header (appears on home right after the ripple animation finishes) */}
+      {/* Global Navigation Header (hidden during welcome & pour scroll, appears once pour is over) */}
       <Header
         currentRoute={currentRoute}
         onNavigate={navigateTo}
         onOpenContact={openContactInAbout}
         isContactOpen={currentRoute === 'about' && aboutTab === 'contact'}
-        hiddenUntilReady={currentRoute === 'home' && !homeHeaderReady}
+        hiddenUntilReady={currentRoute === 'home' && !homePourComplete}
         lang={lang}
       />
 
@@ -219,6 +228,7 @@ export default function App() {
             clients={data.youtube?.clients || []}
             onOpenVideo={openVideo}
             onRippleComplete={handleHomeRippleComplete}
+            onPourCompleteChange={handleHomePourCompleteChange}
             initialSection={currentRoute === 'youtube' ? 'work' : 'hero'}
           />
         )}

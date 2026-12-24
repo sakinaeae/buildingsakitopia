@@ -39,10 +39,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     const onScroll = () => {
-      const threshold = isHome ? Math.max(360, window.innerHeight * 0.56) : 24;
+      const threshold = isHome ? Math.max(260, window.innerHeight * 0.42) : 24;
       setScrolled(window.scrollY > threshold);
       if (isHome) {
-        setIsWorkInView(window.scrollY > window.innerHeight * 0.42);
+        setIsWorkInView(window.scrollY > window.innerHeight * 0.4);
       } else {
         setIsWorkInView(false);
       }
@@ -71,19 +71,21 @@ export const Header: React.FC<HeaderProps> = ({
     <header
       className={`site-header ${isHome ? 'site-header--home' : ''} ${scrolled ? 'is-scrolled' : ''}`}
       id="site-header"
+      aria-hidden={hiddenUntilReady || undefined}
       style={
         hiddenUntilReady
           ? {
               opacity: 0,
-              transform: 'translateY(-10px)',
+              transform: 'translateY(-14px)',
               pointerEvents: 'none',
+              transition: 'opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
               animation: 'none',
             }
           : isHome
           ? {
               opacity: 1,
               transform: 'translateY(0)',
-              transition: 'opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
+              transition: 'opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
               animation: 'none',
             }
           : undefined

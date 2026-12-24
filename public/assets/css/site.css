@@ -385,7 +385,7 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   position: relative;
   flex: none;
   width: 100%;
-  margin-top: -26px;
+  margin-top: -22px;
 }
 .divider-slot:first-child {
   margin-top: 0;
@@ -509,6 +509,21 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   from { transform: translate3d(0, 0, 0); }
   to   { transform: translate3d(-50%, 0, 0); }
 }
+.bag-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  will-change: transform;
+  animation: workMarqueeLoop 20s linear infinite;
+}
+.bag-marquee-track--reverse {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bag-marquee-track {
+    animation: none;
+  }
+}
 /* Full-width tactile About-page-style white paper sheet inside an opened Work folder */
 .work-paper-stack {
   position: relative;
@@ -562,13 +577,23 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   .work-paper-tape { width: 76px; height: 21px; right: 28px; top: -10px; }
 }
 
+.work-marquee-shell {
+  position: relative;
+  width: 100%;
+}
 .work-marquee-viewport {
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: 54px 0 30px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+.work-marquee-viewport::-webkit-scrollbar {
+  display: none;
 }
 .work-marquee-track {
   display: flex;
@@ -576,9 +601,51 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
   will-change: transform;
   animation: workMarqueeLoop var(--marquee-duration, 42s) linear infinite;
 }
-.work-marquee-viewport:hover .work-marquee-track,
-.work-marquee-viewport:focus-within .work-marquee-track {
+.work-marquee-shell:hover .work-marquee-track,
+.work-marquee-shell:focus-within .work-marquee-track {
   animation-play-state: paused;
+}
+.work-marquee-arrow {
+  position: absolute;
+  top: 54%;
+  transform: translateY(-50%);
+  z-index: 12;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 23, 23, 0.14);
+  background: rgba(255, 255, 255, 0.92);
+  color: #171717;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(6px);
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.work-marquee-arrow:hover {
+  background: #171717;
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+}
+.work-marquee-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+.work-marquee-arrow--left {
+  left: 14px;
+}
+.work-marquee-arrow--right {
+  right: 14px;
+}
+@media (max-width: 640px) {
+  .work-marquee-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .work-marquee-arrow--left { left: 8px; }
+  .work-marquee-arrow--right { right: 8px; }
 }
 .work-marquee-group {
   display: flex;

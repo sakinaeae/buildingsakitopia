@@ -15,7 +15,6 @@ interface AboutViewProps {
 }
 
 const KEYS: AboutCardKey[] = ['desc', 'cv', 'contact'];
-const ALL_TOOLS = TOOL_GROUPS.flatMap((group) => group.items);
 
 const DATED_REGEX = /^(\d{4}(?:\s*[—–-]\s*(?:\d{4}|auj\.?|aujourd'hui|now|present))?)\s*[—–-]\s+(.+)$/i;
 const BULLET_REGEX = /^[-•](?:\s+|$)/;
@@ -560,9 +559,9 @@ export const AboutView: React.FC<AboutViewProps> = ({
                 {lang === 'fr' ? 'outils & apps' : 'tools & apps'}
               </p>
               <div className="about-tools-icons">
-                {[ALL_TOOLS.slice(0, 7), ALL_TOOLS.slice(7)].map((row, rowIdx) => (
-                  <div className="about-tools-row" key={`tools-row-${rowIdx}`}>
-                    {row.map((tool) => (
+                {TOOL_GROUPS.map((group, rowIdx) => (
+                  <div className="about-tools-row" key={`tools-row-${group.title}-${rowIdx}`}>
+                    {group.items.map((tool) => (
                       <button
                         key={tool.id}
                         type="button"

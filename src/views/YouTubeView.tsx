@@ -120,7 +120,27 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedde
   } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const marqueeViewportRef = useRef<HTMLDivElement | null>(null);
   const scrollToIdxRef = useRef<number | null>(null);
+
+  const stepMarquee = (direction: -1 | 1) => {
+    const vp = marqueeViewportRef.current;
+    if (!vp) return;
+    const firstGroup = vp.querySelector('.work-marquee-group') as HTMLElement | null;
+    const halfWidth = firstGroup ? firstGroup.offsetWidth : vp.scrollWidth / 2;
+    const step = Math.round(Math.min(340, Math.max(250, vp.clientWidth * 0.42)));
+
+    if (direction === -1 && vp.scrollLeft <= 12 && halfWidth > 0) {
+      vp.scrollTo({ left: halfWidth, behavior: 'auto' });
+    } else if (direction === 1 && halfWidth > 0 && vp.scrollLeft >= halfWidth - 12) {
+      vp.scrollTo({ left: vp.scrollLeft - halfWidth, behavior: 'auto' });
+    }
+
+    vp.scrollBy({
+      left: direction * step,
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  };
 
   // Smoothly bring a clicked open folder cleanly into full view at the top of the screen
   useLayoutEffect(() => {
@@ -512,14 +532,14 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedde
                   );
                 })()}
 
-                {/* Always-visible Folder Heading Row (bold large headings inside same folder height) */}
+                {/* Always-visible Folder Heading Row (balanced height so headings stay clear without feeling broad) */}
                 <div
                   className="divider-header-row"
                   style={{
-                    minHeight: isOpen ? 'auto' : 'clamp(132px, 16.5vh, 162px)',
-                    height: isOpen ? 'auto' : 'clamp(132px, 16.5vh, 162px)',
-                    paddingTop: isOpen ? '14px' : '12px',
-                    paddingBottom: isOpen ? '6px' : '28px',
+                    minHeight: isOpen ? 'auto' : 'clamp(144px, 18vh, 174px)',
+                    height: 'auto',
+                    paddingTop: isOpen ? '14px' : '14px',
+                    paddingBottom: isOpen ? '6px' : isLast ? '26px' : '40px',
                     paddingLeft: isOpen
                       ? 'clamp(28px, 3.8vw, 52px)'
                       : nextTabSide === 'left'
@@ -540,9 +560,9 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedde
                       textAlign: alignRight ? 'right' : 'left',
                       fontSize: isOpen
                         ? 'clamp(28px, 4.4vw, 62px)'
-                        : 'clamp(22px, 4.1vw, 58px)',
+                        : 'clamp(22px, 3.8vw, 54px)',
                       fontWeight: 900,
-                      lineHeight: 0.96,
+                      lineHeight: 1.04,
                       letterSpacing:
                         client.font === 'Oswald' || client.font === 'Anton' ? '0.02em' : '-0.02em',
                       opacity: 1,
@@ -587,10 +607,10 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedde
                           {/* Frosted washi tape angled over top-right corner */}
                           <span className="tape work-paper-tape" aria-hidden="true" />
 
-                          {/* Brief Category Intro */}
+                          {/* Brief Category Intro — single line */}
                           {(client.desc || client.desc_en) && (
                             <p
-                              className="m-0 mb-2 px-6 sm:px-12 text-center text-[12.5px] sm:text-[13.5px] font-semibold leading-snug max-w-[62ch] mx-auto text-[#23201c]/80"
+                              className="m-0 mb-2 px-6 sm:px-12 text-center text-[11.5px] sm:text-[13px] md:text-[13.5px] font-semibold leading-snug w-full mx-auto text-[#23201c]/80 md:whitespace-nowrap"
                               style={{
                                 fontFamily: "'Montserrat', system-ui, -apple-system, sans-serif",
                               }}
@@ -599,19 +619,35 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedde
                             </p>
                           )}
 
-                          {/* Slow-Moving Seamless Horizontal Project Marquee gliding across the white paper */}
-                          <div
-                            className="work-marquee-viewport"
-                            aria-label={
-                              lang === 'fr'
-                                ? `Projets — ${displayName}`
-                                : `${displayName} projects`
-                            }
-                          >
-                            <div
-                              className="work-marquee-track"
-                              style={{ '--marquee-duration': marqueeDuration } as React.CSSProperties}
+                          {/* Slow-Moving Seamless Horizontal Project Marquee + Left/Right Navigation Arrows */}
+                          <div className="work-marquee-shell">
+                            <button
+                              type="button"
+                              className="work-marquee-arrow work-marquee-arrow--left"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                stepMarquee(-1);
+                              }}
+                              aria-label={lang === 'fr' ? 'Projets précédents' : 'Previous projects'}
                             >
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <polyline points="15 18 9 12 15 6" />
+                              </svg>
+                            </button>
+
+                            <div
+                              ref={marqueeViewportRef}
+                              className="work-marquee-viewport"
+                              aria-label={
+                                lang === 'fr'
+                                  ? `Projets — ${displayName}`
+                                  : `${displayName} projects`
+                              }
+                            >
+                              <div
+                                className="work-marquee-track"
+                                style={{ '--marquee-duration': marqueeDuration } as React.CSSProperties}
+                              >
                               {[0, 1].map((half) => (
                                 <div
                                   className="work-marquee-group"
@@ -733,6 +769,21 @@ export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedde
                                 </div>
                               ))}
                             </div>
+                          </div>
+
+                            <button
+                              type="button"
+                              className="work-marquee-arrow work-marquee-arrow--right"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                stepMarquee(1);
+                              }}
+                              aria-label={lang === 'fr' ? 'Projets suivants' : 'Next projects'}
+                            >
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6" />
+                              </svg>
+                            </button>
                           </div>
 
                           <p

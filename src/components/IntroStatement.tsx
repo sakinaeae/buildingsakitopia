@@ -1,21 +1,60 @@
 import React, { useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 
-const INTRO_CHARMS = {
-  globe: { src: '/assets/img/intro-charms/globe.png', alt: 'Cute 3D globe charm', tilt: -7, swayDur: 4.8, swayDelay: 0 },
-  pencil: { src: '/assets/img/intro-charms/pencil.png', alt: 'Cute 3D yellow pencil charm', tilt: 9, swayDur: 4.4, swayDelay: 0.5 },
-  dog: { src: '/assets/img/intro-charms/balloon-dog.png', alt: 'Playful 3D rainbow balloon dog charm', tilt: -5, swayDur: 5.1, swayDelay: 1.0 },
-  rainbow: { src: '/assets/img/intro-charms/rainbow.png', alt: 'Chunky 3D rainbow charm', tilt: 6, swayDur: 4.6, swayDelay: 0.3 },
-  crayon: { src: '/assets/img/intro-charms/crayon.png', alt: 'Glossy 3D red crayon charm', tilt: -9, swayDur: 4.3, swayDelay: 0.8 },
-  folder: { src: '/assets/img/intro-charms/folder.png', alt: 'Playful 3D yellow folder charm with paperclip and stickers', tilt: 3, swayDur: 4.9, swayDelay: 0.2 },
-};
-
-interface GentleCharmProps {
+interface CharmConfig {
   src: string;
   alt: string;
   tilt: number;
   swayDur: number;
   swayDelay: number;
+}
+
+const INTRO_CHARMS: Record<string, CharmConfig> = {
+  globe: {
+    src: '/assets/img/intro-charms/globe.png',
+    alt: 'Cute 3D globe charm',
+    tilt: -7,
+    swayDur: 3.9,
+    swayDelay: 0,
+  },
+  pencil: {
+    src: '/assets/img/intro-charms/pencil.png',
+    alt: 'Cute 3D yellow pencil charm',
+    tilt: 9,
+    swayDur: 3.5,
+    swayDelay: 0.4,
+  },
+  dog: {
+    src: '/assets/img/intro-charms/balloon-dog.png',
+    alt: 'Playful 3D rainbow balloon dog charm',
+    tilt: -5,
+    swayDur: 4.1,
+    swayDelay: 0.8,
+  },
+  rainbow: {
+    src: '/assets/img/intro-charms/rainbow.png',
+    alt: 'Chunky 3D rainbow charm',
+    tilt: 6,
+    swayDur: 3.7,
+    swayDelay: 0.25,
+  },
+  crayon: {
+    src: '/assets/img/intro-charms/crayon.png',
+    alt: 'Glossy 3D red crayon charm',
+    tilt: -9,
+    swayDur: 3.4,
+    swayDelay: 0.6,
+  },
+  folder: {
+    src: '/assets/img/intro-charms/folder.png',
+    alt: 'Playful 3D yellow folder charm with paperclip and stickers',
+    tilt: 3,
+    swayDur: 3.8,
+    swayDelay: 0.15,
+  },
+};
+
+interface GentleCharmProps extends CharmConfig {
   prefersReduced: boolean;
   sizeClass?: string;
 }
@@ -31,9 +70,9 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
 }) => (
   <motion.span
     aria-hidden="false"
-    className={`inline-flex items-center justify-center align-middle mx-1 sm:mx-1 -my-2 select-none ${sizeClass}`}
+    className={`inline-flex items-center justify-center align-middle mx-1 sm:mx-1.5 -my-2 select-none ${sizeClass}`}
     style={{
-      filter: 'drop-shadow(0 4px 7px rgba(23, 23, 23, 0.14))',
+      filter: 'drop-shadow(0 4px 7px rgba(23, 23, 23, 0.15))',
       transformStyle: 'preserve-3d',
     }}
     initial={{ rotate: tilt }}
@@ -41,8 +80,8 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
       prefersReduced
         ? { rotate: tilt }
         : {
-            y: [-1.5, 1.5, -1.5],
-            rotate: [tilt - 1.6, tilt + 1.6, tilt - 1.6],
+            y: [-3, 3, -3],
+            rotate: [tilt - 4, tilt + 4, tilt - 4],
           }
     }
     transition={{
@@ -51,7 +90,16 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
       repeat: Infinity,
       ease: 'easeInOut',
     }}
-    whileHover={prefersReduced ? undefined : { scale: 1.08, transition: { duration: 0.22 } }}
+    whileHover={
+      prefersReduced
+        ? undefined
+        : {
+            scale: 1.14,
+            y: -2,
+            rotate: tilt + (tilt >= 0 ? 6 : -6),
+            transition: { type: 'spring', stiffness: 360, damping: 18 },
+          }
+    }
   >
     <img
       src={src}
@@ -150,75 +198,150 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
         ref={textRef}
         style={{
           fontFamily: "'Bricolage Grotesque', system-ui, -apple-system, sans-serif",
+          fontSize: 'clamp(13.5px, 1.65vw, 20px)',
           textShadow: '0 2px 7px rgba(23, 23, 23, 0.11), 0 1px 2px rgba(23, 23, 23, 0.08)',
           transformStyle: 'preserve-3d',
         }}
-        className="relative z-[3] m-0 max-w-[720px] mx-auto text-center font-semibold text-[#171717] text-[14px] sm:text-[19px] md:text-[20px] leading-[2.1] sm:leading-[2.25] tracking-[-0.012em] lowercase will-change-transform"
+        className="relative z-[3] m-0 w-full max-w-[1160px] mx-auto text-center font-semibold text-[#171717] leading-[2.15] sm:leading-[2.3] tracking-[-0.012em] lowercase will-change-transform"
       >
-        a{' '}
-        <span className="relative inline-block cursor-default group px-0.5">
-          <span className="relative z-[1]">little corner</span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#EC7448]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-          />
-        </span>{' '}
-        of the internet{' '}
-        <GentleCharm {...INTRO_CHARMS.globe} prefersReduced={prefersReduced} />{' '}
-        where{' '}
-        <span className="relative inline-block cursor-default group px-0.5">
-          <span className="relative z-[1]">ideas take shape</span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#E9F072] rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-          />
-        </span>
-        ,{' '}
-        <span className="relative inline-block cursor-default group px-0.5">
-          <span className="relative z-[1] group-hover:text-[#EC7448] transition-colors duration-200">
-            creativity
+        <span className="block md:whitespace-nowrap">
+          a{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] italic font-semibold text-[1.09em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              little corner
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#EC7448]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          of the internet{' '}
+          <GentleCharm {...INTRO_CHARMS.globe} prefersReduced={prefersReduced} />{' '}
+          where{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] font-extrabold text-[0.94em] tracking-[-0.03em]"
+              style={{ fontFamily: "'Syne', sans-serif" }}
+            >
+              ideas take shape
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#E9F072] rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
           </span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#FF8A00]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-          />
-        </span>{' '}
-        runs wild{' '}
-        <GentleCharm {...INTRO_CHARMS.pencil} prefersReduced={prefersReduced} />
-        , and{' '}
-        <span className="relative inline-block cursor-default group px-0.5">
-          <span className="relative z-[1]">random thoughts</span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#DA4C8E]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-          />
-        </span>{' '}
-        <GentleCharm {...INTRO_CHARMS.dog} prefersReduced={prefersReduced} />{' '}
-        turn into{' '}
-        <span className="relative inline-block cursor-default group px-0.5">
-          <span className="relative z-[1]">something real</span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#588CF8]/35 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-          />
-        </span>{' '}
-        <GentleCharm {...INTRO_CHARMS.rainbow} prefersReduced={prefersReduced} />{' '}
-        — a collection of things{' '}
-        <span className="relative inline-block cursor-default group px-0.5">
-          <span className="relative z-[1]">designed, made</span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#14B8A6]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-          />
-        </span>{' '}
-        <GentleCharm {...INTRO_CHARMS.crayon} prefersReduced={prefersReduced} />{' '}
-        and loved along the way.{' '}
-        <span className="block mt-1 sm:mt-1.5">
+          ,
+        </span>
+        <span className="block md:whitespace-nowrap">
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] font-normal text-[1.07em] tracking-[0.005em] group-hover:text-[#EC7448] transition-colors duration-200"
+              style={{ fontFamily: "'Righteous', cursive, sans-serif" }}
+            >
+              creativity
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#FF8A00]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          runs wild{' '}
+          <GentleCharm {...INTRO_CHARMS.pencil} prefersReduced={prefersReduced} />
+          , and{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] font-normal text-[1.03em] tracking-[0.015em]"
+              style={{ fontFamily: "'Special Elite', cursive, monospace" }}
+            >
+              random thoughts
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#DA4C8E]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          <GentleCharm {...INTRO_CHARMS.dog} prefersReduced={prefersReduced} />{' '}
+          turn into{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] font-normal text-[1.13em] tracking-[-0.01em]"
+              style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}
+            >
+              something real
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#588CF8]/35 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          <GentleCharm {...INTRO_CHARMS.rainbow} prefersReduced={prefersReduced} />
+        </span>
+        <span className="block md:whitespace-nowrap">
+          — a{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] italic font-bold text-[1.1em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              studio
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#A855F7]/28 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          of things{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] italic font-medium text-[0.91em] tracking-[-0.025em]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              designed
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#14B8A6]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>
+          ,{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] font-bold text-[1.06em] tracking-[0.005em]"
+              style={{ fontFamily: "'Oswald', sans-serif" }}
+            >
+              made
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#EC7448]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          <GentleCharm {...INTRO_CHARMS.crayon} prefersReduced={prefersReduced} />{' '}
+          and{' '}
+          <span className="relative inline-block cursor-default group px-0.5">
+            <span
+              className="relative z-[1] font-normal text-[1.06em] tracking-[0.005em]"
+              style={{ fontFamily: "'Righteous', cursive, sans-serif" }}
+            >
+              loved
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#FF4D80]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+            />
+          </span>{' '}
+          along the way.
+        </span>
+        <span className="block mt-2 sm:mt-2.5">
           take a look in the{' '}
           <button
             type="button"
             onClick={handleFoldersClick}
-            className="inline border-0 bg-transparent p-0 font-[inherit] text-inherit cursor-pointer hover:text-[#EC7448] transition-colors duration-200 lowercase"
+            className="inline border-0 bg-transparent p-0 font-extrabold text-[0.96em] tracking-[-0.02em] text-inherit cursor-pointer hover:text-[#EC7448] transition-colors duration-200 lowercase underline decoration-[#EC7448]/60 decoration-2 underline-offset-4"
+            style={{ fontFamily: "'Syne', sans-serif" }}
           >
             folders
           </button>{' '}
@@ -231,8 +354,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           <motion.span
             className="inline-flex items-center align-middle ml-1.5 text-[#EC7448]"
             style={{ transformStyle: 'preserve-3d' }}
-            animate={prefersReduced ? {} : { x: [0, 2.5, 0], y: [0, 2.5, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            animate={prefersReduced ? {} : { x: [0, 3.5, 0], y: [0, 3.5, 0] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
             aria-hidden="true"
           >
             <svg
