@@ -4,7 +4,7 @@ import { Footer } from './components/Footer';
 import { VideoModal } from './components/VideoModal';
 import { HomeView } from './views/HomeView';
 import { AboutView, AboutCardKey } from './views/AboutView';
-import { ShortsView } from './views/ShortsView';
+import { GalleryView } from './views/GalleryView';
 import { fetchPortfolioData, fallbackPortfolioData } from './data/portfolioData';
 import { Language, PageRoute, PortfolioData, Theme } from './types';
 
@@ -243,7 +243,7 @@ export default function App() {
         )}
 
         {currentRoute === 'shorts' && (
-          <ShortsView
+          <GalleryView
             items={data.shorts?.items || []}
             lang={lang}
           />

@@ -4,7 +4,7 @@ import { Client, Language, Project } from '../types';
 import { CardOriginRect, ProjectDetailModal } from '../components/ProjectDetailModal';
 import { IntroStatement } from '../components/IntroStatement';
 
-interface YouTubeViewProps {
+interface WorkFoldersViewProps {
   clients: Client[];
   lang: Language;
   onOpenVideo: (url: string, title?: string, role?: string, desc?: string, photos?: string[]) => void;
@@ -18,19 +18,19 @@ const HEADING_ALIGN: ('left' | 'right')[] = ['left', 'right', 'left', 'right', '
 const TAB_OFFSET_PCT = [6, 7, 6, 7, 6, 7, 6];
 const TILTS = [0.35, -0.6, 0.5, -0.45, 0.55, -0.4, 0.35];
 
-// Scattered organic paperclip placements on closed folders — placed securely near the top corners
-// completely clear of each folder's protruding tab and title text.
+// Scattered organic paperclip placements along closed folders — varied off-center spots
+// on the opposite side of each heading so they never overlap titles or tabs.
 const PAPERCLIP_SPOTS: (
   | { side: 'left' | 'right'; offset: string; top: string; rotate: number }
   | null
 )[] = [
-  null,
-  { side: 'right', offset: '24px', top: '-18px', rotate: 9 },
-  { side: 'left', offset: '22px', top: '-16px', rotate: -8 },
-  null,
-  { side: 'right', offset: '26px', top: '-18px', rotate: 11 },
-  { side: 'left', offset: '22px', top: '-16px', rotate: -7 },
-  { side: 'right', offset: '24px', top: '-18px', rotate: 8 },
+  { side: 'right', offset: '21%', top: '-19px', rotate: -11 },
+  { side: 'left', offset: '25%', top: '-14px', rotate: 14 },
+  { side: 'right', offset: '29%', top: '-22px', rotate: 8 },
+  { side: 'left', offset: '20%', top: '-17px', rotate: -13 },
+  { side: 'right', offset: '24%', top: '-15px', rotate: 12 },
+  { side: 'left', offset: '28%', top: '-20px', rotate: -7 },
+  { side: 'right', offset: '26%', top: '-16px', rotate: 10 },
 ];
 const TEXTURES = [
   '/assets/img/carton-1.jpg',
@@ -107,7 +107,7 @@ function darken(hex: string | undefined, ratio: number): string {
   return out;
 }
 
-export const YouTubeView: React.FC<YouTubeViewProps> = ({ clients, lang, embedded = false }) => {
+export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang, embedded = false }) => {
   const prefersReduced = Boolean(useReducedMotion());
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);

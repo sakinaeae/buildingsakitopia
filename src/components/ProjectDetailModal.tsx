@@ -86,10 +86,11 @@ const BRIEF_LINKS: { regex: RegExp; url: string }[] = [
   { regex: /^bangalore\s*international\s*centre$/i, url: 'https://bangaloreinternationalcentre.org/' },
   { regex: /^pes(?:\s+university)?$/i, url: 'https://pes.edu/' },
   { regex: /^dsgnr(?:\s+club)?$/i, url: 'https://www.instagram.com/dsgnr_pesu/' },
+  { regex: /^lalbagh$/i, url: 'https://lalbaghbotanicalgarden.com/' },
 ];
 
 function renderBriefWithLinks(text: string): React.ReactNode {
-  const parts = text.split(/(ranga\s*shankara|bangalore\s*international\s*centre|pes(?:\s+university)?|dsgnr(?:\s+club)?)/gi);
+  const parts = text.split(/(ranga\s*shankara|bangalore\s*international\s*centre|pes(?:\s+university)?|dsgnr(?:\s+club)?|lalbagh)/gi);
   if (parts.length === 1) return text;
   return parts.map((part, idx) => {
     const match = BRIEF_LINKS.find((entry) => entry.regex.test(part));

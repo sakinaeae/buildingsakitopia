@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Language, ShortsItem } from '../types';
 
-interface ShortsViewProps {
+interface GalleryViewProps {
   items?: ShortsItem[];
   lang: Language;
 }
@@ -15,7 +15,7 @@ interface SphereSlot {
   rotY: number;
 }
 
-export const ShortsView: React.FC<ShortsViewProps> = ({ lang }) => {
+export const GalleryView: React.FC<GalleryViewProps> = ({ lang }) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const [rotation, setRotation] = useState<{ x: number; y: number }>({ x: -14, y: 0 });
 

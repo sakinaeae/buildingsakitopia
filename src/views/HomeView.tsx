@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'mo
 import type { Client, Language, PageRoute } from '../types';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
 import { IntroStatement } from '../components/IntroStatement';
-import { YouTubeView } from './YouTubeView';
+import { WorkFoldersView } from './WorkFoldersView';
 
 interface HomeViewProps {
   onNavigate: (route: PageRoute) => void;
@@ -621,7 +621,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               ? '0px'
               : '-26svh',
           paddingTop: '0px',
-          // YouTubeView embedded wrapper has pt-8 (32px) with a 28px protruding tab => 4px clear above tab
+          // WorkFoldersView embedded wrapper has pt-8 (32px) with a 28px protruding tab => 4px clear above tab
           paddingBottom: layoutMetrics ? `${Math.max(30, layoutMetrics.gap - 4)}px` : '44px',
           ...(prefersReduced ? {} : { opacity: introOpacity }),
         }}
@@ -630,7 +630,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </motion.section>
 
       {/* 3. Stacked Work Folders sitting directly underneath */}
-      <YouTubeView
+      <WorkFoldersView
         clients={clients}
         lang={lang}
         onOpenVideo={onOpenVideo}
