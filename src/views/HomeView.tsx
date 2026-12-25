@@ -355,7 +355,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   // --- Pour auto-complete -------------------------------------------------
   // A little scroll from the hero is enough: once the gesture passes a
-  // small threshold the pour finishes on its own at a decent speed and
+  // small threshold the pour finishes on its own at a slow, smooth speed and
   // lands the user on the intro/home section, even if they stop
   // scrolling. The window itself is animated, so the existing
   // scroll-driven liquid physics and header timing run unchanged.
@@ -424,9 +424,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       }
       phase = 'animating';
       cancelAccum = 0;
-      // Decent speed regardless of viewport: ~1s for the full travel
+      // Slow, smooth speed regardless of viewport: ~2s for the full
+      // travel, even when the user only touched/scrolled a little
       const distance = Math.abs(targetY - window.scrollY);
-      const durationMs = Math.max(900, Math.min(1200, distance * 0.95));
+      const durationMs = Math.max(1800, Math.min(2200, distance * 1.9));
       animateScrollTo(targetY, durationMs, () => {
         phase = 'done';
       });
