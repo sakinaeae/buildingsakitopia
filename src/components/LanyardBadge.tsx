@@ -409,8 +409,11 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
             <stop offset="28" stopColor="#ffffff" stopOpacity="1" />
             <stop offset="160" stopColor="#ffffff" stopOpacity="1" />
           </linearGradient>
-          <mask id="ab-lanyard-topfade" maskUnits="userSpaceOnUse" x="0" y="-12" width="340" height="200">
-            <rect x="0" y="-12" width="340" height="200" fill="url(#ab-lanyard-topfade-grad)" />
+          {/* Mask region must cover the full pull range (card drags to y +175,
+              x ±210) or the straps get clipped mid-air, leaving a blank gap
+              between the strap ends and the clasp when the card is pulled. */}
+          <mask id="ab-lanyard-topfade" maskUnits="userSpaceOnUse" x="-280" y="-12" width="900" height="520">
+            <rect x="-280" y="-12" width="900" height="520" fill="url(#ab-lanyard-topfade-grad)" />
           </mask>
         </defs>
 

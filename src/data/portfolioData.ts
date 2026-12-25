@@ -243,8 +243,8 @@ export const fallbackPortfolioData: PortfolioData = {
           },
           {
             id: 'learn-line',
-            title: 'LEARN LINE — EDTECH PLATFORM',
-            title_en: 'LEARN LINE — EDTECH PLATFORM',
+            title: 'LEARN LINE — EDTECH PLATFORM DESIGN',
+            title_en: 'LEARN LINE — EDTECH PLATFORM DESIGN',
             role: 'UX Design, Information Architecture & Prototyping',
             role_en: 'UX Design, Information Architecture & Prototyping',
             desc: 'An EdTech platform designed around the mental model of a metro train journey, where learning pathways resemble transit lines and milestones become stations. Learn Line simplifies the learning experience through intuitive navigation, structured progression and a familiar visual framework that makes educational journeys easier to understand and follow. Learn Line explores how thoughtful digital experiences can simplify the learning journey, organise educational content and help learners navigate their academic goals with ease.',
@@ -252,7 +252,7 @@ export const fallbackPortfolioData: PortfolioData = {
             bg: '#F7C600',
             text: '#0F172A',
             cover: '/assets/img/learn-line/cover.jpg',
-            tools: ['figma', 'vercel', 'github'],
+            tools: ['figma', 'vercel', 'github', 'vscode', 'codex'],
             seamlessScroll: true,
             images: [
               '/assets/img/learn-line/full.png'
@@ -260,29 +260,18 @@ export const fallbackPortfolioData: PortfolioData = {
           },
           {
             id: 'furever',
-            title: 'FUREVER — PET ADOPTION PLATFORM',
-            title_en: 'FUREVER — PET ADOPTION PLATFORM',
+            title: 'FUREVER PET ADOPTION —SYSTEM DESIGN',
+            title_en: 'FUREVER PET ADOPTION —SYSTEM DESIGN',
             role: 'UX Design, UI System & Prototyping',
             role_en: 'UX Design, UI System & Prototyping',
-            desc: 'A pet adoption management system designed to help people find the right pet and the right home — featuring personality-driven matching, shelter discovery, and guided adoption flows.',
-            desc_en: 'A pet adoption management system designed to help people find the right pet and the right home — featuring personality-driven matching, shelter discovery, and guided adoption flows.',
+            desc: 'A digital pet adoption platform designed to connect animals with suitable forever homes. FurEver combines personalised filters, swipe-based pet discovery, interactive pet profiles and clear application feedback to create an intuitive adoption journey. With role-based dashboards, eligibility checks, budget estimation and real-time application status tracking, the platform simplifies decision-making for adopters while streamlining listing and enquiry management for fosterers and shelters',
+            desc_en: 'A digital pet adoption platform designed to connect animals with suitable forever homes. FurEver combines personalised filters, swipe-based pet discovery, interactive pet profiles and clear application feedback to create an intuitive adoption journey. With role-based dashboards, eligibility checks, budget estimation and real-time application status tracking, the platform simplifies decision-making for adopters while streamlining listing and enquiry management for fosterers and shelters',
             bg: '#0D5486',
             text: '#FFFFFF',
             cover: '/assets/img/furever/cover.png',
-            tools: ['figma'],
+            tools: ['figma', 'vercel', 'github', 'vscode', 'codex'],
             seamlessScroll: true,
             images: []
-          },
-          {
-            id: 'uiux-1',
-            title: 'PULSE SYNTH — INTERFACE TACTILE & DESIGN SYSTEM',
-            title_en: 'PULSE SYNTH — HAPTIC AUDIO INTERFACE & DESIGN SYSTEM',
-            url: 'https://www.youtube.com/watch?v=kY8R7Q93s_w',
-            role: 'Product Design & Design System',
-            role_en: 'Product Design & Design System',
-            desc: 'Application de composition musicale modulaire avec micro-interactions et tokens Figma complets.',
-            desc_en: 'Modular musical composition app featuring fluid micro-interactions and comprehensive design tokens.',
-            text: '#FFFFFF'
           }
         ]
       },
@@ -292,21 +281,9 @@ export const fallbackPortfolioData: PortfolioData = {
         bg: '#FF8A00',
         text: '#181206',
         font: 'Archivo',
-        desc: 'Habillages animés, titrages cinétiques et animation image par image.',
-        desc_en: 'Kinetic typography, broadcast idents, and frame-by-frame 2D animation.',
-        projects: [
-          {
-            id: 'motion-1',
-            title: 'RESONANCE BROADCAST — PACK IDENTITÉ ANIMÉE',
-            title_en: 'RESONANCE BROADCAST — ANIMATED BRAND IDENT PACK',
-            url: 'https://www.youtube.com/watch?v=5kK_v1V_GfM',
-            role: 'Motion Design & Direction artistique',
-            role_en: 'Motion Design & Art Direction',
-            desc: 'Générique d’ouverture et transitions fluides à 60fps pour programme culturel.',
-            desc_en: 'High-energy 60fps title sequences and responsive kinetic broadcast lower-thirds.',
-            text: '#181206'
-          }
-        ]
+        desc: '',
+        desc_en: '',
+        projects: []
       },
       {
         id: 'work-art-illustration',
@@ -314,32 +291,9 @@ export const fallbackPortfolioData: PortfolioData = {
         bg: '#FF4D80',
         text: '#FFFFFF',
         font: 'Syne',
-        desc: 'Illustrations éditoriales, compositions mixtes et expérimentations plastiques.',
-        desc_en: 'Editorial illustrations, fine art installations, mixed media, and visual stories.',
-        projects: [
-          {
-            id: 'illus-1',
-            title: 'FLORA DENSE — SÉRIE ÉDITORIALE BOTANIQUE',
-            title_en: 'FLORA DENSE — EDITORIAL BOTANICAL SUITE',
-            url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-            role: 'Illustration & Colorimétrie',
-            role_en: 'Illustration & Color Grading',
-            desc: 'Ensemble d’illustrations vectorielles et textures papier pour presse internationale.',
-            desc_en: 'Collection of vector illustrations and hand-drawn paper textures for international press.',
-            text: '#FFFFFF'
-          },
-          {
-            id: 'art-1',
-            title: 'ÉCHOS MATIÈRE — ASSEMBLAGES MULTI-SUPPORTS',
-            title_en: 'MATTER ECHOES — MULTI-SUBSTRATE ASSEMBLAGE',
-            url: 'https://www.youtube.com/watch?v=UPXBC5QewGA',
-            role: 'Création plastique & Volume',
-            role_en: 'Plastic Arts & Spatial Volume',
-            desc: 'Sculptures murales combinant résine teintée, carton brut et découpe laser.',
-            desc_en: 'Wall sculptures blending tinted resin, raw cardboard, and precision laser cutting.',
-            text: '#FFFFFF'
-          }
-        ]
+        desc: '',
+        desc_en: '',
+        projects: []
       },
       {
         id: 'work-experiments',
@@ -347,32 +301,9 @@ export const fallbackPortfolioData: PortfolioData = {
         bg: '#14B8A6',
         text: '#042F2C',
         font: 'Righteous',
-        desc: 'Expériences interactives, jeux, recherche matière et explorations créatives.',
-        desc_en: 'Interactive experiments, games, material exploration, and creative R&D.',
-        projects: [
-          {
-            id: 'game-1',
-            title: 'LIMBO VAULT — EXPÉRIENCE NARRATIVE INTERACTIVE',
-            title_en: 'LIMBO VAULT — NARRATIVE WEBGL EXPERIENCE',
-            url: 'https://www.youtube.com/watch?v=qLtpzNOXSvM&t=712s',
-            role: 'Game Design & Direction artistique 3D',
-            role_en: 'Game Design & 3D Art Direction',
-            desc: 'Exploration à la première personne dans le navigateur avec ambiance sonore dynamique.',
-            desc_en: 'First-person atmospheric web narrative with dynamic procedural audio reactive shaders.',
-            text: '#042F2C'
-          },
-          {
-            id: 'material-1',
-            title: 'TACTILE SPECIMENS — ÉCHANTILLONNAGE VÉGÉTAL & PAPIERS',
-            title_en: 'TACTILE SPECIMENS — BOTANICAL & PAPER SAMPLING',
-            url: 'https://www.youtube.com/watch?v=kY8R7Q93s_w',
-            role: 'R&D Matière & Échantillonnage',
-            role_en: 'Material Research & Tactile Prototyping',
-            desc: 'Étude d’adhérence et de gaufrage sur pâtes à papier recyclées et fibres naturelles.',
-            desc_en: 'Embossing and debossing research on recycled post-consumer pulp and raw vegetal fibers.',
-            text: '#042F2C'
-          }
-        ]
+        desc: '',
+        desc_en: '',
+        projects: []
       },
       {
         id: 'work-content-creation',
@@ -390,21 +321,9 @@ export const fallbackPortfolioData: PortfolioData = {
         bg: '#EC4899',
         text: '#FFFFFF',
         font: 'Special Elite',
-        desc: 'Projets réalisés en immersion studio, assistanat plateau et livrables clients.',
-        desc_en: 'Studio immersion projects, on-set production assistance, and live client deliverables.',
-        projects: [
-          {
-            id: 'intern-1',
-            title: 'ATELIER VINGT-SIX — PROJET DE STAGE DE FIN D’ÉTUDES',
-            title_en: 'STUDIO 26 — END-OF-STUDIES INTERNSHIP DIRECTORY',
-            url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-            role: 'Assistance de production & Design graphique',
-            role_en: 'Production Assistance & Graphic Design',
-            desc: 'Coordination de tournages, création de moodboards et post-production d’assets de diffusion.',
-            desc_en: 'Set coordination, concept moodboard curation, and post-production assets delivery.',
-            text: '#FFFFFF'
-          }
-        ]
+        desc: '',
+        desc_en: '',
+        projects: []
       }
     ]
   },

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface LaptopWebsiteFrameProps {
   url: string;
@@ -19,6 +19,23 @@ export const LaptopWebsiteFrame: React.FC<LaptopWebsiteFrameProps> = ({
 }) => {
   const displayHost = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
+  // Always render the embedded site at desktop width and scale it down to
+  // fit the laptop screen, so it keeps the website (desktop) view even on phones.
+  const DESKTOP_W = 1280;
+  const DESKTOP_H = 800;
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [screenW, setScreenW] = useState(0);
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    const update = () => setScreenW(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = screenW > 0 ? screenW / DESKTOP_W : 0;
+
   return (
     <section
       className="w-full py-10 sm:py-14 px-4 sm:px-8 flex flex-col items-center"
@@ -28,7 +45,6 @@ export const LaptopWebsiteFrame: React.FC<LaptopWebsiteFrameProps> = ({
       {/* Top Bar */}
       <div className="w-full max-w-[1060px] flex flex-wrap items-center justify-between gap-3 mb-5 text-[#FAF7F0]">
         <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
           <span>{label || `Live Interactive Website — ${displayHost}`}</span>
         </div>
         <a
@@ -66,11 +82,21 @@ export const LaptopWebsiteFrame: React.FC<LaptopWebsiteFrameProps> = ({
               <div className="w-10" aria-hidden="true" />
             </div>
 
-            <div className="w-full relative bg-white" style={{ aspectRatio: '16 / 10' }}>
+            <div
+              ref={screenRef}
+              className="w-full relative bg-white overflow-hidden"
+              style={{ aspectRatio: '16 / 10' }}
+            >
               <iframe
                 src={url}
                 title={title}
-                className="w-full h-full border-0 block"
+                className="absolute top-0 left-0 border-0 block origin-top-left"
+                style={{
+                  width: `${DESKTOP_W}px`,
+                  height: `${DESKTOP_H}px`,
+                  transform: `scale(${scale})`,
+                  visibility: scale > 0 ? 'visible' : 'hidden',
+                }}
                 allowFullScreen
                 loading="lazy"
               />

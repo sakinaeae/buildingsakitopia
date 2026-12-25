@@ -30,8 +30,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ],
   },
   {
-    title: 'Web, Code & AI',
-    titleFr: 'Web, Code & IA',
+    title: 'Web & Code',
+    titleFr: 'Web & Code',
     items: [
       { id: 'figma', name: 'Figma', bg: '#1E1E1E', img: '/assets/img/tools/figma.svg' },
       { id: 'framer', name: 'Framer', bg: '#000000', img: '/assets/img/tools/framer.svg', invert: true },
@@ -39,6 +39,12 @@ export const TOOL_GROUPS: ToolGroup[] = [
       { id: 'vercel', name: 'Vercel', bg: '#000000', img: '/assets/img/tools/vercel.svg', invert: true },
       { id: 'vscode', name: 'VS Code', bg: '#FFFFFF', img: '/assets/img/tools/vscode.svg', border: 'rgba(0,0,0,0.1)' },
       { id: 'arduino', name: 'Arduino', bg: '#00979D', img: '/assets/img/tools/arduino.svg', fullBleed: true },
+    ],
+  },
+  {
+    title: 'AI Apps',
+    titleFr: 'Apps IA',
+    items: [
       { id: 'codex', name: 'Codex', bg: '#FFFFFF', img: '/assets/img/tools/codex.svg', border: 'rgba(0,0,0,0.1)' },
       { id: 'claude', name: 'Claude', bg: '#FAF5EE', img: '/assets/img/tools/claude.svg', border: 'rgba(0,0,0,0.1)' },
       { id: 'lovable', name: 'Lovable', bg: '#FFFFFF', img: '/assets/img/tools/lovable.svg', border: 'rgba(0,0,0,0.1)' },

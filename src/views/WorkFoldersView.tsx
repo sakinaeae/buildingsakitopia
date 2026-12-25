@@ -3,6 +3,16 @@ import { useReducedMotion } from 'motion/react';
 import { Client, Language, Project } from '../types';
 import { CardOriginRect, ProjectDetailModal } from '../components/ProjectDetailModal';
 import { IntroStatement } from '../components/IntroStatement';
+import { DrawPlaceholder } from '../components/DrawPlaceholder';
+
+// Folders Sakina is still working on: no projects, no brief line —
+// a "please draw something" placeholder instead.
+const DRAW_PLACEHOLDER_FOLDERS = new Set([
+  'work-motion',
+  'work-art-illustration',
+  'work-experiments',
+  'work-internship',
+]);
 import { SOCIAL_LINKS } from '../components/Footer';
 
 const INSTA_REELS = [
@@ -528,6 +538,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                   return (
                     <img
                       className="real-paperclip"
+                      data-side={clipSpot.side}
                       src="/assets/img/hardware/paperclip.png"
                       alt=""
                       style={{
@@ -632,8 +643,10 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                             </p>
                           )}
 
-                          {/* Content Creation Folder: full-width @sakitopia Instagram Live Badge & Recent Reels */}
-                          {client.id === 'work-content-creation' ? (
+                          {/* Still-working-on folders: draw-something placeholder */}
+                          {DRAW_PLACEHOLDER_FOLDERS.has(client.id) ? (
+                            <DrawPlaceholder lang={lang} />
+                          ) : client.id === 'work-content-creation' ? (
                             <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
                               <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
                                 <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5 lg:gap-7 items-center">
