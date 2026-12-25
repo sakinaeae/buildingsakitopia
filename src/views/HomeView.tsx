@@ -353,6 +353,222 @@ export const HomeView: React.FC<HomeViewProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, [finishRipple]);
 
+  // --- Pour auto-complete -------------------------------------------------
+  // A little scroll from the hero is enough: once the gesture passes a
+  // small threshold the pour finishes on its own at a decent speed and
+  // lands the user on the intro/home section, even if they stop
+  // scrolling. The window itself is animated, so the existing
+  // scroll-driven liquid physics and header timing run unchanged.
+  // A strong scroll back up mid-animation cancels and returns to the
+  // hero; after completion, scrolling back to the top re-arms it.
+  const autoPourTriggerRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (isDirectWork) return;
+
+    const TRIGGER_SCROLL_PX = 40; // native scroll distance that counts as "a lil scroll"
+    const TRIGGER_WHEEL_PX = 24; // accumulated wheel delta (trackpads send many small ones)
+    const TRIGGER_TOUCH_PX = 24; // upward swipe distance
+    const CANCEL_WHEEL_PX = 90; // strong scroll-up that cancels mid-animation
+    const CANCEL_TOUCH_PX = 70;
+    const ARM_ZONE_PX = 120; // only hijack gestures that start at the hero
+
+    type Phase = 'armed' | 'animating' | 'returning' | 'done' | 'idle';
+    let phase: Phase = window.scrollY <= ARM_ZONE_PX ? 'armed' : 'idle';
+    let rafId = 0;
+    let wheelAccum = 0;
+    let wheelResetTimer = 0;
+    let cancelAccum = 0;
+    let touchStartY: number | null = null;
+    let touchTriggered = false;
+
+    const introTargetY = () => {
+      const introEl = introRef.current;
+      if (!introEl) return null;
+      const rect = introEl.getBoundingClientRect();
+      return Math.max(0, window.scrollY + rect.top - window.innerHeight * 0.25);
+    };
+
+    const animateScrollTo = (targetY: number, durationMs: number, onDone: () => void) => {
+      window.cancelAnimationFrame(rafId);
+      const startY = window.scrollY;
+      const distance = targetY - startY;
+      if (Math.abs(distance) < 2 || durationMs <= 0) {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        onDone();
+        return;
+      }
+      const startTime = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        // easeInOutCubic: gentle lift-off, steady middle, soft landing
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo({ top: startY + distance * eased, behavior: 'auto' });
+        if (t < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          onDone();
+        }
+      };
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const startAutoComplete = () => {
+      if (phase === 'animating' || phase === 'returning') return;
+      const targetY = introTargetY();
+      if (targetY === null) return;
+      if (!rippleDoneRef.current) finishRipple();
+      if (prefersReduced) {
+        phase = 'done';
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        return;
+      }
+      phase = 'animating';
+      cancelAccum = 0;
+      // Decent speed regardless of viewport: ~1s for the full travel
+      const distance = Math.abs(targetY - window.scrollY);
+      const durationMs = Math.max(900, Math.min(1200, distance * 0.95));
+      animateScrollTo(targetY, durationMs, () => {
+        phase = 'done';
+      });
+    };
+    autoPourTriggerRef.current = startAutoComplete;
+
+    const cancelAndReturn = () => {
+      if (phase !== 'animating') return;
+      phase = 'returning';
+      animateScrollTo(0, 650, () => {
+        phase = 'armed';
+      });
+    };
+
+    const isEditableTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return Boolean(
+        el &&
+          (el.tagName === 'INPUT' ||
+            el.tagName === 'TEXTAREA' ||
+            el.tagName === 'SELECT' ||
+            el.isContentEditable)
+      );
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const deltaY = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      if (phase === 'animating') {
+        // Don't fight the animation; only a strong scroll-up cancels it
+        e.preventDefault();
+        if (deltaY < 0) {
+          cancelAccum += -deltaY;
+          if (cancelAccum >= CANCEL_WHEEL_PX) cancelAndReturn();
+        } else {
+          cancelAccum = 0;
+        }
+        return;
+      }
+      if (phase === 'returning') {
+        e.preventDefault();
+        return;
+      }
+      if (phase !== 'armed' || deltaY <= 0) return;
+      if (window.scrollY > ARM_ZONE_PX) return;
+      e.preventDefault();
+      wheelAccum += deltaY;
+      window.clearTimeout(wheelResetTimer);
+      wheelResetTimer = window.setTimeout(() => {
+        wheelAccum = 0;
+      }, 350);
+      if (wheelAccum >= TRIGGER_WHEEL_PX) {
+        wheelAccum = 0;
+        startAutoComplete();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0]?.clientY ?? null;
+      touchTriggered = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchStartY === null) return;
+      const currentY = e.touches[0]?.clientY;
+      if (currentY === undefined) return;
+      const swipeUp = touchStartY - currentY; // positive = scrolling down the page
+      if (phase === 'animating') {
+        e.preventDefault();
+        if (swipeUp <= -CANCEL_TOUCH_PX) cancelAndReturn();
+        return;
+      }
+      if (phase === 'returning') {
+        e.preventDefault();
+        return;
+      }
+      if (phase !== 'armed' || touchTriggered) return;
+      if (window.scrollY > ARM_ZONE_PX) return;
+      if (swipeUp >= TRIGGER_TOUCH_PX) {
+        touchTriggered = true;
+        e.preventDefault();
+        startAutoComplete();
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchStartY = null;
+      touchTriggered = false;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
+      const downKeys = ['ArrowDown', 'PageDown', ' '];
+      const upKeys = ['ArrowUp', 'PageUp', 'Home'];
+      if (phase === 'animating' && upKeys.includes(e.key)) {
+        e.preventDefault();
+        cancelAndReturn();
+        return;
+      }
+      if (phase !== 'armed' || !downKeys.includes(e.key)) return;
+      if (window.scrollY > ARM_ZONE_PX) return;
+      e.preventDefault();
+      startAutoComplete();
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (phase === 'done' || phase === 'idle') {
+        // Back at the hero: re-arm so the pour can trigger again
+        if (y <= TRIGGER_SCROLL_PX) phase = 'armed';
+        return;
+      }
+      // Scrollbar drag / native keyboard scroll that bypassed the
+      // gesture listeners above
+      if (phase === 'armed' && y >= TRIGGER_SCROLL_PX && y <= ARM_ZONE_PX + TRIGGER_SCROLL_PX) {
+        startAutoComplete();
+      } else if (phase === 'armed' && y > ARM_ZONE_PX + TRIGGER_SCROLL_PX) {
+        // Jumped/dragged straight past the transition: don't hijack later
+        phase = 'idle';
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(wheelResetTimer);
+      autoPourTriggerRef.current = null;
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [isDirectWork, prefersReduced, finishRipple]);
+
   const { scrollYProgress: rawPourProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
@@ -572,6 +788,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const scrollToIntro = () => {
+    // Same auto-complete ride as a little scroll, so the cue and the
+    // gesture land in exactly the same place at the same speed
+    if (autoPourTriggerRef.current) {
+      autoPourTriggerRef.current();
+      return;
+    }
     const introEl = introRef.current;
     if (!introEl) return;
     const rect = introEl.getBoundingClientRect();
