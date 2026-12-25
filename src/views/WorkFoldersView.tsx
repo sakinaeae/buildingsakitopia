@@ -14,6 +14,8 @@ const DRAW_PLACEHOLDER_FOLDERS = new Set([
   'work-internship',
 ]);
 import { SOCIAL_LINKS } from '../components/Footer';
+import { formatFollowers, useBeholdFeed } from '../data/behold';
+import { InstagramPostGrid, InstagramPostGridSkeleton } from '../components/InstagramPosts';
 
 const INSTA_REELS = [
   { offset: '0%', label: 'Yellow architectural sketch reel (22.3M views)' },
@@ -141,6 +143,13 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
     originRect: CardOriginRect | null;
     accentColor: string;
   } | null>(null);
+  // Behold Instagram feed — fetched only once the Content Creation
+  // folder is opened (each feed request counts as a view on the free
+  // plan); shared/cached with the About strip via useBeholdFeed.
+  const { feed: beholdFeed, status: beholdStatus } = useBeholdFeed(
+    expandedIdx !== null && clients[expandedIdx]?.id === 'work-content-creation'
+  );
+  const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
   const wrapRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const marqueeViewportRef = useRef<HTMLDivElement | null>(null);
@@ -673,7 +682,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                             <circle cx="17.6" cy="6.4" r="1.4" />
                                           </svg>
                                           <span className="flex flex-col leading-tight">
-                                            <b className="text-[13px] font-extrabold">26.4K</b>
+                                            <b className="text-[13px] font-extrabold">{beholdFollowers || '26.4K'}</b>
                                             <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">Followers</span>
                                           </span>
                                         </a>
@@ -720,7 +729,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                             </div>
                                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] opacity-90">
                                               <span><strong className="font-bold">7</strong> Posts</span>
-                                              <span><strong className="font-bold">26.4K</strong> Followers</span>
+                                              <span><strong className="font-bold">{beholdFollowers || '26.4K'}</strong> Followers</span>
                                               <span><strong className="font-bold">174</strong> Following</span>
                                             </div>
                                             <div className="mt-1 text-[12px] opacity-85 truncate">
@@ -765,7 +774,15 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                   {/* Right: Recent Reels Preview Grid */}
                                   <div className="flex flex-col gap-2.5">
                                     <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[#f7f0e4]/80">
-                                      <span>{lang === 'fr' ? 'reels récents' : 'recent reels'}</span>
+                                      <span>
+                                        {beholdFeed
+                                          ? lang === 'fr'
+                                            ? 'dernières publications'
+                                            : 'latest posts'
+                                          : lang === 'fr'
+                                            ? 'reels récents'
+                                            : 'recent reels'}
+                                      </span>
                                       <a
                                         href={`${SOCIAL_LINKS.instagram}reels/`}
                                         target="_blank"
@@ -775,6 +792,11 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                         See all ↗
                                       </a>
                                     </div>
+                                    {beholdFeed ? (
+                                      <InstagramPostGrid posts={beholdFeed.posts} />
+                                    ) : beholdStatus === 'loading' ? (
+                                      <InstagramPostGridSkeleton />
+                                    ) : (
                                     <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                                       {INSTA_REELS.map((reel) => (
                                         <a
@@ -803,6 +825,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                         </a>
                                       ))}
                                     </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>

@@ -1621,6 +1621,27 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
    36% side offset clears the tab's inner edge at phone widths while
    staying fully on-screen. Inline spot styles are overridden here. */
 @media (max-width: 640px) {
+  /* Folder names on one line: the desktop side padding (124px min on the
+     next-tab side) squeezes long names like "experiments & explorations"
+     into two lines at phone widths. The heading sits below the clip and
+     above the next folder's tab, so the row can use nearly the full
+     sheet width; vw-sized type keeps the longest name on one line. */
+  .divider-header-row {
+    /* 32px: sheet bleeds 14px past each screen edge, leaving an 18px inset */
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+    gap: 10px;
+  }
+  .divider-toptitle {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: clamp(19px, 6vw, 25px) !important;
+    letter-spacing: -0.03em !important;
+  }
+  /* Open folder: heading shares the row with the 44px close button. */
+  .divider-sheet.is-open .divider-toptitle {
+    font-size: clamp(17px, 5.3vw, 23px) !important;
+  }
   .real-paperclip {
     width: 17px !important;
     height: 66px !important;

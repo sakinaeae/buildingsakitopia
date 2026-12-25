@@ -4,6 +4,9 @@ import { TOOL_GROUPS } from '../components/ToolIcons';
 import { SOCIAL_LINKS } from '../components/Footer';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
 import { LanyardBadge } from '../components/LanyardBadge';
+import { formatFollowers, useBeholdFeed } from '../data/behold';
+import { InstagramPostStrip } from '../components/InstagramPosts';
+import { downloadCv, viewCv } from '../data/cvPdf';
 
 export type AboutCardKey = 'desc' | 'cv' | 'contact';
 
@@ -42,6 +45,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
   const [liftOrigin, setLiftOrigin] = useState<{ x0: number; y0: number }>({ x0: 0, y0: 0 });
   const [raisedKey, setRaisedKey] = useState<AboutCardKey | null>(null);
   const [entering, setEntering] = useState(true);
+
+  // Behold Instagram feed — fetched only when the content-creation
+  // card is in front; shared/cached with the Work folder placement.
+  const { feed: beholdFeed } = useBeholdFeed(order[0] === 'contact');
+  const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const folderRef = useRef<HTMLDivElement | null>(null);
@@ -770,6 +778,28 @@ export const AboutView: React.FC<AboutViewProps> = ({
                             PES University, B.Des 2024–2028 · CGPA 9.64
                           </p>
                         </div>
+
+                        <div className="pt-2.5 border-t border-black/10 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={downloadCv}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#23201c] text-[#faf8f4] px-4 py-2 text-[12px] font-bold transition-all duration-200 hover:bg-[#c8231c] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                              <polyline points="7 10 12 15 17 10" />
+                              <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            {lang === 'fr' ? 'Télécharger le CV' : 'Download CV'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={viewCv}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-transparent text-[#23201c] border-[1.5px] border-[#23201c]/60 px-4 py-2 text-[12px] font-bold transition-all duration-200 hover:border-[#c8231c] hover:text-[#c8231c] hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                          >
+                            {lang === 'fr' ? 'Voir le CV ↗' : 'View CV ↗'}
+                          </button>
+                        </div>
                       </div>
                     )}
 
@@ -781,7 +811,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
                       );
                       const igUrl = igPlatform?.url || SOCIAL_LINKS.instagram;
                       const igHandle = social?.handle || igPlatform?.handle || '@sakitopia';
-                      const igFollowers = igPlatform?.followers?.trim() || '26.4K';
+                      const igFollowers =
+                        beholdFollowers || igPlatform?.followers?.trim() || '26.4K';
 
                       return (
                         <div className="hub">
@@ -823,6 +854,23 @@ export const AboutView: React.FC<AboutViewProps> = ({
                                   <span>All Links</span>
                                 </span>
                               </a>
+                              <button
+                                type="button"
+                                onClick={downloadCv}
+                                className="hub-chip min-w-[92px] px-3 py-2.5 cursor-pointer"
+                                title={lang === 'fr' ? 'Télécharger le CV' : 'Download CV'}
+                              >
+                                <svg className="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                  <polyline points="14 2 14 8 20 8" />
+                                  <path d="M12 18v-6" />
+                                  <path d="m9 15 3 3 3-3" />
+                                </svg>
+                                <span className="hub-count">
+                                  <b>CV</b>
+                                  <span>{lang === 'fr' ? 'Télécharger' : 'Download'}</span>
+                                </span>
+                              </button>
                             </div>
                           </header>
 
@@ -891,6 +939,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
                               ))}
                             </div>
                           </div>
+
+                          {/* Latest Instagram posts (Behold) — only when feed data exists */}
+                          {beholdFeed && (
+                            <InstagramPostStrip posts={beholdFeed.posts} lang={lang} />
+                          )}
                         </div>
                       );
                     })()}

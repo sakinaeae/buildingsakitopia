@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Language } from '../types';
 import { SOCIAL_LINKS } from './Footer';
 import { SakitopiaLogo } from './SakitopiaLogo';
+import { downloadCv } from '../data/cvPdf';
 
 interface LanyardBadgeProps {
   name: string;
@@ -674,14 +675,14 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
                     <span>Email</span>
                   </a>
 
-                  <a
-                    href={SOCIAL_LINKS.cv}
-                    download="Sakitopia-CV.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
                     onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#171717] border border-white px-3.5 py-2 text-[11.5px] font-bold shadow-[0_3px_10px_-5px_rgba(0,0,0,0.4)] transition-all duration-200 ease-out hover:bg-[#c8231c] hover:text-white hover:border-[#c8231c] hover:-translate-y-0.5 active:scale-[0.98] no-underline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      downloadCv();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#171717] border border-white px-3.5 py-2 text-[11.5px] font-bold shadow-[0_3px_10px_-5px_rgba(0,0,0,0.4)] transition-all duration-200 ease-out hover:bg-[#c8231c] hover:text-white hover:border-[#c8231c] hover:-translate-y-0.5 active:scale-[0.98] no-underline cursor-pointer"
                   >
                     <svg
                       className="w-3.5 h-3.5 flex-shrink-0"
@@ -699,7 +700,7 @@ export const LanyardBadge: React.FC<LanyardBadgeProps> = ({
                       <path d="M12.7 11.3L15 17.9l2.3-6.6" strokeWidth="1.85" />
                     </svg>
                     <span>Download CV</span>
-                  </a>
+                  </button>
 
                   <a
                     href={SOCIAL_LINKS.linkedin}
