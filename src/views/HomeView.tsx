@@ -44,119 +44,21 @@ const FLOOD_DURATION = FILL_DURATION;
 const FLOOD_EASE: [number, number, number, number] = [0.22, 0.88, 0.3, 1];
 
 /**
- * Realistic multi-layer liquid wave builder — uses organic composite harmonics
- * driven by scroll velocity, inertia, and slosh tilt so the surface swells,
- * lags, curls, and settles completely flat at the top and bottom.
+ * Scroll transition: the intro ripple circles continue. Discs in the intro
+ * colours expand from the same "i" dot origin in sequence (each new disc
+ * grows inside the previous, so they read as concentric rings), then a
+ * final PAGE_BEIGE disc floods the hero to the same end colour the old
+ * liquid pour settled on, matching the intro/folders background below.
  */
-function buildWavePoints(
-  fillRatio: number,
-  phase: number,
-  sloshTilt: number,
-  energy: number,
-  heightOffset: number,
-  phaseShift: number,
-  ampScale: number
-): { x: number; y: number }[] {
-  const clamped = Math.max(0, Math.min(1, fillRatio));
-  const eased = clamped < 0.5
-    ? 2 * clamped * clamped
-    : 1 - Math.pow(-2 * clamped + 2, 2) / 2;
+const SCROLL_RING_COLORS = [...RIPPLE_WAVE_COLORS, PAGE_BEIGE];
+const RING_STAGGER = 0.11; // scroll-progress offset between discs
+const RING_SPAN = 1 - RING_STAGGER * (SCROLL_RING_COLORS.length - 1); // each disc's expansion window
 
-  const baseTop = 1055 - eased * 1190 + heightOffset;
-  // Envelope fades smoothly to 0 at start & end so the liquid settles completely flat
-  const envelope = Math.pow(Math.sin(clamped * Math.PI), 0.85);
-  const boost = 1 + Math.min(0.65, energy * 0.65);
-  const steps = 26;
-  const pts: { x: number; y: number }[] = [];
-
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    // Slight parabolic wall-adhesion curl (meniscus) at left/right edges when rising
-    const edgeDist = Math.abs(t - 0.5) * 2;
-    const meniscus = -Math.pow(edgeDist, 4) * 19 * envelope * (0.6 + energy * 0.6);
-    // Scroll-velocity slosh across the vessel width
-    const tilt = (t - 0.5) * sloshTilt * 13 * envelope;
-    // Layered harmonics for asymmetric, fluid crests & troughs
-    const w1 = Math.sin(t * Math.PI * 1.65 + phase + phaseShift) * 40 * envelope * boost * ampScale;
-    const w2 = Math.sin(t * Math.PI * 3.1 - phase * 1.15 + phaseShift * 1.4 + 0.8) * 17 * envelope * boost * ampScale;
-    const w3 = Math.sin(t * Math.PI * 5.2 + phase * 1.85 - phaseShift + 2.1) * 7 * envelope * Math.min(1, 0.35 + energy) * ampScale;
-    pts.push({
-      x: t * 1000,
-      y: baseTop + meniscus + tilt + w1 + w2 + w3,
-    });
-  }
-  return pts;
-}
-
-function pointsToAreaPath(pts: { x: number; y: number }[], bottomY = 1080): string {
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const midX = ((pts[i].x + pts[i + 1].x) * 0.5).toFixed(1);
-    const midY = ((pts[i].y + pts[i + 1].y) * 0.5).toFixed(1);
-    d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX} ${midY}`;
-  }
-  const last = pts[pts.length - 1];
-  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)} L 1000 ${bottomY} L 0 ${bottomY} Z`;
-  return d;
-}
-
-/**
- * Deterministic bubble field for the creamy pour. Deliberately barely-there:
- * a few tiny, translucent bubbles deep in the liquid, rising slowly and
- * fading out well before the surface. Seeded so layout is stable.
- */
-interface PourBubble {
-  x: number;        // base x in 0..1000 viewBox units
-  r: number;        // radius at surface
-  seed: number;     // cycle offset 0..1
-  speed: number;    // cycles per second (idle rise)
-  wobbleAmp: number;
-  wobbleFreq: number;
-  phase: number;
-  depth: number;    // how deep below the surface it spawns (viewBox units)
-  tint: number;     // 0..1 warm tint variation
-}
-
-function makeBubbles(count: number): PourBubble[] {
-  let s = 20261226;
-  const rand = () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-  return Array.from({ length: count }, () => {
-    const big = rand() < 0.08;
-    return {
-      x: 24 + rand() * 952,
-      r: big ? 6.5 + rand() * 2.5 : 2.6 + rand() * 2.9,
-      seed: rand(),
-      speed: 0.012 + rand() * 0.02,
-      wobbleAmp: 2 + rand() * 4,
-      wobbleFreq: 0.45 + rand() * 0.7,
-      phase: rand() * Math.PI * 2,
-      depth: 170 + rand() * 260,
-      tint: rand(),
-    };
-  });
-}
-
-const POUR_BUBBLES = makeBubbles(22);
-
-function pointsToCrestPath(pts: { x: number; y: number }[], thickness = 11): string {
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const midX = ((pts[i].x + pts[i + 1].x) * 0.5).toFixed(1);
-    const midY = ((pts[i].y + pts[i + 1].y) * 0.5).toFixed(1);
-    d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX} ${midY}`;
-  }
-  const last = pts[pts.length - 1];
-  d += ` L ${last.x.toFixed(1)} ${(last.y + thickness).toFixed(1)}`;
-  for (let i = pts.length - 2; i >= 1; i--) {
-    const midX = ((pts[i].x + pts[i - 1].x) * 0.5).toFixed(1);
-    const midY = ((pts[i].y + pts[i - 1].y) * 0.5 + thickness).toFixed(1);
-    d += ` Q ${pts[i].x.toFixed(1)} ${(pts[i].y + thickness).toFixed(1)} ${midX} ${midY}`;
-  }
-  d += ` L ${pts[0].x.toFixed(1)} ${(pts[0].y + thickness).toFixed(1)} Z`;
-  return d;
+function ringScale(ratio: number, idx: number): number {
+  const local = Math.max(0, Math.min(1, (ratio - idx * RING_STAGGER) / RING_SPAN));
+  // Gentle ease-out: steady bloom off the dot across the whole scroll,
+  // soft settle at full cover (not all growth front-loaded).
+  return 1 - Math.pow(1 - local, 1.7);
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -176,18 +78,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const line1Ref = useRef<HTMLHeadingElement>(null);
   const line2Ref = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLElement>(null);
-  const pourWaveBackRef = useRef<SVGPathElement>(null);
-  const pourWavePathRef = useRef<SVGPathElement>(null);
-  const pourWaveCrestRef = useRef<SVGPathElement>(null);
-  const pourShadeRef = useRef<SVGPathElement>(null);
-  const pourHighlightRef = useRef<SVGPathElement>(null);
-  const pourClipPathRef = useRef<SVGPathElement>(null);
-  const bubbleRefs = useRef<(SVGGElement | null)[]>([]);
-  const bubblesVisibleRef = useRef(false);
-  // Fewer bubbles on small screens; decided once at mount
-  const [bubbleCount] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth < 640 ? 12 : POUR_BUBBLES.length
-  );
+  const scrollRingRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollEchoRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null);
   const [layoutMetrics, setLayoutMetrics] = useState<LayoutMetrics | null>(null);
@@ -249,7 +141,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       const heroRect = hero.getBoundingClientRect();
       const vh = heroRect.height || window.innerHeight;
 
-      if (dot && !completedOnceRef.current) {
+      // Measure during intro (for the ripples) and again once settled /
+      // on resize after, so the scroll rings share the resting dot origin.
+      if (dot && (!completedOnceRef.current || rippleDoneRef.current)) {
         const dotRect = dot.getBoundingClientRect();
         const x = dotRect.left - heroRect.left + dotRect.width * 0.5;
         const y = dotRect.top - heroRect.top + dotRect.height * 0.16;
@@ -325,6 +219,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
     };
   }, [finishRipple, prefersReduced]);
 
+  // Once intro settles, re-measure the resting dot so scroll rings expand
+  // from exactly where the intro ripples ended.
+  useEffect(() => {
+    if (rippleDone) window.dispatchEvent(new Event('resize'));
+  }, [rippleDone]);
+
   // Fade away scroll cue immediately on scroll
   useEffect(() => {
     const onScroll = () => {
@@ -343,23 +243,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
     target: trackRef,
     offset: ['start start', 'end end'],
   });
-  // Slightly softer, heavier spring: the pour glides and settles like a
-  // viscous liquid instead of snapping to the scroll position. Scroll length
-  // and the header-appears threshold are unchanged.
+  // Slightly softer, heavier spring: the circles glide and settle instead
+  // of snapping to the scroll position. Scroll length and the
+  // header-appears threshold are unchanged.
   const smoothPour = useSpring(rawPourProgress, {
     stiffness: 205,
     damping: 33,
     mass: 0.34,
   });
 
-  // 60fps follow-text 3D tracking + clean silky single-surface beige pour wave
+  // 60fps follow-text 3D tracking + scroll-driven ripple circles
   useEffect(() => {
     if (prefersReduced) return;
     let rafId = 0;
-    let phase = 0;
-    let prevP = smoothPour.get();
-    let smoothedTilt = 0;
-    let smoothedEnergy = 0;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
@@ -412,89 +308,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
             : 'none';
       }
 
-      // --- 2. Realistic multi-layer liquid pour sweeping over the yellow hero ---
+      // --- 2. Intro ripple circles continue with scroll ---
+      // Same dot origin + colours as the load ripples; discs bloom in
+      // sequence and the final beige disc floods to the folders' ground.
       const p = Math.max(0, Math.min(1, smoothPour.get()));
       const pourRatio = Math.max(0, Math.min(1, p / pourEndProgressRef.current));
-      const velocity = (p - prevP) / dt;
-      prevP = p;
 
-      const targetTilt = Math.max(-7.5, Math.min(7.5, velocity * 12));
-      const targetEnergy = Math.min(1, Math.abs(velocity) * 2.1);
-      // Viscous response: slosh builds quickly while scrolling, then calms
-      // slowly after the scroll stops instead of freezing mid-wave.
-      const tiltRate = Math.abs(targetTilt) > Math.abs(smoothedTilt) ? 5.2 : 2.1;
-      const energyRate = targetEnergy > smoothedEnergy ? 5.5 : 1.55;
-      smoothedTilt += (targetTilt - smoothedTilt) * (1 - Math.exp(-dt * tiltRate));
-      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * energyRate));
-
-      phase += dt * (0.92 + smoothedEnergy * 1.75);
-      const elapsed = now / 1000;
-
-      if (pourWaveBackRef.current) {
-        const backPts = buildWavePoints(pourRatio, phase * 0.85, -smoothedTilt * 0.65, smoothedEnergy * 0.85, -18, 1.35, 1.12);
-        pourWaveBackRef.current.setAttribute('d', pointsToAreaPath(backPts));
-      }
-
-      const mainPts = buildWavePoints(pourRatio, phase, smoothedTilt, smoothedEnergy, 0, 0, 1.0);
-      const mainD = pointsToAreaPath(mainPts);
-      if (pourWavePathRef.current) pourWavePathRef.current.setAttribute('d', mainD);
-      if (pourClipPathRef.current) pourClipPathRef.current.setAttribute('d', mainD);
-
-      // Depth shading + highlight fade out as the pour settles flat, so
-      // the finished hero is exactly PAGE_BEIGE with no seam into the intro.
-      const envelope = Math.pow(Math.sin(Math.max(0, Math.min(1, pourRatio)) * Math.PI), 0.8);
-      if (pourShadeRef.current) {
-        pourShadeRef.current.setAttribute('d', mainD);
-        pourShadeRef.current.setAttribute('opacity', (0.85 * envelope).toFixed(3));
-      }
-      if (pourHighlightRef.current) {
-        pourHighlightRef.current.setAttribute('d', pointsToCrestPath(mainPts, 68));
-        pourHighlightRef.current.setAttribute('opacity', (0.9 * envelope).toFixed(3));
-      }
-      if (pourWaveCrestRef.current) {
-        pourWaveCrestRef.current.setAttribute('d', pointsToCrestPath(mainPts, 6));
-        pourWaveCrestRef.current.setAttribute('opacity', (0.35 * envelope).toFixed(3));
-      }
-
-      // Bubbles: only while the pour is actually on screen. They are
-      // clipped to the liquid body, so they never cross above the surface.
-      const pourActive = pourRatio > 0.004 && pourRatio < 0.996;
-      if (pourActive || bubblesVisibleRef.current) {
-        bubblesVisibleRef.current = pourActive;
-        const surfaceY = mainPts.reduce((sum, pt) => sum + pt.y, 0) / mainPts.length;
-        // The SVG stretches (preserveAspectRatio="none"), so counter-scale x
-        // to keep bubbles round on both wide desktop and tall phone screens.
-        const heroEl = heroRef.current;
-        const aspect = heroEl && heroEl.clientWidth > 0
-          ? heroEl.clientHeight / heroEl.clientWidth
-          : 1;
-        // Fade the whole field in as liquid enters and out before completion
-        const fieldFade =
-          Math.min(1, pourRatio / 0.07) * Math.min(1, Math.max(0, (1 - pourRatio) / 0.09));
-        for (let i = 0; i < bubbleCount; i++) {
-          const el = bubbleRefs.current[i];
-          if (!el) continue;
-          const b = POUR_BUBBLES[i];
-          // Cycle: idle rise + scroll-driven rise, so scrolling stirs them up
-          const u = (b.seed + elapsed * b.speed * (1 + smoothedEnergy * 0.7) + pourRatio * 0.35) % 1;
-          // Spends most of the cycle deep; never gets near the surface
-          const below = Math.pow(1 - u, 0.65) * b.depth;
-          const x = b.x + Math.sin(elapsed * b.wobbleFreq + b.phase) * b.wobbleAmp
-            + smoothedTilt * (below / 140);
-          const y = surfaceY + 42 + below;
-          const grow = 0.8 + u * 0.25;
-          const fadeIn = Math.min(1, u / 0.22);
-          const fadeOut = u > 0.7 ? Math.max(0, 1 - (u - 0.7) / 0.22) : 1;
-          const opacity = pourActive ? fieldFade * fadeIn * fadeOut * (0.26 + b.tint * 0.20) : 0;
-          el.setAttribute(
-            'transform',
-            `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(grow * aspect).toFixed(3)} ${grow.toFixed(3)})`
-          );
-          el.setAttribute('opacity', opacity.toFixed(3));
+      for (let i = 0; i < SCROLL_RING_COLORS.length; i++) {
+        const scale = ringScale(pourRatio, i);
+        const disc = scrollRingRefs.current[i];
+        if (disc) {
+          disc.style.transform = `scale(${scale.toFixed(4)})`;
+          disc.style.opacity = scale <= 0.001 ? '0' : '1';
+        }
+        // Faint echo ring running just ahead of each colour disc,
+        // like the thin leading edge of the intro wave bands.
+        const echo = scrollEchoRefs.current[i];
+        if (echo) {
+          const echoScale = Math.min(1, scale * 1.045 + 0.012);
+          const echoOpacity =
+            scale <= 0.001 || scale >= 0.999 ? 0 : 0.5 * Math.sin(Math.min(1, scale) * Math.PI);
+          echo.style.transform = `scale(${echoScale.toFixed(4)})`;
+          echo.style.opacity = echoOpacity.toFixed(3);
         }
       }
 
-      // Notify header visibility only once the beige pour scroll has completely finished (with hysteresis)
+      // Notify header visibility only once the beige flood has completely finished (with hysteresis)
       const shouldShowHeader = pourCompleteRef.current
         ? pourRatio >= 0.92
         : pourRatio >= 0.985;
@@ -508,7 +347,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [prefersReduced, smoothPour, bubbleCount]);
+  }, [prefersReduced, smoothPour]);
 
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = heroRef.current?.getBoundingClientRect();
@@ -554,7 +393,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <main className="relative w-full" id="home-main" style={{ backgroundColor: PAGE_BEIGE }}>
-      {/* 1. Pinned Hero Track: seamless ripples fill yellow (then stop) -> clean silky beige pour behind "welcome to sakitopia" -> tight handoff to intro */}
+      {/* 1. Pinned Hero Track: intro ripples fill yellow -> scroll continues the circles behind "welcome to sakitopia", ending beige -> tight handoff to intro */}
       <div
         ref={trackRef}
         className="relative w-full"
@@ -652,78 +491,57 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           )}
 
-          {/* Layer 2: Multi-layer realistic organic beige pour wave rising behind "welcome to sakitopia" */}
-          {!prefersReduced && (
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 w-full h-full"
+          {/* Layer 2: Scroll-driven ripple circles continuing the intro —
+              discs in the intro colours bloom from the dot in sequence,
+              final beige disc floods to the folders' ground colour */}
+          {!prefersReduced && rippleOrigin && (
+            <div
+              className="pointer-events-none absolute inset-0 overflow-hidden"
               style={{ zIndex: 2 }}
-              viewBox="0 0 1000 1000"
-              preserveAspectRatio="none"
+              aria-hidden="true"
             >
-              <defs>
-                {/* Warm depth: transparent at the surface, creamy shadow below */}
-                <linearGradient id="pourDepth" x1="0" y1="0" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="rgba(216,198,160,0)" />
-                  <stop offset="0.45" stopColor="rgba(216,198,160,0.10)" />
-                  <stop offset="1" stopColor="rgba(198,174,126,0.34)" />
-                </linearGradient>
-                {/* Soft light band just under the surface */}
-                <linearGradient id="pourSurfaceLight" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="rgba(255,255,255,0.55)" />
-                  <stop offset="1" stopColor="rgba(255,255,255,0)" />
-                </linearGradient>
-                <clipPath id="pourLiquidClip">
-                  <path ref={pourClipPathRef} d="M 0 1080 L 1000 1080 Z" />
-                </clipPath>
-              </defs>
-              {/* Soft trailing back swell for liquid depth */}
-              <path
-                ref={pourWaveBackRef}
-                d="M 0 1080 L 1000 1080 Z"
-                fill="#E6DFCE"
-                opacity="0.72"
-              />
-              {/* Main opaque beige liquid body */}
-              <path ref={pourWavePathRef} d="M 0 1080 L 1000 1080 Z" fill={PAGE_BEIGE} />
-              {/* Depth gradient inside the liquid (fades out when settled) */}
-              <path ref={pourShadeRef} d="" fill="url(#pourDepth)" opacity="0" />
-              {/* Highlight band under the surface */}
-              <path ref={pourHighlightRef} d="" fill="url(#pourSurfaceLight)" opacity="0" />
-              {/* Subtle deep bubbles, clipped inside the liquid */}
-              <g clipPath="url(#pourLiquidClip)">
-                {POUR_BUBBLES.slice(0, bubbleCount).map((b, i) => (
-                  <g
-                    key={`pour-bubble-${i}`}
-                    ref={(el) => { bubbleRefs.current[i] = el; }}
-                    opacity="0"
-                  >
-                    <circle
-                      r={b.r}
-                      fill="rgba(255,253,246,0.20)"
-                      stroke="rgba(196,172,124,0.28)"
-                      strokeWidth="0.8"
-                    />
-                    <circle
-                      cx={-b.r * 0.34}
-                      cy={-b.r * 0.36}
-                      r={Math.max(0.6, b.r * 0.22)}
-                      fill="rgba(255,255,255,0.38)"
-                    />
-                  </g>
-                ))}
-              </g>
-              {/* Soft light line hugging the wave surface */}
-              <path
-                ref={pourWaveCrestRef}
-                d=""
-                fill="rgba(255, 254, 246, 0.38)"
-                opacity="0"
-              />
-            </svg>
+              {SCROLL_RING_COLORS.map((color, idx) => (
+                <React.Fragment key={`scroll-ring-${color}-${idx}`}>
+                  {/* Faint echo ring ahead of the disc's leading edge */}
+                  <div
+                    ref={(el) => { scrollEchoRefs.current[idx] = el; }}
+                    className="absolute rounded-full will-change-transform"
+                    style={{
+                      left: rippleOrigin.x,
+                      top: rippleOrigin.y,
+                      width: floodDiameter,
+                      height: floodDiameter,
+                      marginLeft: -floodDiameter / 2,
+                      marginTop: -floodDiameter / 2,
+                      border: `clamp(10px, 1.6vw, 18px) solid ${color}`,
+                      opacity: 0,
+                      transform: 'scale(0)',
+                      transformOrigin: 'center center',
+                    }}
+                  />
+                  {/* Colour disc: solid core, soft edge like the intro bands */}
+                  <div
+                    ref={(el) => { scrollRingRefs.current[idx] = el; }}
+                    className="absolute rounded-full will-change-transform"
+                    style={{
+                      left: rippleOrigin.x,
+                      top: rippleOrigin.y,
+                      width: floodDiameter,
+                      height: floodDiameter,
+                      marginLeft: -floodDiameter / 2,
+                      marginTop: -floodDiameter / 2,
+                      background: `radial-gradient(circle, ${color} 0%, ${color} 86%, ${color}e6 94%, ${color}b8 100%)`,
+                      opacity: 0,
+                      transform: 'scale(0)',
+                      transformOrigin: 'center center',
+                    }}
+                  />
+                </React.Fragment>
+              ))}
+            </div>
           )}
 
-          {/* Layer 3: "welcome to sakitopia" stays crisp & locked in place throughout and after the pour */}
+          {/* Layer 3: "welcome to sakitopia" stays crisp & locked in place throughout and after the circles */}
           <div
             className="home-center flex flex-col items-center justify-center"
             style={{ zIndex: 4 }}
