@@ -1638,18 +1638,14 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
     font-size: clamp(19px, 6vw, 25px) !important;
     letter-spacing: -0.03em !important;
   }
-  /* UI/UX folder (Space Grotesk) keeps normal tracking on mobile too,
-     unlike the tight-tracked Syne graphic & brand heading. */
+  /* UI/UX folder (Space Grotesk) keeps normal tracking on mobile too. */
   .divider-sheet[data-folder-id='work-uiux'] .divider-toptitle {
     letter-spacing: 0 !important;
   }
-  /* Syne is very wide: "graphic & brand design" needs a smaller size
-     than the other folders to stay on one line at phone widths. */
+  /* Graphic & Brand (Anton, condensed) fits one line at the standard
+     mobile size; just keep its slight positive tracking. */
   .divider-sheet[data-folder-id='work-graphic-brand'] .divider-toptitle {
-    font-size: clamp(15.5px, 4.85vw, 20px) !important;
-  }
-  .divider-sheet[data-folder-id='work-graphic-brand'].is-open .divider-toptitle {
-    font-size: clamp(13.5px, 4.05vw, 18px) !important;
+    letter-spacing: 0.01em !important;
   }
   /* Open folder: heading shares the row with the 44px close button. */
   .divider-sheet.is-open .divider-toptitle {

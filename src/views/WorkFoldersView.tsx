@@ -597,16 +597,16 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                         : 'clamp(22px, 3.8vw, 54px)',
                       fontWeight:
                         client.id === 'work-graphic-brand'
-                          ? 800
+                          ? 400
                           : client.id === 'work-uiux'
                           ? 700
                           : 900,
                       lineHeight: 1.04,
                       letterSpacing:
-                        client.font === 'Oswald' || client.font === 'Anton'
+                        client.id === 'work-graphic-brand'
+                          ? '0.01em'
+                          : client.font === 'Oswald' || client.font === 'Anton'
                           ? '0.02em'
-                          : client.id === 'work-graphic-brand'
-                          ? '-0.03em'
                           : client.id === 'work-uiux'
                           ? '0em'
                           : '-0.02em',
