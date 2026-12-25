@@ -1135,24 +1135,32 @@
     2px 5px 0 -1px rgba(248, 244, 234, 0.85),
     3px 7px 0 -1px rgba(0, 0, 0, 0.08);
 }
-.card::before {
+.card::before,
+.tab::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  opacity: 0.34;
+  /* Fine paper grain + sparse fibres, kept subtle so text stays crisp */
   background-image:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.45) 0%, transparent 34%, transparent 68%, rgba(0, 0, 0, 0.09) 100%),
-    repeating-linear-gradient(0deg, rgba(70, 56, 36, 0.09) 0px, rgba(70, 56, 36, 0.09) 1px, transparent 1px, transparent 4px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='paper' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='4' seed='11' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.45' result='light'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
-  background-size: auto, auto, 220px 220px;
-  background-repeat: no-repeat, repeat, repeat;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.36 0 0 0 0 0.29 0 0 0 0 0.18 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='fibre' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.28' numOctaves='3' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.37 0 0 0 0 0.24 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fibre)'/%3E%3C/svg%3E"),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.35) 0%, transparent 34%, transparent 68%, rgba(0, 0, 0, 0.06) 100%);
+  background-size: 180px 180px, 260px 260px, auto;
+  background-repeat: repeat, repeat, no-repeat;
   mix-blend-mode: multiply;
+}
+.card::before {
+  opacity: 0.5;
   z-index: 0;
 }
-.card[data-key="contact"]::before {
-  opacity: 0.28;
+.tab::before {
+  opacity: 0.42;
+}
+.card[data-key="contact"]::before,
+.tab[data-key="contact"]::before {
+  opacity: 0.38;
   mix-blend-mode: soft-light;
 }
 .card-body {

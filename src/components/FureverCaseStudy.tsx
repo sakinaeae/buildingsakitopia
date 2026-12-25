@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { LaptopWebsiteFrame } from './LaptopWebsiteFrame';
+import { FUREVER_DISCOVER_VIDEO, FUREVER_LOGO_VIDEO } from '../data/fureverVideos';
 
 interface FureverCaseStudyProps {
   prefersReduced: boolean;
@@ -84,7 +85,7 @@ export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
     <div className="w-full bg-[#0D5486] overflow-hidden flex flex-col gap-0">
       {/* Slide 1 replacement: Furever logo animation (fits to screen, no zoom, zero gap) */}
       <VideoOrFallback
-        videoSrc="/assets/img/furever/furever-logo.mp4"
+        videoSrc={FUREVER_LOGO_VIDEO}
         fallbackSrc="/assets/img/furever/slide-01.jpg"
         alt="Furever — Animated Brand Intro"
         aspectRatio="1600 / 800"
@@ -93,7 +94,7 @@ export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
 
       {/* Slide 2 replacement: Discover → Match → Meet animation (fits to screen, no zoom, zero gap) */}
       <VideoOrFallback
-        videoSrc="/assets/img/furever/discover.mp4"
+        videoSrc={FUREVER_DISCOVER_VIDEO}
         fallbackSrc="/assets/img/furever/discover-fallback.jpg"
         alt="Furever — Discover Pets Near You"
         aspectRatio="864 / 576"

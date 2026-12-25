@@ -1613,23 +1613,25 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   filter: drop-shadow(1.5px 3px 4px rgba(0,0,0,0.34));
 }
 
-/* Mobile: folder clips sit at the folder's top corner edge, gripping the
-   top edge clear of the heading and the numbered tab. The sheet bleeds
-   ~14px past each screen edge (negative margins), so the side offset must
-   clear that bleed plus rotation, otherwise the clip sits half off-screen.
-   Inline spot styles (width/height/top/offset) are overridden here. */
+/* Mobile: keep the clip where it sits on desktop — on the folder's top
+   edge, on the same side as the numbered tab but inward of it, gripping
+   the sheet between the heading and the tab. (Forcing it to the screen
+   corner put it on top of the tab's end, which reads as pinning the tab
+   itself.) The tab is at 6-7% from its side and up to 28vw wide, so a
+   36% side offset clears the tab's inner edge at phone widths while
+   staying fully on-screen. Inline spot styles are overridden here. */
 @media (max-width: 640px) {
   .real-paperclip {
     width: 17px !important;
     height: 66px !important;
-    top: -24px !important;
+    top: -22px !important;
   }
   .real-paperclip[data-side='right'] {
-    right: 30px !important;
+    right: 36% !important;
     left: auto !important;
   }
   .real-paperclip[data-side='left'] {
-    left: 30px !important;
+    left: 36% !important;
     right: auto !important;
   }
 }
