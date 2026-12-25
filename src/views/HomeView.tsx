@@ -73,11 +73,11 @@ function buildWavePoints(
     const t = i / steps;
     // Slight parabolic wall-adhesion curl (meniscus) at left/right edges when rising
     const edgeDist = Math.abs(t - 0.5) * 2;
-    const meniscus = -Math.pow(edgeDist, 4) * 16 * envelope * (0.6 + energy * 0.6);
+    const meniscus = -Math.pow(edgeDist, 4) * 19 * envelope * (0.6 + energy * 0.6);
     // Scroll-velocity slosh across the vessel width
     const tilt = (t - 0.5) * sloshTilt * 13 * envelope;
     // Layered harmonics for asymmetric, fluid crests & troughs
-    const w1 = Math.sin(t * Math.PI * 1.65 + phase + phaseShift) * 44 * envelope * boost * ampScale;
+    const w1 = Math.sin(t * Math.PI * 1.65 + phase + phaseShift) * 40 * envelope * boost * ampScale;
     const w2 = Math.sin(t * Math.PI * 3.1 - phase * 1.15 + phaseShift * 1.4 + 0.8) * 17 * envelope * boost * ampScale;
     const w3 = Math.sin(t * Math.PI * 5.2 + phase * 1.85 - phaseShift + 2.1) * 7 * envelope * Math.min(1, 0.35 + energy) * ampScale;
     pts.push({
@@ -99,6 +99,53 @@ function pointsToAreaPath(pts: { x: number; y: number }[], bottomY = 1080): stri
   d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)} L 1000 ${bottomY} L 0 ${bottomY} Z`;
   return d;
 }
+
+/**
+ * Deterministic bubble field for the creamy pour. Bubbles spawn deep in the
+ * liquid, rise toward the surface (denser near the crest), wobble, grow
+ * slightly, then fade/pop at the surface. Seeded so layout is stable.
+ */
+interface PourBubble {
+  x: number;        // base x in 0..1000 viewBox units
+  r: number;        // radius at surface
+  seed: number;     // cycle offset 0..1
+  speed: number;    // cycles per second (idle rise)
+  wobbleAmp: number;
+  wobbleFreq: number;
+  phase: number;
+  depth: number;    // how deep below the surface it spawns (viewBox units)
+  tint: number;     // 0..1 warm tint variation
+}
+
+function makeBubbles(count: number): PourBubble[] {
+  let s = 20261226;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+  return Array.from({ length: count }, () => {
+    const big = rand() < 0.16;
+    return {
+      x: 24 + rand() * 952,
+      r: big ? 11 + rand() * 7 : 3.5 + rand() * 7.5,
+      seed: rand(),
+      speed: 0.028 + rand() * 0.05,
+      wobbleAmp: 4 + rand() * 10,
+      wobbleFreq: 0.7 + rand() * 1.1,
+      phase: rand() * Math.PI * 2,
+      depth: 260 + rand() * 340,
+      tint: rand(),
+    };
+  });
+}
+
+const POUR_BUBBLES = makeBubbles(46);
+const FOAM_DOTS = makeBubbles(30).map((b, i) => ({
+  t: (i + 0.5) / 30 + (b.tint - 0.5) * 0.018,
+  r: 3 + b.tint * 6.5,
+  phase: b.phase,
+  sink: 2 + b.seed * 12,
+}));
 
 function pointsToCrestPath(pts: { x: number; y: number }[], thickness = 11): string {
   let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -138,6 +185,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const pourWaveBackRef = useRef<SVGPathElement>(null);
   const pourWavePathRef = useRef<SVGPathElement>(null);
   const pourWaveCrestRef = useRef<SVGPathElement>(null);
+  const pourShadeRef = useRef<SVGPathElement>(null);
+  const pourHighlightRef = useRef<SVGPathElement>(null);
+  const pourClipPathRef = useRef<SVGPathElement>(null);
+  const bubbleRefs = useRef<(SVGGElement | null)[]>([]);
+  const foamRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const bubblesVisibleRef = useRef(false);
+  // Fewer bubbles/foam on small screens; decided once at mount
+  const [bubbleCount] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 26 : POUR_BUBBLES.length
+  );
+  const [foamCount] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 18 : FOAM_DOTS.length
+  );
 
   const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null);
   const [layoutMetrics, setLayoutMetrics] = useState<LayoutMetrics | null>(null);
@@ -293,10 +353,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
     target: trackRef,
     offset: ['start start', 'end end'],
   });
+  // Slightly softer, heavier spring: the pour glides and settles like a
+  // viscous liquid instead of snapping to the scroll position. Scroll length
+  // and the header-appears threshold are unchanged.
   const smoothPour = useSpring(rawPourProgress, {
-    stiffness: 260,
-    damping: 32,
-    mass: 0.28,
+    stiffness: 205,
+    damping: 33,
+    mass: 0.34,
   });
 
   // 60fps follow-text 3D tracking + clean silky single-surface beige pour wave
@@ -367,22 +430,94 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       const targetTilt = Math.max(-7.5, Math.min(7.5, velocity * 12));
       const targetEnergy = Math.min(1, Math.abs(velocity) * 2.1);
-      const waveLerp = 1 - Math.exp(-dt * 4.2);
-      smoothedTilt += (targetTilt - smoothedTilt) * waveLerp;
-      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * 2.8));
+      // Viscous response: slosh builds quickly while scrolling, then calms
+      // slowly after the scroll stops instead of freezing mid-wave.
+      const tiltRate = Math.abs(targetTilt) > Math.abs(smoothedTilt) ? 5.2 : 2.1;
+      const energyRate = targetEnergy > smoothedEnergy ? 5.5 : 1.55;
+      smoothedTilt += (targetTilt - smoothedTilt) * (1 - Math.exp(-dt * tiltRate));
+      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * energyRate));
 
-      phase += dt * (1.25 + smoothedEnergy * 1.9);
+      phase += dt * (0.92 + smoothedEnergy * 1.75);
+      const elapsed = now / 1000;
 
       if (pourWaveBackRef.current) {
         const backPts = buildWavePoints(pourRatio, phase * 0.85, -smoothedTilt * 0.65, smoothedEnergy * 0.85, -18, 1.35, 1.12);
         pourWaveBackRef.current.setAttribute('d', pointsToAreaPath(backPts));
       }
 
-      if (pourWavePathRef.current) {
-        const mainPts = buildWavePoints(pourRatio, phase, smoothedTilt, smoothedEnergy, 0, 0, 1.0);
-        pourWavePathRef.current.setAttribute('d', pointsToAreaPath(mainPts));
-        if (pourWaveCrestRef.current) {
-          pourWaveCrestRef.current.setAttribute('d', pointsToCrestPath(mainPts, 10));
+      const mainPts = buildWavePoints(pourRatio, phase, smoothedTilt, smoothedEnergy, 0, 0, 1.0);
+      const mainD = pointsToAreaPath(mainPts);
+      if (pourWavePathRef.current) pourWavePathRef.current.setAttribute('d', mainD);
+      if (pourClipPathRef.current) pourClipPathRef.current.setAttribute('d', mainD);
+
+      // Depth shading + foam/highlight fade out as the pour settles flat, so
+      // the finished hero is exactly PAGE_BEIGE with no seam into the intro.
+      const envelope = Math.pow(Math.sin(Math.max(0, Math.min(1, pourRatio)) * Math.PI), 0.8);
+      if (pourShadeRef.current) {
+        pourShadeRef.current.setAttribute('d', mainD);
+        pourShadeRef.current.setAttribute('opacity', (0.85 * envelope).toFixed(3));
+      }
+      if (pourHighlightRef.current) {
+        pourHighlightRef.current.setAttribute('d', pointsToCrestPath(mainPts, 68));
+        pourHighlightRef.current.setAttribute('opacity', (0.9 * envelope).toFixed(3));
+      }
+      if (pourWaveCrestRef.current) {
+        pourWaveCrestRef.current.setAttribute('d', pointsToCrestPath(mainPts, 15));
+        pourWaveCrestRef.current.setAttribute('opacity', (0.95 * envelope).toFixed(3));
+      }
+
+      // Bubbles + foam: only while the pour is actually on screen. They are
+      // clipped to the liquid body, so they never cross above the surface.
+      const pourActive = pourRatio > 0.004 && pourRatio < 0.996;
+      if (pourActive || bubblesVisibleRef.current) {
+        bubblesVisibleRef.current = pourActive;
+        const surfaceY = mainPts.reduce((sum, pt) => sum + pt.y, 0) / mainPts.length;
+        // The SVG stretches (preserveAspectRatio="none"), so counter-scale x
+        // to keep bubbles round on both wide desktop and tall phone screens.
+        const heroEl = heroRef.current;
+        const aspect = heroEl && heroEl.clientWidth > 0
+          ? heroEl.clientHeight / heroEl.clientWidth
+          : 1;
+        // Fade the whole field in as liquid enters and out before completion
+        const fieldFade =
+          Math.min(1, pourRatio / 0.07) * Math.min(1, Math.max(0, (1 - pourRatio) / 0.09));
+        for (let i = 0; i < bubbleCount; i++) {
+          const el = bubbleRefs.current[i];
+          if (!el) continue;
+          const b = POUR_BUBBLES[i];
+          // Cycle: idle rise + scroll-driven rise, so scrolling stirs them up
+          const u = (b.seed + elapsed * b.speed * (1 + smoothedEnergy * 1.6) + pourRatio * 0.55) % 1;
+          // Power curve keeps more bubbles gathered near the crest
+          const below = Math.pow(1 - u, 1.55) * b.depth;
+          const x = b.x + Math.sin(elapsed * b.wobbleFreq + b.phase) * b.wobbleAmp
+            + smoothedTilt * (below / 90);
+          const y = surfaceY + 14 + below;
+          const grow = 0.68 + u * 0.5;
+          const pop = u > 0.93 ? 1 + (u - 0.93) * 3.2 : 1;
+          const fadeIn = Math.min(1, u / 0.14);
+          const fadeOut = u > 0.86 ? Math.max(0, 1 - (u - 0.86) / 0.14) : 1;
+          const opacity = pourActive ? fieldFade * fadeIn * fadeOut * (0.5 + b.tint * 0.5) : 0;
+          el.setAttribute(
+            'transform',
+            `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(grow * pop * aspect).toFixed(3)} ${(grow * pop).toFixed(3)})`
+          );
+          el.setAttribute('opacity', opacity.toFixed(3));
+        }
+        // Foam beads riding the crest line
+        for (let i = 0; i < foamCount; i++) {
+          const el = foamRefs.current[i];
+          if (!el) continue;
+          const f = FOAM_DOTS[i];
+          const idx = Math.max(0, Math.min(mainPts.length - 1, f.t * (mainPts.length - 1)));
+          const lo = Math.floor(idx);
+          const hi = Math.min(mainPts.length - 1, lo + 1);
+          const frac = idx - lo;
+          const x = mainPts[lo].x + (mainPts[hi].x - mainPts[lo].x) * frac;
+          const y = mainPts[lo].y + (mainPts[hi].y - mainPts[lo].y) * frac
+            + f.sink + Math.sin(elapsed * 1.4 + f.phase) * 2.2;
+          el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${aspect.toFixed(3)} 1)`);
+          el.setAttribute('r', (f.r * (0.75 + envelope * 0.45 + smoothedEnergy * 0.3)).toFixed(2));
+          el.setAttribute('opacity', pourActive ? (0.75 * envelope * fieldFade).toFixed(3) : '0');
         }
       }
 
@@ -400,7 +535,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [prefersReduced, smoothPour]);
+  }, [prefersReduced, smoothPour, bubbleCount, foamCount]);
 
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = heroRef.current?.getBoundingClientRect();
@@ -553,6 +688,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
               viewBox="0 0 1000 1000"
               preserveAspectRatio="none"
             >
+              <defs>
+                {/* Warm depth: transparent at the surface, creamy shadow below */}
+                <linearGradient id="pourDepth" x1="0" y1="0" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor="rgba(216,198,160,0)" />
+                  <stop offset="0.45" stopColor="rgba(216,198,160,0.10)" />
+                  <stop offset="1" stopColor="rgba(198,174,126,0.34)" />
+                </linearGradient>
+                {/* Soft light band just under the surface */}
+                <linearGradient id="pourSurfaceLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="rgba(255,255,255,0.55)" />
+                  <stop offset="1" stopColor="rgba(255,255,255,0)" />
+                </linearGradient>
+                <clipPath id="pourLiquidClip">
+                  <path ref={pourClipPathRef} d="M 0 1080 L 1000 1080 Z" />
+                </clipPath>
+              </defs>
               {/* Soft trailing back swell for liquid depth */}
               <path
                 ref={pourWaveBackRef}
@@ -562,11 +713,56 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
               {/* Main opaque beige liquid body */}
               <path ref={pourWavePathRef} d="M 0 1080 L 1000 1080 Z" fill={PAGE_BEIGE} />
-              {/* Glossy surface-tension meniscus highlight hugging the wave crest */}
+              {/* Depth gradient inside the liquid (fades out when settled) */}
+              <path ref={pourShadeRef} d="" fill="url(#pourDepth)" opacity="0" />
+              {/* Highlight band under the surface */}
+              <path ref={pourHighlightRef} d="" fill="url(#pourSurfaceLight)" opacity="0" />
+              {/* Bubbles + foam, clipped inside the liquid */}
+              <g clipPath="url(#pourLiquidClip)">
+                {POUR_BUBBLES.slice(0, bubbleCount).map((b, i) => (
+                  <g
+                    key={`pour-bubble-${i}`}
+                    ref={(el) => { bubbleRefs.current[i] = el; }}
+                    opacity="0"
+                  >
+                    <circle
+                      r={b.r}
+                      fill={b.tint > 0.5 ? 'rgba(255,252,240,0.42)' : 'rgba(255,255,255,0.38)'}
+                      stroke="rgba(190,164,114,0.62)"
+                      strokeWidth="1.3"
+                    />
+                    <circle
+                      cx={-b.r * 0.36}
+                      cy={-b.r * 0.38}
+                      r={Math.max(1.1, b.r * 0.27)}
+                      fill="rgba(255,255,255,0.85)"
+                    />
+                    <circle
+                      cx={b.r * 0.3}
+                      cy={b.r * 0.42}
+                      r={Math.max(0.8, b.r * 0.16)}
+                      fill="rgba(214,192,148,0.5)"
+                    />
+                  </g>
+                ))}
+                {FOAM_DOTS.slice(0, foamCount).map((f, i) => (
+                  <circle
+                    key={`pour-foam-${i}`}
+                    ref={(el) => { foamRefs.current[i] = el; }}
+                    r={f.r}
+                    fill="rgba(255,254,246,0.8)"
+                    stroke="rgba(198,176,130,0.45)"
+                    strokeWidth="1"
+                    opacity="0"
+                  />
+                ))}
+              </g>
+              {/* Creamy foam crest hugging the wave surface */}
               <path
                 ref={pourWaveCrestRef}
                 d=""
-                fill="rgba(255, 255, 255, 0.42)"
+                fill="rgba(255, 254, 246, 0.72)"
+                opacity="0"
               />
             </svg>
           )}
