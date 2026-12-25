@@ -506,7 +506,3 @@ export function downloadCv() {
   a.remove();
 }
 
-/** Open the CV PDF in a new tab. */
-export function viewCv() {
-  window.open(getCvBlobUrl(), '_blank', 'noopener,noreferrer');
-}
