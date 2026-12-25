@@ -37,26 +37,67 @@ const GifOrFallback: React.FC<{
   );
 };
 
+const VideoOrFallback: React.FC<{
+  videoSrc: string;
+  fallbackSrc: string;
+  alt: string;
+  aspectRatio: string;
+  prefersReduced: boolean;
+}> = ({ videoSrc, fallbackSrc, alt, aspectRatio, prefersReduced }) => {
+  const [useFallback, setUseFallback] = useState(false);
+
+  if (prefersReduced || useFallback) {
+    return (
+      <img
+        src={fallbackSrc}
+        alt={alt}
+        className="w-full h-auto block select-none object-cover"
+        style={{ aspectRatio }}
+        loading="eager"
+        decoding="async"
+      />
+    );
+  }
+
+  return (
+    <video
+      src={videoSrc}
+      poster={fallbackSrc}
+      aria-label={alt}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      onError={() => setUseFallback(true)}
+      className="w-full h-auto block select-none object-cover"
+      style={{ aspectRatio }}
+    />
+  );
+};
+
 export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
   prefersReduced,
   scrollRef,
 }) => {
   return (
     <div className="w-full bg-[#0D5486] overflow-hidden flex flex-col gap-0">
-      {/* Slide 1 replacement: Furever Logo GIF (fits to screen, no zoom, zero gap) */}
-      <GifOrFallback
-        gifSrc="/assets/img/furever/furever-logo.gif"
+      {/* Slide 1 replacement: Furever logo animation (fits to screen, no zoom, zero gap) */}
+      <VideoOrFallback
+        videoSrc="/assets/img/furever/furever-logo.mp4"
         fallbackSrc="/assets/img/furever/slide-01.jpg"
         alt="Furever — Animated Brand Intro"
-        eager
+        aspectRatio="1600 / 800"
+        prefersReduced={prefersReduced}
       />
 
-      {/* Slide 2 replacement: Discover Pets GIF (fits to screen, no zoom, zero gap) */}
-      <GifOrFallback
-        gifSrc="/assets/img/furever/discover.gif"
+      {/* Slide 2 replacement: Discover → Match → Meet animation (fits to screen, no zoom, zero gap) */}
+      <VideoOrFallback
+        videoSrc="/assets/img/furever/discover.mp4"
         fallbackSrc="/assets/img/furever/discover-fallback.jpg"
         alt="Furever — Discover Pets Near You"
-        eager
+        aspectRatio="864 / 576"
+        prefersReduced={prefersReduced}
       />
 
       {/* Slides 03–32 with subtle scroll-in animation and zero gap */}
