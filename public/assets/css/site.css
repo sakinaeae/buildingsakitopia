@@ -1613,21 +1613,23 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   filter: drop-shadow(1.5px 3px 4px rgba(0,0,0,0.34));
 }
 
-/* Mobile: folder clips sit small at the folder's top corner edge, gripping
-   the top edge clear of the heading and the numbered tab. Inline spot
-   styles (width/height/top/offset) are overridden here. */
+/* Mobile: folder clips sit at the folder's top corner edge, gripping the
+   top edge clear of the heading and the numbered tab. The sheet bleeds
+   ~14px past each screen edge (negative margins), so the side offset must
+   clear that bleed plus rotation, otherwise the clip sits half off-screen.
+   Inline spot styles (width/height/top/offset) are overridden here. */
 @media (max-width: 640px) {
   .real-paperclip {
-    width: 14px !important;
-    height: 54px !important;
-    top: -16px !important;
+    width: 17px !important;
+    height: 66px !important;
+    top: -24px !important;
   }
   .real-paperclip[data-side='right'] {
-    right: 12px !important;
+    right: 30px !important;
     left: auto !important;
   }
   .real-paperclip[data-side='left'] {
-    left: 12px !important;
+    left: 30px !important;
     right: auto !important;
   }
 }
