@@ -724,14 +724,14 @@ html.loaded .home-star          { animation: starBump   var(--loop) ease-in-out 
 }
 .work-card-wireclip {
   position: absolute;
-  top: -46px;
-  left: 32%;
+  top: -30px;
+  right: 6%;
   z-index: 5;
-  width: 20px;
-  height: 76px;
+  width: 13px;
+  height: 50px;
   object-fit: contain;
   pointer-events: none;
-  transform: rotate(12deg);
+  transform: rotate(10deg);
   filter: drop-shadow(1.5px 3px 3px rgba(0, 0, 0, 0.28));
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1611,6 +1611,59 @@ html[data-theme="dark"] { --tile-frame: #2a2a30; }
   z-index: 12;
   pointer-events: none;
   filter: drop-shadow(1.5px 3px 4px rgba(0,0,0,0.34));
+}
+
+/* Mobile: keep the clip where it sits on desktop — on the folder's top
+   edge, on the same side as the numbered tab but inward of it, gripping
+   the sheet between the heading and the tab. (Forcing it to the screen
+   corner put it on top of the tab's end, which reads as pinning the tab
+   itself.) The tab is at 6-7% from its side and up to 28vw wide, so a
+   36% side offset clears the tab's inner edge at phone widths while
+   staying fully on-screen. Inline spot styles are overridden here. */
+@media (max-width: 640px) {
+  /* Folder names on one line: the desktop side padding (124px min on the
+     next-tab side) squeezes long names like "experiments & explorations"
+     into two lines at phone widths. The heading sits below the clip and
+     above the next folder's tab, so the row can use nearly the full
+     sheet width; vw-sized type keeps the longest name on one line. */
+  .divider-header-row {
+    /* 32px: sheet bleeds 14px past each screen edge, leaving an 18px inset */
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+    gap: 10px;
+  }
+  .divider-toptitle {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: clamp(19px, 6vw, 25px) !important;
+    letter-spacing: -0.03em !important;
+  }
+  /* UI/UX folder (Space Grotesk) keeps normal tracking on mobile too. */
+  .divider-sheet[data-folder-id='work-uiux'] .divider-toptitle {
+    letter-spacing: 0 !important;
+  }
+  /* Graphic & Brand (Anton, condensed) fits one line at the standard
+     mobile size; just keep its slight positive tracking. */
+  .divider-sheet[data-folder-id='work-graphic-brand'] .divider-toptitle {
+    letter-spacing: 0.01em !important;
+  }
+  /* Open folder: heading shares the row with the 44px close button. */
+  .divider-sheet.is-open .divider-toptitle {
+    font-size: clamp(17px, 5.3vw, 23px) !important;
+  }
+  .real-paperclip {
+    width: 17px !important;
+    height: 66px !important;
+    top: -22px !important;
+  }
+  .real-paperclip[data-side='right'] {
+    right: 36% !important;
+    left: auto !important;
+  }
+  .real-paperclip[data-side='left'] {
+    left: 36% !important;
+    right: auto !important;
+  }
 }
 
 /* ============ Sakitopia Vector Pond-Ripple Intro ============ */

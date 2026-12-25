@@ -4,6 +4,8 @@ import { TOOL_GROUPS } from '../components/ToolIcons';
 import { SOCIAL_LINKS } from '../components/Footer';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
 import { LanyardBadge } from '../components/LanyardBadge';
+import { formatFollowers, useBeholdFeed } from '../data/behold';
+import { InstagramPostStrip } from '../components/InstagramPosts';
 
 export type AboutCardKey = 'desc' | 'cv' | 'contact';
 
@@ -42,6 +44,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
   const [liftOrigin, setLiftOrigin] = useState<{ x0: number; y0: number }>({ x0: 0, y0: 0 });
   const [raisedKey, setRaisedKey] = useState<AboutCardKey | null>(null);
   const [entering, setEntering] = useState(true);
+
+  // Behold Instagram feed — fetched only when the content-creation
+  // card is in front; shared/cached with the Work folder placement.
+  const { feed: beholdFeed } = useBeholdFeed(order[0] === 'contact');
+  const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const folderRef = useRef<HTMLDivElement | null>(null);
@@ -770,6 +777,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
                             PES University, B.Des 2024–2028 · CGPA 9.64
                           </p>
                         </div>
+
                       </div>
                     )}
 
@@ -781,7 +789,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
                       );
                       const igUrl = igPlatform?.url || SOCIAL_LINKS.instagram;
                       const igHandle = social?.handle || igPlatform?.handle || '@sakitopia';
-                      const igFollowers = igPlatform?.followers?.trim() || '26.4K';
+                      const igFollowers =
+                        beholdFollowers || igPlatform?.followers?.trim() || '26.4K';
 
                       return (
                         <div className="hub">
@@ -891,6 +900,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
                               ))}
                             </div>
                           </div>
+
+                          {/* Latest Instagram posts (Behold) — only when feed data exists */}
+                          {beholdFeed && (
+                            <InstagramPostStrip posts={beholdFeed.posts} lang={lang} />
+                          )}
                         </div>
                       );
                     })()}

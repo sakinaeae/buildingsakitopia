@@ -3,7 +3,19 @@ import { useReducedMotion } from 'motion/react';
 import { Client, Language, Project } from '../types';
 import { CardOriginRect, ProjectDetailModal } from '../components/ProjectDetailModal';
 import { IntroStatement } from '../components/IntroStatement';
+import { DrawPlaceholder } from '../components/DrawPlaceholder';
+
+// Folders Sakina is still working on: no projects, no brief line —
+// a "please draw something" placeholder instead.
+const DRAW_PLACEHOLDER_FOLDERS = new Set([
+  'work-motion',
+  'work-art-illustration',
+  'work-experiments',
+  'work-internship',
+]);
 import { SOCIAL_LINKS } from '../components/Footer';
+import { formatFollowers, useBeholdFeed } from '../data/behold';
+import { InstagramPostGrid, InstagramPostGridSkeleton } from '../components/InstagramPosts';
 
 const INSTA_REELS = [
   { offset: '0%', label: 'Yellow architectural sketch reel (22.3M views)' },
@@ -131,6 +143,13 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
     originRect: CardOriginRect | null;
     accentColor: string;
   } | null>(null);
+  // Behold Instagram feed — fetched only once the Content Creation
+  // folder is opened (each feed request counts as a view on the free
+  // plan); shared/cached with the About strip via useBeholdFeed.
+  const { feed: beholdFeed, status: beholdStatus } = useBeholdFeed(
+    expandedIdx !== null && clients[expandedIdx]?.id === 'work-content-creation'
+  );
+  const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
   const wrapRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const marqueeViewportRef = useRef<HTMLDivElement | null>(null);
@@ -466,6 +485,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
               {/* Colored Cardboard File Sheet — ends strictly at the bottom of the white paper sheet when open */}
               <div
                 className={`divider-sheet${isOpen ? ' is-open' : ''}`}
+                data-folder-id={client.id || ''}
                 onClick={() => toggleExpand(i)}
                 onPointerEnter={(e) => handleFolderPointerEnter(e, i)}
                 onPointerLeave={(e) => handleFolderPointerLeave(e, i)}
@@ -528,6 +548,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                   return (
                     <img
                       className="real-paperclip"
+                      data-side={clipSpot.side}
                       src="/assets/img/hardware/paperclip.png"
                       alt=""
                       style={{
@@ -574,10 +595,21 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                       fontSize: isOpen
                         ? 'clamp(28px, 4.4vw, 62px)'
                         : 'clamp(22px, 3.8vw, 54px)',
-                      fontWeight: 900,
+                      fontWeight:
+                        client.id === 'work-graphic-brand'
+                          ? 400
+                          : client.id === 'work-uiux'
+                          ? 700
+                          : 900,
                       lineHeight: 1.04,
                       letterSpacing:
-                        client.font === 'Oswald' || client.font === 'Anton' ? '0.02em' : '-0.02em',
+                        client.id === 'work-graphic-brand'
+                          ? '0.01em'
+                          : client.font === 'Oswald' || client.font === 'Anton'
+                          ? '0.02em'
+                          : client.id === 'work-uiux'
+                          ? '0em'
+                          : '-0.02em',
                       opacity: 1,
                       textShadow: 'none',
                     }}
@@ -632,8 +664,10 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                             </p>
                           )}
 
-                          {/* Content Creation Folder: full-width @sakitopia Instagram Live Badge & Recent Reels */}
-                          {client.id === 'work-content-creation' ? (
+                          {/* Still-working-on folders: draw-something placeholder */}
+                          {DRAW_PLACEHOLDER_FOLDERS.has(client.id) ? (
+                            <DrawPlaceholder lang={lang} />
+                          ) : client.id === 'work-content-creation' ? (
                             <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
                               <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
                                 <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5 lg:gap-7 items-center">
@@ -660,7 +694,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                             <circle cx="17.6" cy="6.4" r="1.4" />
                                           </svg>
                                           <span className="flex flex-col leading-tight">
-                                            <b className="text-[13px] font-extrabold">26.4K</b>
+                                            <b className="text-[13px] font-extrabold">{beholdFollowers || '26.4K'}</b>
                                             <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">Followers</span>
                                           </span>
                                         </a>
@@ -707,7 +741,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                             </div>
                                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] opacity-90">
                                               <span><strong className="font-bold">7</strong> Posts</span>
-                                              <span><strong className="font-bold">26.4K</strong> Followers</span>
+                                              <span><strong className="font-bold">{beholdFollowers || '26.4K'}</strong> Followers</span>
                                               <span><strong className="font-bold">174</strong> Following</span>
                                             </div>
                                             <div className="mt-1 text-[12px] opacity-85 truncate">
@@ -752,7 +786,15 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                   {/* Right: Recent Reels Preview Grid */}
                                   <div className="flex flex-col gap-2.5">
                                     <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[#f7f0e4]/80">
-                                      <span>{lang === 'fr' ? 'reels récents' : 'recent reels'}</span>
+                                      <span>
+                                        {beholdFeed
+                                          ? lang === 'fr'
+                                            ? 'dernières publications'
+                                            : 'latest posts'
+                                          : lang === 'fr'
+                                            ? 'reels récents'
+                                            : 'recent reels'}
+                                      </span>
                                       <a
                                         href={`${SOCIAL_LINKS.instagram}reels/`}
                                         target="_blank"
@@ -762,6 +804,11 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                         See all ↗
                                       </a>
                                     </div>
+                                    {beholdFeed ? (
+                                      <InstagramPostGrid posts={beholdFeed.posts} />
+                                    ) : beholdStatus === 'loading' ? (
+                                      <InstagramPostGridSkeleton />
+                                    ) : (
                                     <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                                       {INSTA_REELS.map((reel) => (
                                         <a
@@ -790,6 +837,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                         </a>
                                       ))}
                                     </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>

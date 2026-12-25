@@ -15,9 +15,8 @@ export const SOCIAL_LINKS = {
   behance: 'https://www.behance.net/sakitopia/projects',
   linkedin: 'https://www.linkedin.com/in/sakitopia',
   linktree: 'https://linktr.ee/sakitopia',
-  portfolio: 'https://sakinaali-portfolio.vercel.app',
+  portfolio: 'https://buildingsakitopia.vercel.app',
   email: 'sakitopia.co@gmail.com',
-  cv: '/assets/sakitopia-cv.pdf',
 };
 
 const PILL_CLASS =
@@ -178,6 +177,7 @@ export const Footer: React.FC<FooterProps> = ({ lang }) => {
               </svg>
               <span className={LABEL_CLASS}>Linktree</span>
             </a>
+
           </div>
         </div>
 

@@ -12,10 +12,10 @@
   --kraft-shade: rgba(120, 80, 30, .10);   /* voile posé sur carton-2 */
   --kraft-back:  rgba(60, 40, 15, .22);    /* volet arrière, plus sombre */
   --kraft-flat:  #cfae7c;                  /* couleur unie des trous de perforation */
-  --paper:       #f7f3ea;                  /* fiche « description », étiquette, mat photo */
-  --paper-grid:  #eef1ec;                  /* fiche « cv » (quadrillé) */
-  --paper-sage:  #e6ead6;                  /* fiche « hobbies » (lignée) */
-  --paper-red:   #c9463d;                  /* fiche « créa de contenu » */
+  --paper:       #fffdf6;                  /* fiche « description », étiquette, mat photo */
+  --paper-grid:  #f8fbf6;                  /* fiche « cv » (quadrillé) */
+  --paper-sage:  #eff4de;                  /* fiche « hobbies » (lignée) */
+  --paper-red:   #da5046;                  /* fiche « créa de contenu » */
   --postit:      #f5df7a;                  /* carte « comment j'♥ taffer » */
   --ink-paper:   #23201c;                  /* texte sur papier, indépendant du thème */
   --ink-red:     #c8342c;                  /* note manuscrite, tampon, filets */
@@ -1062,7 +1062,7 @@
 .tab[data-key="desc"]    { left: 0; }
 .tab[data-key="cv"]      { left: 34%; background: var(--paper-sage); }
 .tab[data-key="contact"] { left: 68%; background: var(--paper-red); color: var(--cream); }
-.tab:not([data-depth="0"]) { filter: brightness(.96); }
+.tab:not([data-depth="0"]) { filter: brightness(.985); }
 .tab:focus-visible { outline: 2px solid var(--ink-red); outline-offset: 3px; }
 
 .card {
@@ -1135,29 +1135,41 @@
     2px 5px 0 -1px rgba(248, 244, 234, 0.85),
     3px 7px 0 -1px rgba(0, 0, 0, 0.08);
 }
-.card::before {
+.card::before,
+.tab::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  opacity: 0.34;
+  /* Paper grain + sparse fibres: light pigment, bright clean paper */
   background-image:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.45) 0%, transparent 34%, transparent 68%, rgba(0, 0, 0, 0.09) 100%),
-    repeating-linear-gradient(0deg, rgba(70, 56, 36, 0.09) 0px, rgba(70, 56, 36, 0.09) 1px, transparent 1px, transparent 4px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='paper' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='4' seed='11' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.45' result='light'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
-  background-size: auto, auto, 220px 220px;
-  background-repeat: no-repeat, repeat, repeat;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55 0 0 0 0 0.48 0 0 0 0 0.36 0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='fibre' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.28' numOctaves='3' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.6 0 0 0 0 0.53 0 0 0 0 0.4 0 0 0 0.25 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fibre)'/%3E%3C/svg%3E"),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.45) 0%, transparent 34%, transparent 68%, rgba(0, 0, 0, 0.025) 100%);
+  background-size: 180px 180px, 260px 260px, auto;
+  background-repeat: repeat, repeat, no-repeat;
   mix-blend-mode: multiply;
+}
+.card::before {
+  opacity: 0.32;
   z-index: 0;
 }
-.card[data-key="contact"]::before {
+.tab::before {
   opacity: 0.28;
+}
+/* Main About page brightest */
+.card[data-key="desc"]::before {
+  opacity: 0.24;
+}
+.card[data-key="contact"]::before,
+.tab[data-key="contact"]::before {
+  opacity: 0.3;
   mix-blend-mode: soft-light;
 }
 .card-body {
   z-index: 1;
-  background: radial-gradient(circle at 100% 100%, rgba(0, 0, 0, 0.065) 0%, transparent 18%);
+  background: radial-gradient(circle at 100% 100%, rgba(0, 0, 0, 0.03) 0%, transparent 18%);
 }
 
 .card-body {

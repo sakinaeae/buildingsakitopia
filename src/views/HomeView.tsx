@@ -66,23 +66,34 @@ function buildWavePoints(
   // Envelope fades smoothly to 0 at start & end so the liquid settles completely flat
   const envelope = Math.pow(Math.sin(clamped * Math.PI), 0.85);
   const boost = 1 + Math.min(0.65, energy * 0.65);
-  const steps = 26;
+  const steps = 40;
   const pts: { x: number; y: number }[] = [];
 
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     // Slight parabolic wall-adhesion curl (meniscus) at left/right edges when rising
     const edgeDist = Math.abs(t - 0.5) * 2;
-    const meniscus = -Math.pow(edgeDist, 4) * 16 * envelope * (0.6 + energy * 0.6);
+    const meniscus = -Math.pow(edgeDist, 4) * 19 * envelope * (0.6 + energy * 0.6);
     // Scroll-velocity slosh across the vessel width
     const tilt = (t - 0.5) * sloshTilt * 13 * envelope;
     // Layered harmonics for asymmetric, fluid crests & troughs
-    const w1 = Math.sin(t * Math.PI * 1.65 + phase + phaseShift) * 44 * envelope * boost * ampScale;
+    const w1 = Math.sin(t * Math.PI * 1.65 + phase + phaseShift) * 40 * envelope * boost * ampScale;
     const w2 = Math.sin(t * Math.PI * 3.1 - phase * 1.15 + phaseShift * 1.4 + 0.8) * 17 * envelope * boost * ampScale;
     const w3 = Math.sin(t * Math.PI * 5.2 + phase * 1.85 - phaseShift + 2.1) * 7 * envelope * Math.min(1, 0.35 + energy) * ampScale;
+    const w4 = Math.sin(t * Math.PI * 8.6 - phase * 2.6 + phaseShift * 2.2 + 4.0) * 2.6 * envelope * Math.min(1, 0.25 + energy * 1.2) * ampScale;
+    // A single swell packet travels across the surface (direction follows
+    // the slosh), so a scroll flick sends one visible wave rolling through
+    // the liquid instead of the whole surface bobbing in unison.
+    const packetCentre = 0.5 + Math.sin(phase * 0.42 + phaseShift) * 0.38;
+    const packetDist = (t - packetCentre) / 0.21;
+    const packet = -Math.exp(-packetDist * packetDist) * 13 * envelope * (0.35 + Math.min(1, energy * 1.4)) * ampScale;
+    // Slight crest sharpening: lift crests a touch more than troughs drop,
+    // the way a real free surface behaves.
+    const wave = w1 + w2 + w3 + w4 + packet;
+    const shaped = wave < 0 ? wave * 1.12 : wave * 0.94;
     pts.push({
       x: t * 1000,
-      y: baseTop + meniscus + tilt + w1 + w2 + w3,
+      y: baseTop + meniscus + tilt + shaped,
     });
   }
   return pts;
@@ -99,6 +110,47 @@ function pointsToAreaPath(pts: { x: number; y: number }[], bottomY = 1080): stri
   d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)} L 1000 ${bottomY} L 0 ${bottomY} Z`;
   return d;
 }
+
+/**
+ * Deterministic bubble field for the creamy pour. Deliberately barely-there:
+ * a few tiny, translucent bubbles deep in the liquid, rising slowly and
+ * fading out well before the surface. Seeded so layout is stable.
+ */
+interface PourBubble {
+  x: number;        // base x in 0..1000 viewBox units
+  r: number;        // radius at surface
+  seed: number;     // cycle offset 0..1
+  speed: number;    // cycles per second (idle rise)
+  wobbleAmp: number;
+  wobbleFreq: number;
+  phase: number;
+  depth: number;    // how deep below the surface it spawns (viewBox units)
+  tint: number;     // 0..1 warm tint variation
+}
+
+function makeBubbles(count: number): PourBubble[] {
+  let s = 20261226;
+  const rand = () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+  return Array.from({ length: count }, () => {
+    const big = rand() < 0.08;
+    return {
+      x: 24 + rand() * 952,
+      r: big ? 6.5 + rand() * 2.5 : 2.6 + rand() * 2.9,
+      seed: rand(),
+      speed: 0.012 + rand() * 0.02,
+      wobbleAmp: 2 + rand() * 4,
+      wobbleFreq: 0.45 + rand() * 0.7,
+      phase: rand() * Math.PI * 2,
+      depth: 170 + rand() * 260,
+      tint: rand(),
+    };
+  });
+}
+
+const POUR_BUBBLES = makeBubbles(22);
 
 function pointsToCrestPath(pts: { x: number; y: number }[], thickness = 11): string {
   let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -138,6 +190,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const pourWaveBackRef = useRef<SVGPathElement>(null);
   const pourWavePathRef = useRef<SVGPathElement>(null);
   const pourWaveCrestRef = useRef<SVGPathElement>(null);
+  const pourShadeRef = useRef<SVGPathElement>(null);
+  const pourHighlightRef = useRef<SVGPathElement>(null);
+  const pourClipPathRef = useRef<SVGPathElement>(null);
+  const pourDepthGradientRef = useRef<SVGLinearGradientElement>(null);
+  const pourEdgeShadeRef = useRef<SVGPathElement>(null);
+  const pourSurfaceShadowRef = useRef<SVGPathElement>(null);
+  const bubbleRefs = useRef<(SVGGElement | null)[]>([]);
+  const bubblesVisibleRef = useRef(false);
+  // Fewer bubbles on small screens; decided once at mount
+  const [bubbleCount] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 12 : POUR_BUBBLES.length
+  );
 
   const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null);
   const [layoutMetrics, setLayoutMetrics] = useState<LayoutMetrics | null>(null);
@@ -289,14 +353,234 @@ export const HomeView: React.FC<HomeViewProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, [finishRipple]);
 
+  // --- Pour auto-complete -------------------------------------------------
+  // A little scroll from the hero is enough: once the gesture passes a
+  // small threshold the pour finishes on its own at a slow, smooth speed and
+  // lands the user on the intro/home section, even if they stop
+  // scrolling. The window itself is animated, so the existing
+  // scroll-driven liquid physics and header timing run unchanged.
+  // A strong scroll back up mid-animation cancels and returns to the
+  // hero; after completion, scrolling back to the top re-arms it.
+  const autoPourTriggerRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (isDirectWork) return;
+
+    const TRIGGER_SCROLL_PX = 40; // native scroll distance that counts as "a lil scroll"
+    const TRIGGER_WHEEL_PX = 24; // accumulated wheel delta (trackpads send many small ones)
+    const TRIGGER_TOUCH_PX = 24; // upward swipe distance
+    const CANCEL_WHEEL_PX = 90; // strong scroll-up that cancels mid-animation
+    const CANCEL_TOUCH_PX = 70;
+    const ARM_ZONE_PX = 120; // only hijack gestures that start at the hero
+
+    type Phase = 'armed' | 'animating' | 'returning' | 'done' | 'idle';
+    let phase: Phase = window.scrollY <= ARM_ZONE_PX ? 'armed' : 'idle';
+    let rafId = 0;
+    let wheelAccum = 0;
+    let wheelResetTimer = 0;
+    let cancelAccum = 0;
+    let touchStartY: number | null = null;
+    let touchTriggered = false;
+
+    const introTargetY = () => {
+      const introEl = introRef.current;
+      if (!introEl) return null;
+      const rect = introEl.getBoundingClientRect();
+      return Math.max(0, window.scrollY + rect.top - window.innerHeight * 0.25);
+    };
+
+    const animateScrollTo = (targetY: number, durationMs: number, onDone: () => void) => {
+      window.cancelAnimationFrame(rafId);
+      const startY = window.scrollY;
+      const distance = targetY - startY;
+      if (Math.abs(distance) < 2 || durationMs <= 0) {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        onDone();
+        return;
+      }
+      const startTime = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        // easeInOutCubic: gentle lift-off, steady middle, soft landing
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo({ top: startY + distance * eased, behavior: 'auto' });
+        if (t < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          onDone();
+        }
+      };
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const startAutoComplete = () => {
+      if (phase === 'animating' || phase === 'returning') return;
+      const targetY = introTargetY();
+      if (targetY === null) return;
+      if (!rippleDoneRef.current) finishRipple();
+      if (prefersReduced) {
+        phase = 'done';
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        return;
+      }
+      phase = 'animating';
+      cancelAccum = 0;
+      // Slow, smooth speed regardless of viewport: ~2s for the full
+      // travel, even when the user only touched/scrolled a little
+      const distance = Math.abs(targetY - window.scrollY);
+      const durationMs = Math.max(1800, Math.min(2200, distance * 1.9));
+      animateScrollTo(targetY, durationMs, () => {
+        phase = 'done';
+      });
+    };
+    autoPourTriggerRef.current = startAutoComplete;
+
+    const cancelAndReturn = () => {
+      if (phase !== 'animating') return;
+      phase = 'returning';
+      animateScrollTo(0, 650, () => {
+        phase = 'armed';
+      });
+    };
+
+    const isEditableTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return Boolean(
+        el &&
+          (el.tagName === 'INPUT' ||
+            el.tagName === 'TEXTAREA' ||
+            el.tagName === 'SELECT' ||
+            el.isContentEditable)
+      );
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      const deltaY = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      if (phase === 'animating') {
+        // Don't fight the animation; only a strong scroll-up cancels it
+        e.preventDefault();
+        if (deltaY < 0) {
+          cancelAccum += -deltaY;
+          if (cancelAccum >= CANCEL_WHEEL_PX) cancelAndReturn();
+        } else {
+          cancelAccum = 0;
+        }
+        return;
+      }
+      if (phase === 'returning') {
+        e.preventDefault();
+        return;
+      }
+      if (phase !== 'armed' || deltaY <= 0) return;
+      if (window.scrollY > ARM_ZONE_PX) return;
+      e.preventDefault();
+      wheelAccum += deltaY;
+      window.clearTimeout(wheelResetTimer);
+      wheelResetTimer = window.setTimeout(() => {
+        wheelAccum = 0;
+      }, 350);
+      if (wheelAccum >= TRIGGER_WHEEL_PX) {
+        wheelAccum = 0;
+        startAutoComplete();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0]?.clientY ?? null;
+      touchTriggered = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchStartY === null) return;
+      const currentY = e.touches[0]?.clientY;
+      if (currentY === undefined) return;
+      const swipeUp = touchStartY - currentY; // positive = scrolling down the page
+      if (phase === 'animating') {
+        e.preventDefault();
+        if (swipeUp <= -CANCEL_TOUCH_PX) cancelAndReturn();
+        return;
+      }
+      if (phase === 'returning') {
+        e.preventDefault();
+        return;
+      }
+      if (phase !== 'armed' || touchTriggered) return;
+      if (window.scrollY > ARM_ZONE_PX) return;
+      if (swipeUp >= TRIGGER_TOUCH_PX) {
+        touchTriggered = true;
+        e.preventDefault();
+        startAutoComplete();
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchStartY = null;
+      touchTriggered = false;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
+      const downKeys = ['ArrowDown', 'PageDown', ' '];
+      const upKeys = ['ArrowUp', 'PageUp', 'Home'];
+      if (phase === 'animating' && upKeys.includes(e.key)) {
+        e.preventDefault();
+        cancelAndReturn();
+        return;
+      }
+      if (phase !== 'armed' || !downKeys.includes(e.key)) return;
+      if (window.scrollY > ARM_ZONE_PX) return;
+      e.preventDefault();
+      startAutoComplete();
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (phase === 'done' || phase === 'idle') {
+        // Back at the hero: re-arm so the pour can trigger again
+        if (y <= TRIGGER_SCROLL_PX) phase = 'armed';
+        return;
+      }
+      // Scrollbar drag / native keyboard scroll that bypassed the
+      // gesture listeners above
+      if (phase === 'armed' && y >= TRIGGER_SCROLL_PX && y <= ARM_ZONE_PX + TRIGGER_SCROLL_PX) {
+        startAutoComplete();
+      } else if (phase === 'armed' && y > ARM_ZONE_PX + TRIGGER_SCROLL_PX) {
+        // Jumped/dragged straight past the transition: don't hijack later
+        phase = 'idle';
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(wheelResetTimer);
+      autoPourTriggerRef.current = null;
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [isDirectWork, prefersReduced, finishRipple]);
+
   const { scrollYProgress: rawPourProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
   });
+  // Slightly softer, heavier spring: the pour glides and settles like a
+  // viscous liquid instead of snapping to the scroll position. Scroll length
+  // and the header-appears threshold are unchanged.
   const smoothPour = useSpring(rawPourProgress, {
-    stiffness: 260,
-    damping: 32,
-    mass: 0.28,
+    stiffness: 205,
+    damping: 33,
+    mass: 0.34,
   });
 
   // 60fps follow-text 3D tracking + clean silky single-surface beige pour wave
@@ -306,6 +590,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     let phase = 0;
     let prevP = smoothPour.get();
     let smoothedTilt = 0;
+    let tiltVelocity = 0;
     let smoothedEnergy = 0;
     let lastTime = performance.now();
 
@@ -367,22 +652,104 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       const targetTilt = Math.max(-7.5, Math.min(7.5, velocity * 12));
       const targetEnergy = Math.min(1, Math.abs(velocity) * 2.1);
-      const waveLerp = 1 - Math.exp(-dt * 4.2);
-      smoothedTilt += (targetTilt - smoothedTilt) * waveLerp;
-      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * 2.8));
+      // Damped-spring slosh: the surface overshoots slightly and rocks back
+      // a couple of times after a scroll flick, like liquid in a vessel,
+      // instead of easing monotonically to rest. Sub-stepped for stability
+      // at low frame rates; stiffness/damping tuned for a viscous settle.
+      const subSteps = 3;
+      const h = dt / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        const accel = (targetTilt - smoothedTilt) * 26 - tiltVelocity * 6.4;
+        tiltVelocity += accel * h;
+        smoothedTilt += tiltVelocity * h;
+      }
+      smoothedTilt = Math.max(-9, Math.min(9, smoothedTilt));
+      const energyRate = targetEnergy > smoothedEnergy ? 5.5 : 1.55;
+      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * energyRate));
 
-      phase += dt * (1.25 + smoothedEnergy * 1.9);
+      phase += dt * (0.92 + smoothedEnergy * 1.75);
+      const elapsed = now / 1000;
 
       if (pourWaveBackRef.current) {
         const backPts = buildWavePoints(pourRatio, phase * 0.85, -smoothedTilt * 0.65, smoothedEnergy * 0.85, -18, 1.35, 1.12);
         pourWaveBackRef.current.setAttribute('d', pointsToAreaPath(backPts));
       }
 
-      if (pourWavePathRef.current) {
-        const mainPts = buildWavePoints(pourRatio, phase, smoothedTilt, smoothedEnergy, 0, 0, 1.0);
-        pourWavePathRef.current.setAttribute('d', pointsToAreaPath(mainPts));
-        if (pourWaveCrestRef.current) {
-          pourWaveCrestRef.current.setAttribute('d', pointsToCrestPath(mainPts, 10));
+      const mainPts = buildWavePoints(pourRatio, phase, smoothedTilt, smoothedEnergy, 0, 0, 1.0);
+      const mainD = pointsToAreaPath(mainPts);
+      if (pourWavePathRef.current) pourWavePathRef.current.setAttribute('d', mainD);
+      if (pourClipPathRef.current) pourClipPathRef.current.setAttribute('d', mainD);
+
+      // Depth shading + highlight fade out as the pour settles flat, so
+      // the finished hero is exactly PAGE_BEIGE with no seam into the intro.
+      const envelope = Math.pow(Math.sin(Math.max(0, Math.min(1, pourRatio)) * Math.PI), 0.8);
+      if (pourShadeRef.current) {
+        pourShadeRef.current.setAttribute('d', mainD);
+        pourShadeRef.current.setAttribute('opacity', (0.85 * envelope).toFixed(3));
+      }
+      if (pourHighlightRef.current) {
+        pourHighlightRef.current.setAttribute('d', pointsToCrestPath(mainPts, 68));
+        pourHighlightRef.current.setAttribute('opacity', (0.9 * envelope).toFixed(3));
+      }
+      if (pourWaveCrestRef.current) {
+        pourWaveCrestRef.current.setAttribute('d', pointsToCrestPath(mainPts, 6));
+        pourWaveCrestRef.current.setAttribute('opacity', (0.35 * envelope).toFixed(3));
+      }
+      // Anchor the depth gradient to the moving surface so the liquid is
+      // always palest at the top and deepest a fixed distance below it,
+      // wherever the fill level currently sits.
+      const meanSurfaceY = mainPts.reduce((sum, pt) => sum + pt.y, 0) / mainPts.length;
+      if (pourDepthGradientRef.current) {
+        pourDepthGradientRef.current.setAttribute('y1', meanSurfaceY.toFixed(1));
+        pourDepthGradientRef.current.setAttribute('y2', (meanSurfaceY + 620).toFixed(1));
+      }
+      if (pourEdgeShadeRef.current) {
+        pourEdgeShadeRef.current.setAttribute('d', mainD);
+        pourEdgeShadeRef.current.setAttribute('opacity', (0.55 * envelope).toFixed(3));
+      }
+      // Soft shadow the rising liquid casts on the yellow just above the
+      // surface line — sells the overlap without a blur filter.
+      if (pourSurfaceShadowRef.current) {
+        const shadowPts = mainPts.map((pt) => ({ x: pt.x, y: pt.y - 16 }));
+        pourSurfaceShadowRef.current.setAttribute('d', pointsToCrestPath(shadowPts, 18));
+        pourSurfaceShadowRef.current.setAttribute('opacity', (0.16 * envelope).toFixed(3));
+      }
+
+      // Bubbles: only while the pour is actually on screen. They are
+      // clipped to the liquid body, so they never cross above the surface.
+      const pourActive = pourRatio > 0.004 && pourRatio < 0.996;
+      if (pourActive || bubblesVisibleRef.current) {
+        bubblesVisibleRef.current = pourActive;
+        const surfaceY = meanSurfaceY;
+        // The SVG stretches (preserveAspectRatio="none"), so counter-scale x
+        // to keep bubbles round on both wide desktop and tall phone screens.
+        const heroEl = heroRef.current;
+        const aspect = heroEl && heroEl.clientWidth > 0
+          ? heroEl.clientHeight / heroEl.clientWidth
+          : 1;
+        // Fade the whole field in as liquid enters and out before completion
+        const fieldFade =
+          Math.min(1, pourRatio / 0.07) * Math.min(1, Math.max(0, (1 - pourRatio) / 0.09));
+        for (let i = 0; i < bubbleCount; i++) {
+          const el = bubbleRefs.current[i];
+          if (!el) continue;
+          const b = POUR_BUBBLES[i];
+          // Cycle: idle rise + scroll-driven rise, so scrolling stirs them up
+          const u = (b.seed + elapsed * b.speed * (1 + smoothedEnergy * 0.7) + pourRatio * 0.35) % 1;
+          // Spends most of the cycle deep; never gets near the surface
+          const below = Math.pow(1 - u, 0.65) * b.depth;
+          const x = b.x + Math.sin(elapsed * b.wobbleFreq + b.phase) * b.wobbleAmp
+            + smoothedTilt * (below / 140);
+          const y = surfaceY + 42 + below;
+          const grow = 0.8 + u * 0.25;
+          const fadeIn = Math.min(1, u / 0.22);
+          const fadeOut = u > 0.7 ? Math.max(0, 1 - (u - 0.7) / 0.22) : 1;
+          const opacity = pourActive ? fieldFade * fadeIn * fadeOut * (0.26 + b.tint * 0.20) : 0;
+          el.setAttribute(
+            'transform',
+            `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(grow * aspect).toFixed(3)} ${grow.toFixed(3)})`
+          );
+          el.setAttribute('opacity', opacity.toFixed(3));
         }
       }
 
@@ -400,7 +767,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [prefersReduced, smoothPour]);
+  }, [prefersReduced, smoothPour, bubbleCount]);
 
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = heroRef.current?.getBoundingClientRect();
@@ -422,6 +789,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const scrollToIntro = () => {
+    // Same auto-complete ride as a little scroll, so the cue and the
+    // gesture land in exactly the same place at the same speed
+    if (autoPourTriggerRef.current) {
+      autoPourTriggerRef.current();
+      return;
+    }
     const introEl = introRef.current;
     if (!introEl) return;
     const rect = introEl.getBoundingClientRect();
@@ -553,6 +926,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
               viewBox="0 0 1000 1000"
               preserveAspectRatio="none"
             >
+              <defs>
+                {/* Warm depth: transparent at the surface, creamy shadow below */}
+                <linearGradient ref={pourDepthGradientRef} id="pourDepth" x1="0" y1="0" x2="0" y2="620" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor="rgba(255,252,240,0.20)" />
+                  <stop offset="0.18" stopColor="rgba(216,198,160,0)" />
+                  <stop offset="0.55" stopColor="rgba(210,188,146,0.13)" />
+                  <stop offset="1" stopColor="rgba(190,164,114,0.38)" />
+                </linearGradient>
+                {/* Inner shadow where the liquid meets the left/right walls */}
+                <linearGradient id="pourEdgeShade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="rgba(168,140,92,0.30)" />
+                  <stop offset="0.07" stopColor="rgba(168,140,92,0)" />
+                  <stop offset="0.93" stopColor="rgba(168,140,92,0)" />
+                  <stop offset="1" stopColor="rgba(168,140,92,0.30)" />
+                </linearGradient>
+                {/* Soft light band just under the surface */}
+                <linearGradient id="pourSurfaceLight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="rgba(255,255,255,0.55)" />
+                  <stop offset="1" stopColor="rgba(255,255,255,0)" />
+                </linearGradient>
+                <clipPath id="pourLiquidClip">
+                  <path ref={pourClipPathRef} d="M 0 1080 L 1000 1080 Z" />
+                </clipPath>
+              </defs>
+              {/* Soft shadow cast above the surface line */}
+              <path ref={pourSurfaceShadowRef} d="" fill="rgba(146,118,64,0.55)" opacity="0" />
               {/* Soft trailing back swell for liquid depth */}
               <path
                 ref={pourWaveBackRef}
@@ -562,11 +961,49 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
               {/* Main opaque beige liquid body */}
               <path ref={pourWavePathRef} d="M 0 1080 L 1000 1080 Z" fill={PAGE_BEIGE} />
-              {/* Glossy surface-tension meniscus highlight hugging the wave crest */}
+              {/* Depth gradient inside the liquid (fades out when settled) */}
+              <path ref={pourShadeRef} d="" fill="url(#pourDepth)" opacity="0" />
+              {/* Wall inner-shadow inside the liquid */}
+              <path ref={pourEdgeShadeRef} d="" fill="url(#pourEdgeShade)" opacity="0" />
+              {/* Highlight band under the surface */}
+              <path ref={pourHighlightRef} d="" fill="url(#pourSurfaceLight)" opacity="0" />
+              {/* Subtle deep bubbles, clipped inside the liquid */}
+              <g clipPath="url(#pourLiquidClip)">
+                {POUR_BUBBLES.slice(0, bubbleCount).map((b, i) => (
+                  <g
+                    key={`pour-bubble-${i}`}
+                    ref={(el) => { bubbleRefs.current[i] = el; }}
+                    opacity="0"
+                  >
+                    <circle
+                      r={b.r}
+                      fill="rgba(255,253,246,0.20)"
+                      stroke="rgba(196,172,124,0.28)"
+                      strokeWidth="0.8"
+                    />
+                    <circle
+                      cx={-b.r * 0.34}
+                      cy={-b.r * 0.36}
+                      r={Math.max(0.6, b.r * 0.22)}
+                      fill="rgba(255,255,255,0.38)"
+                    />
+                    {/* Faint refracted crescent along the lower rim */}
+                    <path
+                      d={`M ${(-b.r * 0.62).toFixed(2)} ${(b.r * 0.42).toFixed(2)} A ${b.r.toFixed(2)} ${b.r.toFixed(2)} 0 0 0 ${(b.r * 0.62).toFixed(2)} ${(b.r * 0.42).toFixed(2)}`}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.30)"
+                      strokeWidth="0.7"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                ))}
+              </g>
+              {/* Soft light line hugging the wave surface */}
               <path
                 ref={pourWaveCrestRef}
                 d=""
-                fill="rgba(255, 255, 255, 0.42)"
+                fill="rgba(255, 254, 246, 0.38)"
+                opacity="0"
               />
             </svg>
           )}
