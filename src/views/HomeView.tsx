@@ -44,38 +44,51 @@ const FLOOD_DURATION = FILL_DURATION;
 const FLOOD_EASE: [number, number, number, number] = [0.22, 0.88, 0.3, 1];
 
 /**
- * Silky, single-surface organic liquid curve — calm broad swell with gentle velocity slosh
- * that settles cleanly flat as beige finishes sweeping away the yellow hero.
+ * Realistic multi-layer liquid wave builder — uses organic composite harmonics
+ * driven by scroll velocity, inertia, and slosh tilt so the surface swells,
+ * lags, curls, and settles completely flat at the top and bottom.
  */
-function buildCleanWavePath(
+function buildWavePoints(
   fillRatio: number,
   phase: number,
   sloshTilt: number,
-  energy: number
-): string {
-  // Smooth ease-in-out curve so the wave accelerates gracefully and glides off the top edge
-  const eased = fillRatio < 0.5
-    ? 2 * fillRatio * fillRatio
-    : 1 - Math.pow(-2 * fillRatio + 2, 2) / 2;
+  energy: number,
+  heightOffset: number,
+  phaseShift: number,
+  ampScale: number
+): { x: number; y: number }[] {
+  const clamped = Math.max(0, Math.min(1, fillRatio));
+  const eased = clamped < 0.5
+    ? 2 * clamped * clamped
+    : 1 - Math.pow(-2 * clamped + 2, 2) / 2;
 
-  const baseTop = 1040 - eased * 1160;
-  // Envelope fades smoothly to 0 at start and end so the liquid settles completely flat
-  const envelope = Math.sin(Math.max(0, Math.min(1, fillRatio)) * Math.PI);
-  const boost = 1 + Math.min(0.45, energy * 0.45);
-  const steps = 16;
+  const baseTop = 1055 - eased * 1190 + heightOffset;
+  // Envelope fades smoothly to 0 at start & end so the liquid settles completely flat
+  const envelope = Math.pow(Math.sin(clamped * Math.PI), 0.85);
+  const boost = 1 + Math.min(0.65, energy * 0.65);
+  const steps = 26;
   const pts: { x: number; y: number }[] = [];
 
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const tilt = (t - 0.5) * sloshTilt * 8 * envelope;
-    const primarySwell = Math.sin(t * Math.PI * 1.35 + phase) * 52 * envelope * boost;
-    const secondaryWave = Math.sin(t * Math.PI * 2.4 - phase * 0.7 + 0.9) * 18 * envelope;
+    // Slight parabolic wall-adhesion curl (meniscus) at left/right edges when rising
+    const edgeDist = Math.abs(t - 0.5) * 2;
+    const meniscus = -Math.pow(edgeDist, 4) * 16 * envelope * (0.6 + energy * 0.6);
+    // Scroll-velocity slosh across the vessel width
+    const tilt = (t - 0.5) * sloshTilt * 13 * envelope;
+    // Layered harmonics for asymmetric, fluid crests & troughs
+    const w1 = Math.sin(t * Math.PI * 1.65 + phase + phaseShift) * 44 * envelope * boost * ampScale;
+    const w2 = Math.sin(t * Math.PI * 3.1 - phase * 1.15 + phaseShift * 1.4 + 0.8) * 17 * envelope * boost * ampScale;
+    const w3 = Math.sin(t * Math.PI * 5.2 + phase * 1.85 - phaseShift + 2.1) * 7 * envelope * Math.min(1, 0.35 + energy) * ampScale;
     pts.push({
       x: t * 1000,
-      y: baseTop + tilt + primarySwell + secondaryWave,
+      y: baseTop + meniscus + tilt + w1 + w2 + w3,
     });
   }
+  return pts;
+}
 
+function pointsToAreaPath(pts: { x: number; y: number }[], bottomY = 1080): string {
   let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const midX = ((pts[i].x + pts[i + 1].x) * 0.5).toFixed(1);
@@ -83,7 +96,25 @@ function buildCleanWavePath(
     d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX} ${midY}`;
   }
   const last = pts[pts.length - 1];
-  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)} L 1000 1080 L 0 1080 Z`;
+  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)} L 1000 ${bottomY} L 0 ${bottomY} Z`;
+  return d;
+}
+
+function pointsToCrestPath(pts: { x: number; y: number }[], thickness = 11): string {
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const midX = ((pts[i].x + pts[i + 1].x) * 0.5).toFixed(1);
+    const midY = ((pts[i].y + pts[i + 1].y) * 0.5).toFixed(1);
+    d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX} ${midY}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last.x.toFixed(1)} ${(last.y + thickness).toFixed(1)}`;
+  for (let i = pts.length - 2; i >= 1; i--) {
+    const midX = ((pts[i].x + pts[i - 1].x) * 0.5).toFixed(1);
+    const midY = ((pts[i].y + pts[i - 1].y) * 0.5 + thickness).toFixed(1);
+    d += ` Q ${pts[i].x.toFixed(1)} ${(pts[i].y + thickness).toFixed(1)} ${midX} ${midY}`;
+  }
+  d += ` L ${pts[0].x.toFixed(1)} ${(pts[0].y + thickness).toFixed(1)} Z`;
   return d;
 }
 
@@ -104,7 +135,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const line1Ref = useRef<HTMLHeadingElement>(null);
   const line2Ref = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLElement>(null);
+  const pourWaveBackRef = useRef<SVGPathElement>(null);
   const pourWavePathRef = useRef<SVGPathElement>(null);
+  const pourWaveCrestRef = useRef<SVGPathElement>(null);
 
   const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null);
   const [layoutMetrics, setLayoutMetrics] = useState<LayoutMetrics | null>(null);
@@ -326,25 +359,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
             : 'none';
       }
 
-      // --- 2. Clean silky beige pour sweeping smoothly over the yellow hero ---
+      // --- 2. Realistic multi-layer liquid pour sweeping over the yellow hero ---
       const p = Math.max(0, Math.min(1, smoothPour.get()));
       const pourRatio = Math.max(0, Math.min(1, p / pourEndProgressRef.current));
       const velocity = (p - prevP) / dt;
       prevP = p;
 
-      const targetTilt = Math.max(-6, Math.min(6, velocity * 10));
-      const targetEnergy = Math.min(1, Math.abs(velocity) * 1.8);
-      const waveLerp = 1 - Math.exp(-dt * 4.6);
+      const targetTilt = Math.max(-7.5, Math.min(7.5, velocity * 12));
+      const targetEnergy = Math.min(1, Math.abs(velocity) * 2.1);
+      const waveLerp = 1 - Math.exp(-dt * 4.2);
       smoothedTilt += (targetTilt - smoothedTilt) * waveLerp;
-      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * 3.2));
+      smoothedEnergy += (targetEnergy - smoothedEnergy) * (1 - Math.exp(-dt * 2.8));
 
-      phase += dt * (1.1 + smoothedEnergy * 1.25);
+      phase += dt * (1.25 + smoothedEnergy * 1.9);
+
+      if (pourWaveBackRef.current) {
+        const backPts = buildWavePoints(pourRatio, phase * 0.85, -smoothedTilt * 0.65, smoothedEnergy * 0.85, -18, 1.35, 1.12);
+        pourWaveBackRef.current.setAttribute('d', pointsToAreaPath(backPts));
+      }
 
       if (pourWavePathRef.current) {
-        pourWavePathRef.current.setAttribute(
-          'd',
-          buildCleanWavePath(pourRatio, phase, smoothedTilt, smoothedEnergy)
-        );
+        const mainPts = buildWavePoints(pourRatio, phase, smoothedTilt, smoothedEnergy, 0, 0, 1.0);
+        pourWavePathRef.current.setAttribute('d', pointsToAreaPath(mainPts));
+        if (pourWaveCrestRef.current) {
+          pourWaveCrestRef.current.setAttribute('d', pointsToCrestPath(mainPts, 10));
+        }
       }
 
       // Notify header visibility only once the beige pour scroll has completely finished (with hysteresis)
@@ -505,7 +544,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           )}
 
-          {/* Layer 2: Silky single-surface organic beige pour wave rising smoothly behind "welcome to sakitopia" */}
+          {/* Layer 2: Multi-layer realistic organic beige pour wave rising behind "welcome to sakitopia" */}
           {!prefersReduced && (
             <svg
               aria-hidden="true"
@@ -514,7 +553,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
               viewBox="0 0 1000 1000"
               preserveAspectRatio="none"
             >
+              {/* Soft trailing back swell for liquid depth */}
+              <path
+                ref={pourWaveBackRef}
+                d="M 0 1080 L 1000 1080 Z"
+                fill="#E6DFCE"
+                opacity="0.72"
+              />
+              {/* Main opaque beige liquid body */}
               <path ref={pourWavePathRef} d="M 0 1080 L 1000 1080 Z" fill={PAGE_BEIGE} />
+              {/* Glossy surface-tension meniscus highlight hugging the wave crest */}
+              <path
+                ref={pourWaveCrestRef}
+                d=""
+                fill="rgba(255, 255, 255, 0.42)"
+              />
             </svg>
           )}
 

@@ -7,6 +7,9 @@ import { getToolItems, ToolItem } from './ToolIcons';
 import { LalbaghCaseStudy } from './LalbaghCaseStudy';
 import { BijutsuTenCaseStudy } from './BijutsuTenCaseStudy';
 import { WhatsInMyBagCaseStudy } from './WhatsInMyBagCaseStudy';
+import { DeskBuddyCaseStudy } from './DeskBuddyCaseStudy';
+import { LearnLineCaseStudy } from './LearnLineCaseStudy';
+import { FureverCaseStudy } from './FureverCaseStudy';
 import { MarqueeToken, ProjectMarquee } from './ProjectMarquee';
 
 const MARQUEE_PRESETS: Record<
@@ -181,7 +184,13 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
         ? '#FDC757'
         : project.id === 'lalbagh'
           ? '#A7E86E'
-          : project.id === 'bijutsu-ten'
+          : project.id === 'desk-buddy'
+            ? '#7CD4F4'
+            : project.id === 'learn-line'
+              ? '#F7C600'
+              : project.id === 'furever'
+                ? '#FCD359'
+                : project.id === 'bijutsu-ten'
             ? '#FFD200'
             : project.id === 'whats-in-my-bag'
               ? '#B39F7A'
@@ -319,6 +328,12 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
       {/* Continuous Scrollable Work — exact unaltered Figma slides */}
       {project.id === 'lalbagh' ? (
         <LalbaghCaseStudy prefersReduced={prefersReduced} scrollRef={scrollRef} />
+      ) : project.id === 'desk-buddy' ? (
+        <DeskBuddyCaseStudy prefersReduced={prefersReduced} />
+      ) : project.id === 'learn-line' ? (
+        <LearnLineCaseStudy prefersReduced={prefersReduced} />
+      ) : project.id === 'furever' ? (
+        <FureverCaseStudy prefersReduced={prefersReduced} scrollRef={scrollRef} />
       ) : project.id === 'bijutsu-ten' ? (
         <BijutsuTenCaseStudy prefersReduced={prefersReduced} scrollRef={scrollRef} />
       ) : project.id === 'whats-in-my-bag' ? (

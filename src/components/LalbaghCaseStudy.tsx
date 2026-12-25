@@ -258,6 +258,20 @@ export const LalbaghCaseStudy: React.FC<LalbaghCaseStudyProps> = ({
         prefersReduced={prefersReduced}
         scrollRef={scrollRef}
       />
+
+      {/* 17 Interactive Figma Prototype Embed */}
+      <div className="w-full bg-[#D9F06F] p-4 sm:p-6">
+        <div className="w-full overflow-hidden rounded-xl bg-white shadow-sm" style={{ height: 'min(78vh, 720px)', minHeight: '450px' }}>
+          <iframe
+            style={{ border: '1px solid rgba(0, 0, 0, 0.1)' }}
+            className="w-full h-full block"
+            src="https://embed.figma.com/design/9YX18ZSMhffgI9VX0sdO6U/Lalbagh-Navigation-Companion?node-id=377-28302&embed-host=share"
+            title="Lalbagh Navigation Companion — Interactive Figma Embed"
+            allowFullScreen
+            loading="lazy"
+          />
+        </div>
+      </div>
     </div>
   );
 };

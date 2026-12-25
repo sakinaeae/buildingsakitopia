@@ -3,6 +3,19 @@ import { useReducedMotion } from 'motion/react';
 import { Client, Language, Project } from '../types';
 import { CardOriginRect, ProjectDetailModal } from '../components/ProjectDetailModal';
 import { IntroStatement } from '../components/IntroStatement';
+import { SOCIAL_LINKS } from '../components/Footer';
+
+const INSTA_REELS = [
+  { offset: '0%', label: 'Yellow architectural sketch reel (22.3M views)' },
+  { offset: '-100%', label: 'Blue glass building sketch reel (3M views)' },
+  { offset: '-200%', label: 'Big Ben perspective sketch reel (209K views)' },
+];
+
+const INSTA_HIGHLIGHTS = [
+  { label: 'days', img: '/assets/img/insta/highlight-days.png' },
+  { label: 'postcarded', img: '/assets/img/insta/highlight-postcarded.png' },
+  { label: 'starred', img: '/assets/img/insta/highlight-starred.png' },
+];
 
 interface WorkFoldersViewProps {
   clients: Client[];
@@ -619,6 +632,170 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                             </p>
                           )}
 
+                          {/* Content Creation Folder: full-width @sakitopia Instagram Live Badge & Recent Reels */}
+                          {client.id === 'work-content-creation' ? (
+                            <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
+                              <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
+                                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5 lg:gap-7 items-center">
+                                  {/* Left: Intro, Stats & Profile Badge */}
+                                  <div className="flex flex-col gap-4">
+                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#f7f0e4]/20">
+                                      <p className="text-[13.5px] sm:text-[14.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[40ch] m-0">
+                                        {lang === 'fr'
+                                          ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
+                                          : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
+                                      </p>
+
+                                      <div className="flex items-center gap-2.5 shrink-0">
+                                        <a
+                                          href={SOCIAL_LINKS.instagram}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-2.5 rounded-xl bg-black/20 hover:bg-black/30 border border-[#f7f0e4]/25 px-3.5 py-2.5 text-[#f7f0e4] no-underline transition-colors"
+                                          title="@sakitopia"
+                                        >
+                                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                                            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" />
+                                            <circle cx="17.6" cy="6.4" r="1.4" />
+                                          </svg>
+                                          <span className="flex flex-col leading-tight">
+                                            <b className="text-[13px] font-extrabold">26.4K</b>
+                                            <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">Followers</span>
+                                          </span>
+                                        </a>
+
+                                        <a
+                                          href={SOCIAL_LINKS.linktree}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-2.5 rounded-xl bg-black/20 hover:bg-black/30 border border-[#f7f0e4]/25 px-3.5 py-2.5 text-[#f7f0e4] no-underline transition-colors"
+                                          title="linktr.ee/sakitopia"
+                                        >
+                                          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M13.736 5.853l4.005-4.117 2.325 2.38-4.2 4.005h5.908v3.305h-5.937l4.229 4.108-2.325 2.334-5.741-5.769-5.741 5.769-2.325-2.334 4.229-4.108H2.226V8.121h5.908l-4.2-4.005 2.324-2.38 4.005 4.117V0h3.473v5.853zM10.263 16.25h3.473V24h-3.473v-7.75z" />
+                                          </svg>
+                                          <span className="flex flex-col leading-tight">
+                                            <b className="text-[13px] font-extrabold">Linktree</b>
+                                            <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">All Links</span>
+                                          </span>
+                                        </a>
+                                      </div>
+                                    </div>
+
+                                    <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-4 text-[#f7f0e4]">
+                                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                        <a
+                                          href={SOCIAL_LINKS.instagram}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="flex items-center gap-3 text-inherit no-underline group min-w-0"
+                                        >
+                                          <img
+                                            src="/assets/img/insta/avatar.png"
+                                            alt="Sakina (@sakitopia) Instagram profile photo"
+                                            className="w-14 h-14 rounded-full object-cover border border-[#f7f0e4]/45 shrink-0 transition-transform duration-200 group-hover:scale-105"
+                                          />
+                                          <div className="min-w-0 flex-1">
+                                            <div className="flex items-baseline gap-2 flex-wrap">
+                                              <span className="text-[16px] font-extrabold leading-none tracking-[-0.01em] group-hover:underline">
+                                                @sakitopia
+                                              </span>
+                                              <span className="text-[13px] font-medium opacity-75 leading-none">
+                                                Sakina
+                                              </span>
+                                            </div>
+                                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] opacity-90">
+                                              <span><strong className="font-bold">7</strong> Posts</span>
+                                              <span><strong className="font-bold">26.4K</strong> Followers</span>
+                                              <span><strong className="font-bold">174</strong> Following</span>
+                                            </div>
+                                            <div className="mt-1 text-[12px] opacity-85 truncate">
+                                              Art &amp; Design · Bangalore
+                                            </div>
+                                          </div>
+                                        </a>
+
+                                        <a
+                                          href={SOCIAL_LINKS.instagram}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f7f0e4] px-4 py-2 text-[12.5px] font-bold text-[#a82622] no-underline transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white w-full sm:w-auto shrink-0"
+                                        >
+                                          View Profile ↗
+                                        </a>
+                                      </div>
+
+                                      <div className="mt-4 pt-3.5 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-4">
+                                        {INSTA_HIGHLIGHTS.map((hl) => (
+                                          <a
+                                            key={hl.label}
+                                            href={SOCIAL_LINKS.instagram}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center gap-2 text-[#f7f0e4]/90 no-underline hover:text-white transition-colors"
+                                          >
+                                            <img
+                                              src={hl.img}
+                                              alt={`${hl.label} highlight`}
+                                              className="w-8 h-8 rounded-full object-cover border border-[#f7f0e4]/45"
+                                            />
+                                            <span className="text-[12px] font-semibold capitalize">
+                                              {hl.label}
+                                            </span>
+                                          </a>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Right: Recent Reels Preview Grid */}
+                                  <div className="flex flex-col gap-2.5">
+                                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[#f7f0e4]/80">
+                                      <span>{lang === 'fr' ? 'reels récents' : 'recent reels'}</span>
+                                      <a
+                                        href={`${SOCIAL_LINKS.instagram}reels/`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-[#f7f0e4] no-underline hover:underline"
+                                      >
+                                        See all ↗
+                                      </a>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                                      {INSTA_REELS.map((reel) => (
+                                        <a
+                                          key={reel.offset}
+                                          href={`${SOCIAL_LINKS.instagram}reels/`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="group relative rounded-xl overflow-hidden border border-[#f7f0e4]/25 bg-black/25 shadow-md block transition-transform duration-200 hover:-translate-y-0.5"
+                                          style={{ aspectRatio: '667 / 1043' }}
+                                          aria-label={`Watch ${reel.label} on Instagram`}
+                                        >
+                                          <img
+                                            src="/assets/img/insta/reels-preview.jpg"
+                                            alt={reel.label}
+                                            className="absolute top-0 h-full max-w-none transition-transform duration-300 group-hover:scale-[1.03]"
+                                            style={{ width: '300%', left: reel.offset }}
+                                            loading="lazy"
+                                          />
+                                          <span className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-200 flex items-center justify-center pointer-events-none">
+                                            <span className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/30 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200">
+                                              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                <path d="M8 5v14l11-7z" />
+                                              </svg>
+                                            </span>
+                                          </span>
+                                        </a>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                          <>
                           {/* Slow-Moving Seamless Horizontal Project Marquee + Left/Right Navigation Arrows */}
                           <div className="work-marquee-shell">
                             <button
@@ -796,6 +973,8 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                               ? 'Cliquez un projet pour ouvrir'
                               : 'Click any project to explore'}
                           </p>
+                          </>
+                          )}
                         </div>
                       </div>
                     )}

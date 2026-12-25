@@ -221,20 +221,63 @@ export const AboutView: React.FC<AboutViewProps> = ({
     'music',
   ];
 
-  const experiences = [
+  const extLinkClass =
+    'font-extrabold text-[#23201c] underline decoration-[#23201c]/45 underline-offset-2 hover:text-[#c8231c] hover:decoration-[#c8231c] transition-colors';
+
+  const experiences: {
+    key: string;
+    period: string;
+    role: React.ReactNode;
+    desc: React.ReactNode;
+  }[] = [
     {
+      key: 'freelance',
       period: '2026–present',
       role: 'Freelance Designer — ongoing.',
       desc: 'Ongoing freelance design work.',
     },
     {
+      key: 'zinc-broccoli',
       period: 'may–jul 2026',
-      role: 'Graphic Design Intern — Zinc & Broccoli, Bengaluru',
-      desc: 'Branding, social media creatives, presentations and digital design for clients including Bühler Group, Aetos and Metal Power Analytical.',
+      role: (
+        <>
+          Graphic Design Intern —{' '}
+          <a href="https://www.zandb.in" target="_blank" rel="noopener noreferrer" className={extLinkClass}>
+            Zinc &amp; Broccoli
+          </a>
+          , Bengaluru
+        </>
+      ),
+      desc: (
+        <>
+          Branding, social media creatives, presentations and digital design for clients including{' '}
+          <a href="https://www.buhlergroup.com" target="_blank" rel="noopener noreferrer" className={extLinkClass}>
+            Bühler Group
+          </a>
+          ,{' '}
+          <a href="https://aetos.co.in" target="_blank" rel="noopener noreferrer" className={extLinkClass}>
+            Aetos
+          </a>{' '}
+          and{' '}
+          <a href="https://www.metalpower.net" target="_blank" rel="noopener noreferrer" className={extLinkClass}>
+            Metal Power Analytical
+          </a>
+          .
+        </>
+      ),
     },
     {
+      key: 'greenwood',
       period: 'jun–jul 2024',
-      role: 'Creative Design Intern — Greenwood High International School, Bengaluru',
+      role: (
+        <>
+          Creative Design Intern —{' '}
+          <a href="https://www.greenwoodhigh.edu.in" target="_blank" rel="noopener noreferrer" className={extLinkClass}>
+            Greenwood High International School
+          </a>
+          , Bengaluru
+        </>
+      ),
       desc: 'Social media posts, videos and visual content editing.',
     },
   ];
@@ -636,7 +679,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
                   {/* Card Body Content */}
                   <div className="card-body">
                     <h2 className="card-title">
-                      {key === 'contact' && lang !== 'fr' ? 'Content Creation' : cardLabel}
+                      {key === 'contact' && lang !== 'fr' ? 'content creation' : cardLabel}
                     </h2>
 
                     {/* Tab 1: about */}
@@ -647,7 +690,16 @@ export const AboutView: React.FC<AboutViewProps> = ({
                         </p>
 
                         <p className="text-[13.5px] font-medium text-[#23201c]/90 leading-relaxed m-0">
-                          I&apos;m a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!
+                          I&apos;m a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, UI/UX, illustration and packaging, and I have a keen interest in communication and interaction design. I like art (a lot), and I make content on Instagram{' '}
+                          <a
+                            href={SOCIAL_LINKS.instagram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={extLinkClass}
+                          >
+                            @sakitopia
+                          </a>{' '}
+                          — come say hi!
                         </p>
 
                         <div className="pt-3 border-t border-black/10">
@@ -673,7 +725,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
                       <div className="flex flex-col gap-3">
                         <div className="flex flex-col gap-2.5">
                           {experiences.map((exp) => (
-                            <div key={exp.role} className="flex flex-col gap-0.5">
+                            <div key={exp.key} className="flex flex-col gap-0.5">
                               <span className="text-[10.5px] font-extrabold lowercase tracking-[0.08em] text-[#c8231c]">
                                 {exp.period}
                               </span>
@@ -737,7 +789,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
                             <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
                               {lang === 'fr'
                                 ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                                : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!'}
+                                : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
                             </p>
 
                             <div className="hub-platforms">

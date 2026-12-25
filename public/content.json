@@ -223,6 +223,55 @@
             ]
           },
           {
+            "id": "desk-buddy",
+            "title": "DESK BUDDY — SMART DEVICE & PRODUCT DESIGN",
+            "title_en": "DESK BUDDY — SMART DEVICE & PRODUCT DESIGN",
+            "role": "Product Design, Hardware Prototyping & UX",
+            "role_en": "Product Design, Hardware Prototyping & UX",
+            "desc": "A smart desk companion designed to encourage healthier habits during long hours of sitting. Combining a physical desk fan with a digital interface, Desk Buddy tracks sitting time, reminds users to take breaks and encourages movement, creating a more mindful and balanced workspace.",
+            "desc_en": "A smart desk companion designed to encourage healthier habits during long hours of sitting. Combining a physical desk fan with a digital interface, Desk Buddy tracks sitting time, reminds users to take breaks and encourages movement, creating a more mindful and balanced workspace.",
+            "bg": "#151B54",
+            "text": "#FAF7F0",
+            "cover": "/assets/img/desk-buddy/cover.jpg",
+            "tools": ["figma", "arduino", "vscode", "codex", "claude"],
+            "seamlessScroll": true,
+            "images": [
+              "/assets/img/desk-buddy/full.png"
+            ]
+          },
+          {
+            "id": "learn-line",
+            "title": "LEARN LINE — EDTECH PLATFORM",
+            "title_en": "LEARN LINE — EDTECH PLATFORM",
+            "role": "UX Design, Information Architecture & Prototyping",
+            "role_en": "UX Design, Information Architecture & Prototyping",
+            "desc": "An EdTech platform designed around the mental model of a metro train journey, where learning pathways resemble transit lines and milestones become stations. Learn Line simplifies the learning experience through intuitive navigation, structured progression and a familiar visual framework that makes educational journeys easier to understand and follow. Learn Line explores how thoughtful digital experiences can simplify the learning journey, organise educational content and help learners navigate their academic goals with ease.",
+            "desc_en": "An EdTech platform designed around the mental model of a metro train journey, where learning pathways resemble transit lines and milestones become stations. Learn Line simplifies the learning experience through intuitive navigation, structured progression and a familiar visual framework that makes educational journeys easier to understand and follow. Learn Line explores how thoughtful digital experiences can simplify the learning journey, organise educational content and help learners navigate their academic goals with ease.",
+            "bg": "#F7C600",
+            "text": "#0F172A",
+            "cover": "/assets/img/learn-line/cover.jpg",
+            "tools": ["figma", "vercel", "github"],
+            "seamlessScroll": true,
+            "images": [
+              "/assets/img/learn-line/full.png"
+            ]
+          },
+          {
+            "id": "furever",
+            "title": "FUREVER — PET ADOPTION PLATFORM",
+            "title_en": "FUREVER — PET ADOPTION PLATFORM",
+            "role": "UX Design, UI System & Prototyping",
+            "role_en": "UX Design, UI System & Prototyping",
+            "desc": "A pet adoption management system designed to help people find the right pet and the right home — featuring personality-driven matching, shelter discovery, and guided adoption flows.",
+            "desc_en": "A pet adoption management system designed to help people find the right pet and the right home — featuring personality-driven matching, shelter discovery, and guided adoption flows.",
+            "bg": "#0D5486",
+            "text": "#FFFFFF",
+            "cover": "/assets/img/furever/cover.png",
+            "tools": ["figma"],
+            "seamlessScroll": true,
+            "images": []
+          },
+          {
             "id": "uiux-1",
             "title": "PULSE SYNTH — INTERFACE TACTILE & DESIGN SYSTEM",
             "title_en": "PULSE SYNTH — HAPTIC AUDIO INTERFACE & DESIGN SYSTEM",
@@ -329,21 +378,9 @@
         "bg": "#A855F7",
         "text": "#FFFFFF",
         "font": "Bebas Neue",
-        "desc": "Création de contenu, formats courts et dynamiques pour plateformes digitales.",
-        "desc_en": "Content creation, short-form video formats, and digital storytelling.",
-        "projects": [
-          {
-            "id": "content-1",
-            "title": "CONTENT CREATION & SOCIAL REELS",
-            "title_en": "CONTENT CREATION & SOCIAL REELS",
-            "url": "https://www.youtube.com/watch?v=5kK_v1V_GfM",
-            "role": "Video Editing & Direction",
-            "role_en": "Video Editing & Direction",
-            "desc": "Engaging short-form video content and dynamic visual storytelling.",
-            "desc_en": "Engaging short-form video content and dynamic visual storytelling.",
-            "text": "#FFFFFF"
-          }
-        ]
+        "desc": "",
+        "desc_en": "",
+        "projects": []
       },
       {
         "id": "work-internship",
@@ -1097,9 +1134,9 @@
     "cards": {
       "desc": {
         "label": "about",
-        "text": "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music",
+        "text": "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, UI/UX, illustration and packaging, and I have a keen interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music",
         "label_en": "about",
-        "text_en": "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, interaction/UX, illustration and packaging, and I have an interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music"
+        "text_en": "hello, i'm Sakina Ali\n\nI'm a student who loves turning little ideas into loud, happy visuals! I work on graphic, brand and visual design, UI/UX, illustration and packaging, and I have a keen interest in communication and interaction design. I like art (a lot), and I make content on Instagram @sakitopia — come say hi!\n\ninterests: graphic design, brand design, visual design, illustration, packaging design, interaction design, UX design, UI/UX, art, music"
       },
       "cv": {
         "label": "experience",
@@ -1115,9 +1152,9 @@
       },
       "content": {
         "label": "Content Creation",
-        "text": "Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!",
+        "text": "Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.",
         "label_en": "Content Creation",
-        "text_en": "Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by, explore my latest posts, and say hello!"
+        "text_en": "Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts."
       }
     },
     "how": "",
