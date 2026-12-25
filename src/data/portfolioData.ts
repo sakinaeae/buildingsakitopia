@@ -9,7 +9,7 @@ export const fallbackPortfolioData: PortfolioData = {
         name: 'graphic & brand design',
         bg: '#EC7448',
         text: '#FFFFFF',
-        font: 'Space Grotesk',
+        font: 'Syne',
         desc: 'Identités visuelles, systèmes de marque, affiches et direction artistique globale.',
         desc_en: 'Brand identity systems, visual guidelines, posters, and global creative direction.',
         projects: [

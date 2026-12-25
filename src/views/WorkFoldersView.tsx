@@ -485,6 +485,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
               {/* Colored Cardboard File Sheet — ends strictly at the bottom of the white paper sheet when open */}
               <div
                 className={`divider-sheet${isOpen ? ' is-open' : ''}`}
+                data-folder-id={client.id || ''}
                 onClick={() => toggleExpand(i)}
                 onPointerEnter={(e) => handleFolderPointerEnter(e, i)}
                 onPointerLeave={(e) => handleFolderPointerLeave(e, i)}
@@ -594,10 +595,21 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                       fontSize: isOpen
                         ? 'clamp(28px, 4.4vw, 62px)'
                         : 'clamp(22px, 3.8vw, 54px)',
-                      fontWeight: 900,
+                      fontWeight:
+                        client.id === 'work-graphic-brand'
+                          ? 800
+                          : client.id === 'work-uiux'
+                          ? 700
+                          : 900,
                       lineHeight: 1.04,
                       letterSpacing:
-                        client.font === 'Oswald' || client.font === 'Anton' ? '0.02em' : '-0.02em',
+                        client.font === 'Oswald' || client.font === 'Anton'
+                          ? '0.02em'
+                          : client.id === 'work-graphic-brand'
+                          ? '-0.03em'
+                          : client.id === 'work-uiux'
+                          ? '0em'
+                          : '-0.02em',
                       opacity: 1,
                       textShadow: 'none',
                     }}
