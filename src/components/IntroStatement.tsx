@@ -24,13 +24,6 @@ const INTRO_CHARMS: Record<string, CharmConfig> = {
     swayDur: 3.5,
     swayDelay: 0.4,
   },
-  dog: {
-    src: '/assets/img/intro-charms/balloon-dog.png',
-    alt: 'Playful 3D rainbow balloon dog charm',
-    tilt: -5,
-    swayDur: 4.1,
-    swayDelay: 0.8,
-  },
   rainbow: {
     src: '/assets/img/intro-charms/rainbow.png',
     alt: 'Chunky 3D rainbow charm',
@@ -263,7 +256,6 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
               className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#DA4C8E]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
             />
           </span>{' '}
-          <GentleCharm {...INTRO_CHARMS.dog} prefersReduced={prefersReduced} />{' '}
           turn into{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span

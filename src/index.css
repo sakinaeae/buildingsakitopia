@@ -207,6 +207,77 @@
   }
 }
 
+/* ============================================================
+   Case-study scroll bar — always-visible custom bar on the
+   side of project modals so visitors can see how much
+   content there is and where they are. Native bar hidden to
+   avoid doubling up (it is invisible on mobile anyway).
+   ============================================================ */
+.case-study-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.case-study-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.case-study-scrollbar {
+  position: absolute;
+  top: 64px;
+  right: 7px;
+  bottom: 14px;
+  width: 11px;
+  z-index: 50;
+  border-radius: 999px;
+  background: rgba(250, 250, 247, 0.72);
+  border: 1.5px solid rgba(23, 23, 23, 0.3);
+  box-shadow: 2px 2px 0 rgba(23, 23, 23, 0.18);
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.case-study-scrollbar-thumb {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #ec7448;
+  border: 1.5px solid #171717;
+  cursor: grab;
+  will-change: transform;
+}
+.case-study-scrollbar:hover .case-study-scrollbar-thumb,
+.case-study-scrollbar.is-dragging .case-study-scrollbar-thumb {
+  background: #ff4d80;
+}
+.case-study-scrollbar.is-dragging .case-study-scrollbar-thumb {
+  cursor: grabbing;
+}
+/* Project name hyperlinked wherever it appears in its description */
+.project-name-link {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: #ec7448;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.project-name-link:hover {
+  background-color: #ec7448;
+  color: #ffffff;
+}
+
+@media (max-width: 639px) {
+  .case-study-scrollbar {
+    top: 60px;
+    right: 5px;
+    bottom: 10px;
+    width: 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .saki-loader {
     transition-duration: 0.15s;
