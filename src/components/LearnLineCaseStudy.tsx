@@ -13,6 +13,15 @@ export const LearnLineCaseStudy: React.FC<LearnLineCaseStudyProps> = ({
 }) => {
   return (
     <div className="w-full bg-[#FFFDF2] flex flex-col">
+      {/* Beginning: Live Website inside a Laptop Mockup Frame */}
+      <LaptopWebsiteFrame
+        url="https://learn-line.vercel.app/"
+        title="Learn Line — Live EdTech Platform"
+        bgColor="#0F172A"
+        accentColor="#F7C600"
+        accentTextColor="#0F172A"
+      />
+
       <div
         className="relative w-full overflow-hidden bg-[#FFFDF2]"
         style={{ aspectRatio: `${FRAME_W} / ${FRAME_H}` }}
@@ -78,14 +87,6 @@ export const LearnLineCaseStudy: React.FC<LearnLineCaseStudyProps> = ({
         )}
       </div>
 
-      {/* Live Website inside a Laptop Mockup Frame */}
-      <LaptopWebsiteFrame
-        url="https://learn-line.vercel.app/"
-        title="Learn Line — Live EdTech Platform"
-        bgColor="#0F172A"
-        accentColor="#F7C600"
-        accentTextColor="#0F172A"
-      />
     </div>
   );
 };

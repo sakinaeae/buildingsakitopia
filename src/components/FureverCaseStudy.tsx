@@ -115,6 +115,15 @@ export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
 }) => {
   return (
     <div className="w-full bg-[#0D5486] overflow-hidden flex flex-col gap-0">
+      {/* Beginning: Live Website inside a Laptop Mockup Frame */}
+      <LaptopWebsiteFrame
+        url="https://furever-adoption.vercel.app/"
+        title="Furever — Live Pet Adoption Website"
+        bgColor="#0D5486"
+        accentColor="#FCD359"
+        accentTextColor="#0D5486"
+      />
+
       {/* Slide 1 replacement: Furever logo animation (fits to screen, no zoom, zero gap) */}
       <VideoOrFallback
         videoSrc={FUREVER_LOGO_VIDEO}
@@ -181,14 +190,6 @@ export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
         />
       )}
 
-      {/* Live Website inside a Laptop Mockup Frame */}
-      <LaptopWebsiteFrame
-        url="https://furever-adoption.vercel.app/"
-        title="Furever — Live Pet Adoption Website"
-        bgColor="#0D5486"
-        accentColor="#FCD359"
-        accentTextColor="#0D5486"
-      />
     </div>
   );
 };

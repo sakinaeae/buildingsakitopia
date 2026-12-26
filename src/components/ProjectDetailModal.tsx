@@ -113,13 +113,6 @@ function renderBriefWithLinks(text: string): React.ReactNode {
   });
 }
 
-// Projects with a live interactive website embedded in their case study.
-// The Open Live Site button also sits in the description (hero) area.
-const LIVE_SITES: Record<string, { url: string; accent: string; accentText: string }> = {
-  furever: { url: 'https://furever-adoption.vercel.app/', accent: '#FCD359', accentText: '#0D5486' },
-  'learn-line': { url: 'https://learn-line.vercel.app/', accent: '#0F172A', accentText: '#F7C600' },
-};
-
 const ToolIconButton: React.FC<{ tool: ToolItem }> = ({ tool }) => (
   <button
     type="button"
@@ -305,28 +298,6 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
               >
                 {renderBriefWithLinks(brief)}
               </motion.p>
-            )}
-
-            {LIVE_SITES[project.id] && (
-              <motion.div
-                initial={prefersReduced ? undefined : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.29, ease: [0.22, 1, 0.36, 1] }}
-                className="pt-1"
-              >
-                <a
-                  href={LIVE_SITES[project.id].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold no-underline hover:opacity-90 transition-opacity shadow-sm"
-                  style={{
-                    backgroundColor: LIVE_SITES[project.id].accent,
-                    color: LIVE_SITES[project.id].accentText,
-                  }}
-                >
-                  Open Live Site ↗
-                </a>
-              </motion.div>
             )}
 
             {tools.length > 0 && (
