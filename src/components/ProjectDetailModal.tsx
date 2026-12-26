@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { Client, Language, Project } from '../types';
@@ -92,10 +92,45 @@ const BRIEF_LINKS: { regex: RegExp; url: string }[] = [
   { regex: /^lalbagh$/i, url: 'https://lalbaghbotanicalgarden.com/' },
 ];
 
-function renderBriefWithLinks(text: string): React.ReactNode {
-  const parts = text.split(/(ranga\s*shankara|bangalore\s*international\s*centre|pes(?:\s+university)?|dsgnr(?:\s+club)?|lalbagh)/gi);
+// Wherever the project name appears in its own description, it links to
+// the live site (replaces the old Open Live Site description button).
+const PROJECT_NAME_LINKS: Record<string, { name: string; url: string }> = {
+  furever: { name: 'FurEver', url: 'https://furever-adoption.vercel.app/' },
+  'learn-line': { name: 'Learn Line', url: 'https://learn-line.vercel.app/' },
+};
+
+function renderBriefWithLinks(text: string, projectId?: string): React.ReactNode {
+  const projectLink = projectId ? PROJECT_NAME_LINKS[projectId] : undefined;
+  const namePattern = projectLink
+    ? projectLink.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    : null;
+  const splitRegex = new RegExp(
+    `(${[
+      ...(namePattern ? [namePattern] : []),
+      'ranga\\s*shankara',
+      'bangalore\\s*international\\s*centre',
+      'pes(?:\\s+university)?',
+      'dsgnr(?:\\s+club)?',
+      'lalbagh',
+    ].join('|')})`,
+    'gi'
+  );
+  const parts = text.split(splitRegex);
   if (parts.length === 1) return text;
   return parts.map((part, idx) => {
+    if (projectLink && part.toLowerCase() === projectLink.name.toLowerCase()) {
+      return (
+        <a
+          key={`project-link-${idx}`}
+          href={projectLink.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="project-name-link"
+        >
+          {part}
+        </a>
+      );
+    }
     const match = BRIEF_LINKS.find((entry) => entry.regex.test(part));
     return match ? (
       <a
@@ -112,13 +147,6 @@ function renderBriefWithLinks(text: string): React.ReactNode {
     );
   });
 }
-
-// Projects with a live interactive website embedded in their case study.
-// The Open Live Site button also sits in the description (hero) area.
-const LIVE_SITES: Record<string, { url: string; accent: string; accentText: string }> = {
-  furever: { url: 'https://furever-adoption.vercel.app/', accent: '#FCD359', accentText: '#0D5486' },
-  'learn-line': { url: 'https://learn-line.vercel.app/', accent: '#0F172A', accentText: '#F7C600' },
-};
 
 const ToolIconButton: React.FC<{ tool: ToolItem }> = ({ tool }) => (
   <button
@@ -161,7 +189,39 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
 }) => {
   const prefersReduced = Boolean(useReducedMotion());
   const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ pointerId: number; startY: number; startScrollTop: number } | null>(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [scrollbar, setScrollbar] = useState({ thumbHeight: 0, thumbTop: 0, scrollable: false });
+  const [draggingScrollbar, setDraggingScrollbar] = useState(false);
+
+  // Custom always-visible scroll bar: thumb size is proportional to the
+  // visible fraction, so a long case study gets a small thumb.
+  const updateScrollbar = useCallback(() => {
+    const el = scrollRef.current;
+    const track = trackRef.current;
+    if (!el || !track) return;
+    const trackHeight = track.clientHeight;
+    if (trackHeight <= 0) return;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    const scrollable = maxScroll > 4;
+    const visibleFrac =
+      el.scrollHeight > 0 ? Math.min(1, el.clientHeight / el.scrollHeight) : 1;
+    const thumbHeight = scrollable
+      ? Math.max(38, Math.round(trackHeight * visibleFrac))
+      : trackHeight;
+    const progress = scrollable
+      ? Math.min(1, Math.max(0, el.scrollTop / maxScroll))
+      : 0;
+    const thumbTop = Math.round(progress * Math.max(0, trackHeight - thumbHeight));
+    setScrollbar((prev) =>
+      prev.thumbHeight === thumbHeight &&
+      prev.thumbTop === thumbTop &&
+      prev.scrollable === scrollable
+        ? prev
+        : { thumbHeight, thumbTop, scrollable }
+    );
+  }, []);
 
   const { scrollYProgress } = useScroll({ container: scrollRef });
   const smoothProgress = useSpring(scrollYProgress, {
@@ -174,11 +234,75 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTo({ top: 0, behavior: 'auto' });
-    const onScroll = () => setShowTopBtn(el.scrollTop > 560);
+    const onScroll = () => {
+      setShowTopBtn(el.scrollTop > 560);
+      updateScrollbar();
+    };
     el.addEventListener('scroll', onScroll, { passive: true });
+    // Content height grows as slide images load; keep the thumb honest.
+    el.addEventListener('load', updateScrollbar, true);
+    window.addEventListener('resize', updateScrollbar);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollbar) : null;
+    resizeObserver?.observe(el);
+    if (trackRef.current) resizeObserver?.observe(trackRef.current);
+    Array.from(el.children).forEach((child) => resizeObserver?.observe(child));
     onScroll();
-    return () => el.removeEventListener('scroll', onScroll);
-  }, [project.id]);
+    const raf = requestAnimationFrame(updateScrollbar);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      el.removeEventListener('load', updateScrollbar, true);
+      window.removeEventListener('resize', updateScrollbar);
+      resizeObserver?.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [project.id, updateScrollbar]);
+
+  const onScrollbarPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    const track = trackRef.current;
+    if (!el || !track || !scrollbar.scrollable) return;
+    e.preventDefault();
+    const isThumb = (e.target as HTMLElement).dataset.scrollThumb === 'true';
+    if (!isThumb) {
+      // Click on the track: jump so the thumb centres on the click.
+      const rect = track.getBoundingClientRect();
+      const range = track.clientHeight - scrollbar.thumbHeight;
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      if (range > 0 && maxScroll > 0) {
+        const thumbTop = Math.min(
+          range,
+          Math.max(0, e.clientY - rect.top - scrollbar.thumbHeight / 2)
+        );
+        el.scrollTop = (thumbTop / range) * maxScroll;
+      }
+    }
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      startScrollTop: el.scrollTop,
+    };
+    setDraggingScrollbar(true);
+    track.setPointerCapture(e.pointerId);
+  };
+
+  const onScrollbarPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const el = scrollRef.current;
+    const track = trackRef.current;
+    if (!drag || drag.pointerId !== e.pointerId || !el || !track) return;
+    const range = track.clientHeight - scrollbar.thumbHeight;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    if (range <= 0 || maxScroll <= 0) return;
+    el.scrollTop = drag.startScrollTop + ((e.clientY - drag.startY) / range) * maxScroll;
+  };
+
+  const endScrollbarDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId === e.pointerId) {
+      dragRef.current = null;
+      setDraggingScrollbar(false);
+    }
+  };
 
   const heroBg = accentColor || project.bg || category.bg || '#4B82B0';
   const heroLight = isLightColor(heroBg);
@@ -239,14 +363,18 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
 
   return (
     <motion.div
-      ref={scrollRef}
       initial={initialFlip}
       animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94, y: 20 }}
       transition={{ duration: 0.46, ease: [0.22, 1, 0.36, 1] }}
-      className="relative z-10 w-full max-w-4xl h-[93svh] sm:h-auto sm:max-h-[92vh] overflow-y-auto overflow-x-hidden overscroll-contain bg-[#fafaf7] text-[#171717] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-black/10"
+      className="relative z-10 w-full max-w-4xl h-[93svh] sm:h-auto sm:max-h-[92vh] overflow-hidden flex flex-col bg-[#fafaf7] text-[#171717] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-black/10"
       onClick={(e) => e.stopPropagation()}
     >
+      <div
+        ref={scrollRef}
+        tabIndex={0}
+        className="case-study-scroll relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain focus:outline-none"
+      >
       {/* Sleek Scroll Progress Bar + Minimal Close Button */}
       <div className="sticky top-0 z-40 h-0 pointer-events-none">
         {continuousImages.length > 1 && (
@@ -303,30 +431,8 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
                 className="m-0 text-[14px] sm:text-[15.5px] font-medium leading-[1.55] max-w-[65ch] whitespace-pre-line"
                 style={{ color: heroSubInk }}
               >
-                {renderBriefWithLinks(brief)}
+                {renderBriefWithLinks(brief, project.id)}
               </motion.p>
-            )}
-
-            {LIVE_SITES[project.id] && (
-              <motion.div
-                initial={prefersReduced ? undefined : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.29, ease: [0.22, 1, 0.36, 1] }}
-                className="pt-1"
-              >
-                <a
-                  href={LIVE_SITES[project.id].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold no-underline hover:opacity-90 transition-opacity shadow-sm"
-                  style={{
-                    backgroundColor: LIVE_SITES[project.id].accent,
-                    color: LIVE_SITES[project.id].accentText,
-                  }}
-                >
-                  Open Live Site ↗
-                </a>
-              </motion.div>
             )}
 
             {tools.length > 0 && (
@@ -575,7 +681,7 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
 
       {/* Subtle Floating Back-to-Top Button for Long Case Studies */}
       {continuousImages.length > 6 && (
-        <div className="sticky bottom-5 z-30 flex justify-end px-5 pointer-events-none">
+        <div className="sticky bottom-5 z-30 flex justify-end pl-5 pr-10 pointer-events-none">
           <motion.button
             type="button"
             onClick={scrollToTop}
@@ -598,6 +704,29 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
           </motion.button>
         </div>
       )}
+      </div>
+
+      {/* Always-visible scroll bar: shows how much case study there is */}
+      <div
+        ref={trackRef}
+        aria-hidden="true"
+        data-testid="case-study-scrollbar"
+        className={`case-study-scrollbar ${draggingScrollbar ? 'is-dragging' : ''}`}
+        onPointerDown={onScrollbarPointerDown}
+        onPointerMove={onScrollbarPointerMove}
+        onPointerUp={endScrollbarDrag}
+        onPointerCancel={endScrollbarDrag}
+      >
+        <div
+          data-scroll-thumb="true"
+          data-testid="case-study-scrollbar-thumb"
+          className="case-study-scrollbar-thumb"
+          style={{
+            height: scrollbar.thumbHeight ? `${scrollbar.thumbHeight}px` : '100%',
+            transform: `translateY(${scrollbar.thumbTop}px)`,
+          }}
+        />
+      </div>
     </motion.div>
   );
 };

@@ -4,8 +4,8 @@ import { TOOL_GROUPS } from '../components/ToolIcons';
 import { SOCIAL_LINKS } from '../components/Footer';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
 import { LanyardBadge } from '../components/LanyardBadge';
-import { formatFollowers, useBeholdFeed } from '../data/behold';
-import { InstagramPostStrip } from '../components/InstagramPosts';
+import { useBeholdFeed } from '../data/behold';
+import { MiniInstagramAccount } from '../components/InstagramPosts';
 
 export type AboutCardKey = 'desc' | 'cv' | 'contact';
 
@@ -47,8 +47,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
 
   // Behold Instagram feed — fetched only when the content-creation
   // card is in front; shared/cached with the Work folder placement.
-  const { feed: beholdFeed } = useBeholdFeed(order[0] === 'contact');
-  const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
+  const { feed: beholdFeed, status: beholdStatus } = useBeholdFeed(order[0] === 'contact');
 
   const rootRef = useRef<HTMLElement | null>(null);
   const folderRef = useRef<HTMLDivElement | null>(null);
@@ -313,11 +312,6 @@ export const AboutView: React.FC<AboutViewProps> = ({
     },
   ];
 
-  const instaHighlights = [
-    { label: 'days', img: '/assets/img/insta/highlight-days.png' },
-    { label: 'postcarded', img: '/assets/img/insta/highlight-postcarded.png' },
-    { label: 'starred', img: '/assets/img/insta/highlight-starred.png' },
-  ];
 
   return (
     <main className="about-root" id="about-root" ref={rootRef}>
@@ -782,132 +776,20 @@ export const AboutView: React.FC<AboutViewProps> = ({
                     )}
 
                     {/* Tab 3: Content Creation (Red Sheet) */}
-                    {key === 'contact' && (() => {
-                      const social = about.social;
-                      const igPlatform = social?.platforms?.find(
-                        (p) => (p.kind || '').toLowerCase() === 'instagram'
-                      );
-                      const igUrl = igPlatform?.url || SOCIAL_LINKS.instagram;
-                      const igHandle = social?.handle || igPlatform?.handle || '@sakitopia';
-                      const igFollowers =
-                        beholdFollowers || igPlatform?.followers?.trim() || '26.4K';
-
-                      return (
-                        <div className="hub">
-                          <header className="hub-head">
-                            <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
-                              {lang === 'fr'
-                                ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                                : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
-                            </p>
-
-                            <div className="hub-platforms">
-                              <a
-                                href={igUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hub-chip hub-chip-instagram min-w-[92px] px-3 py-2.5"
-                                title={igHandle}
-                              >
-                                <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                  <use href="#ab-instagram" />
-                                </svg>
-                                <span className="hub-count">
-                                  <b>{igFollowers}</b>
-                                  <span>Followers</span>
-                                </span>
-                              </a>
-                              <a
-                                href={SOCIAL_LINKS.linktree}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hub-chip min-w-[92px] px-3 py-2.5"
-                                title="linktr.ee/sakitopia"
-                              >
-                                <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                  <use href="#ab-linktree" />
-                                </svg>
-                                <span className="hub-count">
-                                  <b>Linktree</b>
-                                  <span>All Links</span>
-                                </span>
-                              </a>
-                            </div>
-                          </header>
-
-                          {/* Linked @sakitopia Instagram Profile Card */}
-                          <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-3.5 sm:p-4 text-[#f7f0e4]">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                              <a
-                                href={igUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-3 text-inherit no-underline group min-w-0"
-                              >
-                                <img
-                                  src="/assets/img/insta/avatar.png"
-                                  alt="Sakina (@sakitopia) Instagram profile photo"
-                                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-[#f7f0e4]/40 shrink-0 transition-transform duration-200 group-hover:scale-105"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-baseline gap-1.5 flex-wrap">
-                                    <span className="text-[14.5px] sm:text-[15px] font-extrabold leading-none tracking-[-0.01em] group-hover:underline">
-                                      {igHandle}
-                                    </span>
-                                    <span className="text-[12px] sm:text-[12.5px] font-medium opacity-75 leading-none">
-                                      Sakina
-                                    </span>
-                                  </div>
-                                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] sm:text-[12px] opacity-90">
-                                    <span><strong className="font-bold">7</strong> Posts</span>
-                                    <span><strong className="font-bold">{igFollowers}</strong> Followers</span>
-                                    <span><strong className="font-bold">174</strong> Following</span>
-                                  </div>
-                                  <div className="mt-1 text-[11px] sm:text-[11.5px] opacity-85 truncate">
-                                    Art &amp; Design · Bangalore
-                                  </div>
-                                </div>
-                              </a>
-
-                              <a
-                                href={igUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f7f0e4] px-4 py-2 text-[12px] font-bold text-[#a82622] no-underline transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white w-full sm:w-auto shrink-0"
-                              >
-                                View Profile ↗
-                              </a>
-                            </div>
-
-                            <div className="mt-3.5 pt-3 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-3">
-                              {instaHighlights.map((hl) => (
-                                <a
-                                  key={hl.label}
-                                  href={igUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-1.5 text-[#f7f0e4]/90 no-underline hover:text-white transition-colors"
-                                >
-                                  <img
-                                    src={hl.img}
-                                    alt={`${hl.label} highlight`}
-                                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-[#f7f0e4]/45"
-                                  />
-                                  <span className="text-[11px] sm:text-[11.5px] font-semibold capitalize">
-                                    {hl.label}
-                                  </span>
-                                </a>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Latest Instagram posts (Behold) — only when feed data exists */}
-                          {beholdFeed && (
-                            <InstagramPostStrip posts={beholdFeed.posts} lang={lang} />
-                          )}
+                    {key === 'contact' && (
+                      <div className="hub">
+                        {/* Mini Instagram account */}
+                        <div className="w-full max-w-[440px] mx-auto">
+                          <MiniInstagramAccount
+                            feed={beholdFeed}
+                            status={beholdStatus}
+                            postCount={3}
+                            lang={lang}
+                            compact
+                          />
                         </div>
-                      );
-                    })()}
+                      </div>
+                    )}
                   </div>
                 </section>
               );

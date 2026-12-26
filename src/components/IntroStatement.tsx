@@ -24,13 +24,6 @@ const INTRO_CHARMS: Record<string, CharmConfig> = {
     swayDur: 3.5,
     swayDelay: 0.4,
   },
-  dog: {
-    src: '/assets/img/intro-charms/balloon-dog.png',
-    alt: 'Playful 3D rainbow balloon dog charm',
-    tilt: -5,
-    swayDur: 4.1,
-    swayDelay: 0.8,
-  },
   rainbow: {
     src: '/assets/img/intro-charms/rainbow.png',
     alt: 'Chunky 3D rainbow charm',
@@ -80,8 +73,8 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
       prefersReduced
         ? { rotate: tilt }
         : {
-            y: [-3, 3, -3],
-            rotate: [tilt - 4, tilt + 4, tilt - 4],
+            y: [-1, 1, -1],
+            rotate: [tilt - 1.25, tilt + 1.25, tilt - 1.25],
           }
     }
     transition={{
@@ -94,9 +87,9 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
       prefersReduced
         ? undefined
         : {
-            scale: 1.14,
-            y: -2,
-            rotate: tilt + (tilt >= 0 ? 6 : -6),
+            scale: 1.05,
+            y: -1,
+            rotate: tilt + (tilt >= 0 ? 2 : -2),
             transition: { type: 'spring', stiffness: 360, damping: 18 },
           }
     }
@@ -136,8 +129,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
       lastTime = now;
 
       const target = pointerTarget.current;
-      const targetRy = target.active ? target.x * 12 : 0;
-      const targetRx = target.active ? -target.y * 10 : 0;
+      const targetRy = target.active ? target.x * 4 : 0;
+      const targetRx = target.active ? -target.y * 3.5 : 0;
 
       const lerp = 1 - Math.exp(-dt * 8.5);
       pointerState.current.rx += (targetRx - pointerState.current.rx) * lerp;
@@ -208,7 +201,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           a{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] italic font-semibold text-[1.09em] tracking-[0em]"
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               little corner
@@ -223,8 +216,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           where{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-extrabold text-[0.94em] tracking-[-0.03em]"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               ideas take shape
             </span>
@@ -238,8 +231,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
         <span className="block md:whitespace-nowrap">
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.07em] tracking-[0.005em] group-hover:text-[#EC7448] transition-colors duration-200"
-              style={{ fontFamily: "'Righteous', cursive, sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em] group-hover:text-[#EC7448] transition-colors duration-200"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               creativity
             </span>
@@ -253,8 +246,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           , and{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.03em] tracking-[0.015em]"
-              style={{ fontFamily: "'Special Elite', cursive, monospace" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               random thoughts
             </span>
@@ -263,12 +256,11 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
               className="pointer-events-none absolute left-0 right-0 bottom-[0.14em] h-[0.42em] bg-[#DA4C8E]/30 rounded-[3px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
             />
           </span>{' '}
-          <GentleCharm {...INTRO_CHARMS.dog} prefersReduced={prefersReduced} />{' '}
           turn into{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.13em] tracking-[-0.01em]"
-              style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               something real
             </span>
@@ -283,7 +275,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           — a{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] italic font-bold text-[1.1em] tracking-[0em]"
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               studio
@@ -296,8 +288,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           of things{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] italic font-medium text-[0.91em] tracking-[-0.025em]"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               designed
             </span>
@@ -309,8 +301,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           ,{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-bold text-[1.06em] tracking-[0.005em]"
-              style={{ fontFamily: "'Oswald', sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               made
             </span>
@@ -323,8 +315,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           and{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.06em] tracking-[0.005em]"
-              style={{ fontFamily: "'Righteous', cursive, sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               loved
             </span>
@@ -341,7 +333,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
             type="button"
             onClick={handleFoldersClick}
             className="inline border-0 bg-transparent p-0 font-extrabold text-[0.96em] tracking-[-0.02em] text-inherit cursor-pointer hover:text-[#EC7448] transition-colors duration-200 lowercase underline decoration-[#EC7448]/60 decoration-2 underline-offset-4"
-            style={{ fontFamily: "'Syne', sans-serif" }}
+            style={{ fontFamily: "'Bricolage Grotesque', system-ui, -apple-system, sans-serif" }}
           >
             folders
           </button>{' '}
@@ -354,7 +346,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           <motion.span
             className="inline-flex items-center align-middle ml-1.5 text-[#EC7448]"
             style={{ transformStyle: 'preserve-3d' }}
-            animate={prefersReduced ? {} : { x: [0, 3.5, 0], y: [0, 3.5, 0] }}
+            animate={prefersReduced ? {} : { x: [0, 1.2, 0], y: [0, 1.2, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
             aria-hidden="true"
           >

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { LaptopWebsiteFrame } from './LaptopWebsiteFrame';
+import { FUREVER_DISCOVER_VIDEO, FUREVER_LOGO_VIDEO } from '../data/fureverVideos';
 
 interface FureverCaseStudyProps {
   prefersReduced: boolean;
@@ -37,26 +38,106 @@ const GifOrFallback: React.FC<{
   );
 };
 
+// The animations are embedded as base64 data URIs (binary files can't go
+// through the repo push route). Safari/iOS won't play data-URI videos and
+// just shows the poster, so decode them to Blob URLs, which it does play.
+const blobUrlCache = new Map<string, string>();
+const toPlayableSrc = (src: string): string => {
+  if (!src.startsWith('data:')) return src;
+  const cached = blobUrlCache.get(src);
+  if (cached) return cached;
+  try {
+    const [header, base64] = src.split(',', 2);
+    const mime = header.match(/data:([^;]+)/)?.[1] || 'video/mp4';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    blobUrlCache.set(src, url);
+    return url;
+  } catch {
+    return src;
+  }
+};
+
+const VideoOrFallback: React.FC<{
+  videoSrc: string;
+  fallbackSrc: string;
+  alt: string;
+  aspectRatio: string;
+}> = ({ videoSrc, fallbackSrc, alt, aspectRatio }) => {
+  const [useFallback, setUseFallback] = useState(false);
+  const playableSrc = React.useMemo(() => toPlayableSrc(videoSrc), [videoSrc]);
+
+  if (useFallback) {
+    return (
+      <img
+        src={fallbackSrc}
+        alt={alt}
+        className="w-full h-auto block select-none object-cover"
+        style={{ aspectRatio }}
+        loading="eager"
+        decoding="async"
+      />
+    );
+  }
+
+  return (
+    <video
+      ref={(el) => {
+        if (el) {
+          el.muted = true;
+          el.defaultMuted = true;
+        }
+      }}
+      src={playableSrc}
+      poster={fallbackSrc}
+      aria-label={alt}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      onCanPlay={(e) => {
+        e.currentTarget.muted = true;
+        e.currentTarget.play().catch(() => undefined);
+      }}
+      onError={() => setUseFallback(true)}
+      className="w-full h-auto block select-none object-cover"
+      style={{ aspectRatio }}
+    />
+  );
+};
+
 export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
   prefersReduced,
   scrollRef,
 }) => {
   return (
     <div className="w-full bg-[#0D5486] overflow-hidden flex flex-col gap-0">
-      {/* Slide 1 replacement: Furever Logo GIF (fits to screen, no zoom, zero gap) */}
-      <GifOrFallback
-        gifSrc="/assets/img/furever/furever-logo.gif"
-        fallbackSrc="/assets/img/furever/slide-01.jpg"
-        alt="Furever — Animated Brand Intro"
-        eager
+      {/* Beginning: Live Website inside a Laptop Mockup Frame */}
+      <LaptopWebsiteFrame
+        url="https://furever-adoption.vercel.app/"
+        title="Furever — Live Pet Adoption Website"
+        bgColor="#0D5486"
+        accentColor="#FCD359"
+        accentTextColor="#0D5486"
       />
 
-      {/* Slide 2 replacement: Discover Pets GIF (fits to screen, no zoom, zero gap) */}
-      <GifOrFallback
-        gifSrc="/assets/img/furever/discover.gif"
+      {/* Slide 1 replacement: Furever logo animation (fits to screen, no zoom, zero gap) */}
+      <VideoOrFallback
+        videoSrc={FUREVER_LOGO_VIDEO}
+        fallbackSrc="/assets/img/furever/slide-01.jpg"
+        alt="Furever — Animated Brand Intro"
+        aspectRatio="1600 / 800"
+      />
+
+      {/* Slide 2 replacement: Discover → Match → Meet animation (fits to screen, no zoom, zero gap) */}
+      <VideoOrFallback
+        videoSrc={FUREVER_DISCOVER_VIDEO}
         fallbackSrc="/assets/img/furever/discover-fallback.jpg"
         alt="Furever — Discover Pets Near You"
-        eager
+        aspectRatio="864 / 576"
       />
 
       {/* Slides 03–32 with subtle scroll-in animation and zero gap */}
@@ -109,14 +190,6 @@ export const FureverCaseStudy: React.FC<FureverCaseStudyProps> = ({
         />
       )}
 
-      {/* Live Website inside a Laptop Mockup Frame */}
-      <LaptopWebsiteFrame
-        url="https://furever-adoption.vercel.app/"
-        title="Furever — Live Pet Adoption Website"
-        bgColor="#0D5486"
-        accentColor="#FCD359"
-        accentTextColor="#0D5486"
-      />
     </div>
   );
 };

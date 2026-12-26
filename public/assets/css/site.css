@@ -309,15 +309,15 @@ html.playing .site-header--home {
 /* --- Boucle : lettres, puis l'exclamation, puis les étoiles --- */
 @keyframes letterBump {
   0%, 12%, 100% { transform: translateY(0); }
-  6%            { transform: translateY(-9px); }
+  6%            { transform: translateY(-3px); }
 }
 @keyframes exclaBump {
   0%, 14%, 100% { transform: translateY(0) rotate(0deg); }
-  7%            { transform: translateY(-11px) rotate(-4deg); }
+  7%            { transform: translateY(-3.5px) rotate(-1.5deg); }
 }
 @keyframes starBump {
   0%, 16%, 100% { transform: translateY(0); }
-  8%            { transform: translateY(-10px); }
+  8%            { transform: translateY(-3.5px); }
 }
 html.loaded .home-title .letter,
 html.loaded .saki-letter        { animation: letterBump var(--loop) ease-in-out infinite; }
