@@ -85,14 +85,6 @@ function isLightColor(hexBg?: string): boolean {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
 }
 
-const BRIEF_LINKS: { regex: RegExp; url: string }[] = [
-  { regex: /^ranga\s*shankara$/i, url: 'https://rangashankara.org/' },
-  { regex: /^bangalore\s*international\s*centre$/i, url: 'https://bangaloreinternationalcentre.org/' },
-  { regex: /^pes(?:\s+university)?$/i, url: 'https://pes.edu/' },
-  { regex: /^dsgnr(?:\s+club)?$/i, url: 'https://www.instagram.com/dsgnr_pesu/' },
-  { regex: /^lalbagh$/i, url: 'https://lalbaghbotanicalgarden.com/' },
-];
-
 // Wherever the project name appears in its own description, it links to
 // the live site (replaces the old Open Live Site description button).
 const PROJECT_NAME_LINKS: Record<string, { name: string; url: string }> = {
@@ -105,17 +97,11 @@ function renderBriefWithLinks(text: string, projectId?: string): React.ReactNode
   const namePattern = projectLink
     ? projectLink.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     : null;
-  const splitRegex = new RegExp(
-    `(${[
-      ...(namePattern ? [namePattern] : []),
-      'ranga\\s*shankara',
-      'bangalore\\s*international\\s*centre',
-      'pes(?:\\s+university)?',
-      'dsgnr(?:\\s+club)?',
-      'lalbagh',
-    ].join('|')})`,
-    'gi'
-  );
+  // Only link Sakina explicitly asked for: the project name in its own
+  // description (FurEver / Learn Line). No other words are linkified,
+  // and matching is whole-word only so substrings never link.
+  if (!namePattern) return text;
+  const splitRegex = new RegExp(`\\b(${namePattern})\\b`, 'gi');
   const parts = text.split(splitRegex);
   if (parts.length === 1) return text;
   return parts.map((part, idx) => {
@@ -132,20 +118,7 @@ function renderBriefWithLinks(text: string, projectId?: string): React.ReactNode
         </a>
       );
     }
-    const match = BRIEF_LINKS.find((entry) => entry.regex.test(part));
-    return match ? (
-      <a
-        key={`link-${idx}`}
-        href={match.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline decoration-current/60 underline-offset-4 hover:decoration-current hover:opacity-90 font-semibold transition-opacity"
-      >
-        {part}
-      </a>
-    ) : (
-      <React.Fragment key={`text-${idx}`}>{part}</React.Fragment>
-    );
+    return <React.Fragment key={`text-${idx}`}>{part}</React.Fragment>;
   });
 }
 
