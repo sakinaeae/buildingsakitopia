@@ -35,11 +35,19 @@ export const instagramBioLine = (feed: BeholdFeed | null | undefined): string =>
   feed?.biography?.trim().replace(/\s*\n\s*/g, ' · ') || 'Art & Design · Bangalore';
 
 /**
- * Instagram profile badge — a cream sticker pill that sits above the
- * Content Creation post grid. Avatar, username and follower count all
- * come from the live Behold feed at runtime (static values are only
- * the fetch-failure fallback), and the whole badge links to the live
- * profile derived from the feed username.
+ * Live profile bio, line breaks and emoji preserved exactly as on
+ * Instagram; static copy is only the fetch-failure fallback.
+ */
+export const instagramBio = (feed: BeholdFeed | null | undefined): string =>
+  feed?.biography?.trim() || 'Art & Design\nBangalore';
+
+/**
+ * Instagram profile badge — the shared live badge used above the
+ * Content Creation post grid and in the About contact card. Avatar,
+ * username, follower count and profile bio all come from the live
+ * Behold feed at runtime (static values are only the fetch-failure
+ * fallback), and the whole badge links to the live profile derived
+ * from the feed username.
  */
 export const InstagramBadge: React.FC<{ feed: BeholdFeed | null; lang?: string }> = ({
   feed,
@@ -47,21 +55,22 @@ export const InstagramBadge: React.FC<{ feed: BeholdFeed | null; lang?: string }
 }) => {
   const username = instagramUsername(feed);
   const followers = formatFollowers(feed?.followersCount) || '26.4K';
+  const bio = instagramBio(feed);
   return (
     <a
       data-ig-badge
       href={instagramProfileUrl(feed)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`@${username} on Instagram, ${followers} followers`}
-      className="group inline-flex max-w-full items-center gap-2.5 rounded-full border-2 border-[#171717] bg-[#f7f0e4] py-1.5 pl-1.5 pr-4 text-[#171717] no-underline shadow-[3px_3px_0_#171717] transition-transform duration-200 hover:-translate-y-0.5 hover:rotate-0 -rotate-1"
+      aria-label={`@${username} on Instagram, ${followers} followers. ${bio.replace(/\n/g, ', ')}`}
+      className="group flex w-full max-w-[430px] items-start gap-3 rounded-[1.35rem] border-2 border-[#171717] bg-[#f7f0e4] py-2.5 pl-2.5 pr-3.5 text-[#171717] no-underline shadow-[3px_3px_0_#171717] transition-transform duration-200 hover:-translate-y-0.5 hover:rotate-0 -rotate-1"
       style={{ fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}
     >
       <span className="relative shrink-0">
         <img
           src={feed?.profilePictureUrl || '/assets/img/insta/avatar.png'}
           alt=""
-          className="h-10 w-10 rounded-full border-2 border-[#EC7448] object-cover"
+          className="h-11 w-11 rounded-full border-2 border-[#EC7448] object-cover"
           loading="lazy"
         />
         <span
@@ -75,16 +84,24 @@ export const InstagramBadge: React.FC<{ feed: BeholdFeed | null; lang?: string }
           </svg>
         </span>
       </span>
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-[15px] font-extrabold tracking-[-0.01em] group-hover:underline">
-          @{username}
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="truncate text-[15px] font-extrabold tracking-[-0.01em] group-hover:underline">
+            @{username}
+          </span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#171717]/65">
+            {followers} {lang === 'fr' ? 'abonnés' : 'followers'}
+          </span>
         </span>
-        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#171717]/65">
-          {followers} {lang === 'fr' ? 'abonnés' : 'followers'}
+        <span
+          data-ig-bio
+          className="mt-1 whitespace-pre-line text-[12.5px] font-semibold leading-snug text-[#171717]/80"
+        >
+          {bio}
         </span>
       </span>
       <span
-        className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EC7448] text-[13px] font-extrabold text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EC7448] text-[13px] font-extrabold text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         aria-hidden="true"
       >
         ↗

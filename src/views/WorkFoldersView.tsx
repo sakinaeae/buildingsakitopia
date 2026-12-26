@@ -14,14 +14,12 @@ const DRAW_PLACEHOLDER_FOLDERS = new Set([
   'work-internship',
 ]);
 import { SOCIAL_LINKS } from '../components/Footer';
-import { formatFollowers, useBeholdFeed } from '../data/behold';
+import { useBeholdFeed } from '../data/behold';
 import {
   InstagramBadge,
   InstagramPostGrid,
   InstagramPostGridSkeleton,
-  instagramBioLine,
   instagramProfileUrl,
-  instagramUsername,
 } from '../components/InstagramPosts';
 
 const INSTA_REELS = [
@@ -156,10 +154,8 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
   const { feed: beholdFeed, status: beholdStatus } = useBeholdFeed(
     expandedIdx !== null && clients[expandedIdx]?.id === 'work-content-creation'
   );
-  const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
   // Live Instagram profile values from the feed; static fallback only if fetch fails.
   const igUrl = beholdFeed ? instagramProfileUrl(beholdFeed) : SOCIAL_LINKS.instagram;
-  const igHandle = `@${instagramUsername(beholdFeed)}`;
   const wrapRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const marqueeViewportRef = useRef<HTMLDivElement | null>(null);
@@ -698,24 +694,6 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
 
                                       <div className="flex items-center gap-2.5 shrink-0">
                                         <a
-                                          href={igUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-2.5 rounded-xl bg-black/20 hover:bg-black/30 border border-[#f7f0e4]/25 px-3.5 py-2.5 text-[#f7f0e4] no-underline transition-colors"
-                                          title={igHandle}
-                                        >
-                                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
-                                            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2" />
-                                            <circle cx="17.6" cy="6.4" r="1.4" />
-                                          </svg>
-                                          <span className="flex flex-col leading-tight">
-                                            <b className="text-[13px] font-extrabold">{beholdFollowers || '26.4K'}</b>
-                                            <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">Followers</span>
-                                          </span>
-                                        </a>
-
-                                        <a
                                           href={SOCIAL_LINKS.linktree}
                                           target="_blank"
                                           rel="noopener noreferrer"
@@ -733,49 +711,12 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                       </div>
                                     </div>
 
+                                    {/* Highlights — live profile badge sits above the post grid */}
                                     <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-4 text-[#f7f0e4]">
-                                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                        <a
-                                          href={igUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="flex items-center gap-3 text-inherit no-underline group min-w-0"
-                                        >
-                                          <img
-                                            src={beholdFeed?.profilePictureUrl || '/assets/img/insta/avatar.png'}
-                                            alt={`Sakina (${igHandle}) Instagram profile photo`}
-                                            className="w-14 h-14 rounded-full object-cover border border-[#f7f0e4]/45 shrink-0 transition-transform duration-200 group-hover:scale-105"
-                                          />
-                                          <div className="min-w-0 flex-1">
-                                            <div className="flex items-baseline gap-2 flex-wrap">
-                                              <span className="text-[16px] font-extrabold leading-none tracking-[-0.01em] group-hover:underline">
-                                                {igHandle}
-                                              </span>
-                                              <span className="text-[13px] font-medium opacity-75 leading-none">
-                                                Sakina
-                                              </span>
-                                            </div>
-                                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] opacity-90">
-                                              <span><strong className="font-bold">{beholdFollowers || '26.4K'}</strong> Followers</span>
-                                              <span><strong className="font-bold">{beholdFeed?.followsCount ?? 174}</strong> Following</span>
-                                            </div>
-                                            <div className="mt-1 text-[12px] opacity-85 truncate">
-                                              {instagramBioLine(beholdFeed)}
-                                            </div>
-                                          </div>
-                                        </a>
-
-                                        <a
-                                          href={igUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#f7f0e4] px-4 py-2 text-[12.5px] font-bold text-[#a82622] no-underline transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white w-full sm:w-auto shrink-0"
-                                        >
-                                          View Profile ↗
-                                        </a>
-                                      </div>
-
-                                      <div className="mt-4 pt-3.5 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-4">
+                                      <p className="m-0 mb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#f7f0e4]/70">
+                                        highlights
+                                      </p>
+                                      <div className="flex flex-wrap items-center gap-4">
                                         {INSTA_HIGHLIGHTS.map((hl) => (
                                           <a
                                             key={hl.label}
@@ -801,7 +742,9 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                   {/* Right: live Instagram badge + latest posts grid */}
                                   <div className="flex flex-col gap-2.5">
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                                      <InstagramBadge feed={beholdFeed} lang={lang} />
+                                      <div className="min-w-0 flex-1 basis-[280px]">
+                                        <InstagramBadge feed={beholdFeed} lang={lang} />
+                                      </div>
                                       <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f7f0e4]/70">
                                         {lang === 'fr' ? 'direct depuis instagram' : 'live from instagram'}
                                       </span>
