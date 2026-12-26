@@ -47,7 +47,7 @@ export interface BeholdFeed {
 export type BeholdStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 const CACHE_KEY = 'behold-feed-v1';
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours — free plan counts each feed request as a view
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour — new posts/followers/avatar show up automatically within the hour; free plan counts each feed request as a view, so don't go much lower
 
 let feedPromise: Promise<BeholdFeed | null> | null = null;
 
@@ -106,7 +106,7 @@ function loadFeed(): Promise<BeholdFeed | null> {
  * Shared Behold feed state. Both placements (Content Creation folder,
  * About strip) call this; the module-level promise + sessionStorage
  * cache mean the feed endpoint is hit at most once per session
- * (and at most once per 6 hours across reloads in the same tab session).
+ * (and at most once per hour across reloads in the same tab session).
  */
 export function useBeholdFeed(enabled = true): { feed: BeholdFeed | null; status: BeholdStatus } {
   const [feed, setFeed] = useState<BeholdFeed | null>(null);

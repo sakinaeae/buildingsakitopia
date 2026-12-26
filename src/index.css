@@ -126,10 +126,12 @@
 
 
 /* ============================================================
-   Custom cursor — orange dot + trailing ring (desktop only).
+   Custom cursor — funky sticker sparkle (desktop only).
    Rendered by src/components/SiteChrome.tsx; the native cursor
    is hidden only while the custom one is active, and text
-   fields keep their native text cursor.
+   fields keep their native text cursor. States (data-state):
+   default sparkle / hover pop + "click!" / down squash-burst /
+   scroll chevron badge / text (hidden).
    ============================================================ */
 @media (pointer: fine) {
   html.has-custom-cursor,
@@ -146,8 +148,7 @@
   }
 }
 
-.saki-cursor-dot,
-.saki-cursor-ring {
+.saki-cursor {
   position: fixed;
   top: 0;
   left: 0;
@@ -157,56 +158,113 @@
   transition: opacity 0.18s ease;
   will-change: transform;
 }
-.saki-cursor-dot.is-visible,
-.saki-cursor-ring.is-visible {
+.saki-cursor.is-visible {
   opacity: 1;
 }
 /* Over text fields the native cursor takes over. */
-.saki-cursor-dot[data-state="text"],
-.saki-cursor-ring[data-state="text"] {
+.saki-cursor[data-state="text"] {
   opacity: 0;
 }
 
-.saki-cursor-dot-inner {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #ec7448;
-  transition: transform 0.18s ease, background-color 0.18s ease;
-}
-.saki-cursor-dot[data-state="hover"] .saki-cursor-dot-inner {
-  transform: scale(0.6);
-}
-.saki-cursor-dot.is-down .saki-cursor-dot-inner {
-  transform: scale(1.5);
-}
-
-.saki-cursor-ring-inner {
+.saki-cursor-inner {
+  position: relative;
   display: block;
   width: 34px;
   height: 34px;
+  transform: rotate(-10deg) scale(1);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.saki-cursor-star,
+.saki-cursor-scrollbadge,
+.saki-cursor-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.saki-cursor-star {
+  fill: #ec7448;
+  filter: drop-shadow(2.5px 2.5px 0 rgba(23, 23, 23, 0.9));
+  transition: opacity 0.15s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.saki-cursor-burst {
+  opacity: 0;
+  transform: scale(0.55) rotate(-14deg);
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.saki-cursor-scrollbadge {
+  opacity: 0;
+  transform: scale(0.6) rotate(24deg);
+  filter: drop-shadow(2.5px 2.5px 0 rgba(23, 23, 23, 0.9));
+  transition: opacity 0.15s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.saki-cursor-clicklabel {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%) rotate(-6deg) scale(0.6);
+  padding: 1px 7px 2px;
+  border: 1.8px solid #171717;
   border-radius: 999px;
-  border: 1.5px solid rgba(236, 116, 72, 0.75);
-  background: rgba(236, 116, 72, 0);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.22s ease, border-color 0.22s ease;
+  background: #f7f0e4;
+  box-shadow: 2px 2px 0 #171717;
+  color: #171717;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.saki-cursor-ring[data-state="hover"] .saki-cursor-ring-inner {
-  transform: scale(1.65);
-  background: rgba(236, 116, 72, 0.12);
-  border-color: rgba(236, 116, 72, 0.9);
+
+/* Hover over clickable things: pop bigger, pink, burst + label. */
+.saki-cursor[data-state="hover"] .saki-cursor-inner {
+  transform: rotate(8deg) scale(1.32);
 }
-.saki-cursor-ring.is-down .saki-cursor-ring-inner {
-  transform: scale(0.78);
+.saki-cursor[data-state="hover"] .saki-cursor-star {
+  fill: #ff4d80;
 }
-.saki-cursor-ring[data-state="hover"].is-down .saki-cursor-ring-inner {
-  transform: scale(1.25);
+.saki-cursor[data-state="hover"] .saki-cursor-burst {
+  opacity: 1;
+  transform: scale(1.12) rotate(10deg);
+}
+.saki-cursor[data-state="hover"] .saki-cursor-clicklabel {
+  opacity: 1;
+  transform: translateX(-50%) rotate(-6deg) scale(0.82);
+}
+
+/* Mousedown: squash-and-burst press. */
+.saki-cursor[data-state="down"] .saki-cursor-inner {
+  transform: rotate(-4deg) scale(0.82, 0.68);
+  transition-duration: 0.1s;
+}
+.saki-cursor[data-state="down"] .saki-cursor-star {
+  fill: #e9f072;
+}
+.saki-cursor[data-state="down"] .saki-cursor-burst {
+  opacity: 1;
+  transform: scale(1.45) rotate(28deg);
+  transition-duration: 0.12s;
+}
+
+/* Scrolling: round chevron badge replaces the sparkle. */
+.saki-cursor[data-state="scroll"] .saki-cursor-inner {
+  transform: rotate(0deg) scale(1.08, 1.18);
+}
+.saki-cursor[data-state="scroll"] .saki-cursor-star {
+  opacity: 0;
+  transform: scale(0.5) rotate(-40deg);
+}
+.saki-cursor[data-state="scroll"] .saki-cursor-scrollbadge {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
 }
 
 @media (pointer: coarse) {
-  .saki-cursor-dot,
-  .saki-cursor-ring {
+  .saki-cursor {
     display: none !important;
   }
 }
@@ -304,8 +362,11 @@
     animation: none;
     opacity: 0;
   }
-  .saki-cursor-dot-inner,
-  .saki-cursor-ring-inner {
+  .saki-cursor-inner,
+  .saki-cursor-star,
+  .saki-cursor-burst,
+  .saki-cursor-scrollbadge,
+  .saki-cursor-clicklabel {
     transition-duration: 0.01s;
   }
 }

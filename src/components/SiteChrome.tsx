@@ -3,9 +3,8 @@ import { SakitopiaLogo } from './SakitopiaLogo';
 
 /**
  * Site chrome Sakina asked for after the Instagram integration:
- * an orange dot + trailing ring custom cursor, and a brief
- * branded loader. Styles live in src/index.css (.saki-cursor-*,
- * .saki-loader-*).
+ * a funky sticker-star custom cursor and a brief branded loader.
+ * Styles live in src/index.css (.saki-cursor-*, .saki-loader-*).
  */
 
 const INTERACTIVE_SELECTOR =
@@ -13,18 +12,24 @@ const INTERACTIVE_SELECTOR =
 const TEXT_FIELD_SELECTOR =
   'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]';
 
+type CursorState = 'default' | 'hover' | 'down' | 'scroll' | 'text';
+
 /**
- * Orange dot that tracks the pointer exactly, with a ring that
- * trails behind it (lerp). Fine-pointer devices only — touch
- * devices keep their native behaviour and never see this.
- * The ring grows over interactive elements and shrinks on
- * mousedown. Over text fields the custom cursor hides and the
- * native text cursor returns. prefers-reduced-motion removes
- * the trailing lag (ring snaps to the pointer).
+ * Funky sticker cursor: a chunky orange 4-point sparkle with a dark
+ * outline and offset shadow, tilted like her charms. States:
+ *  - default: sparkle, tilts a little with pointer velocity
+ *  - hover (clickable things): pops bigger, turns pink, "click!"
+ *    sticker label + burst ticks appear
+ *  - down (mousedown): squash-and-burst press
+ *  - scroll (page actively scrolling, incl. the pour auto-scroll):
+ *    swaps to a round cream badge with up/down chevrons; returns to
+ *    default/hover ~200ms after scrolling stops
+ *  - text fields: hidden, native text cursor returns
+ * Fine-pointer only — touch never sees it. Reduced motion: no
+ * velocity tilt/spring, state swaps are instant.
  */
 export const CustomCursor: React.FC = () => {
-  const dotRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -37,28 +42,44 @@ export const CustomCursor: React.FC = () => {
 
   useEffect(() => {
     if (!enabled) return;
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const root = rootRef.current;
+    if (!root) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.documentElement.classList.add('has-custom-cursor');
 
     let pointerX = -100;
     let pointerY = -100;
-    let ringX = -100;
-    let ringY = -100;
+    let tilt = 0;
+    let targetTilt = 0;
     let visible = false;
     let rafId: number | null = null;
+    let hovering = false;
+    let isDown = false;
+    let scrolling = false;
+    let inText = false;
+    let scrollTimer: number | null = null;
+
+    const applyState = () => {
+      const state: CursorState = inText
+        ? 'text'
+        : isDown
+          ? 'down'
+          : scrolling
+            ? 'scroll'
+            : hovering
+              ? 'hover'
+              : 'default';
+      if (root.dataset.state !== state) root.dataset.state = state;
+    };
 
     const render = () => {
       rafId = null;
-      const lerp = reducedMotion ? 1 : 0.18;
-      ringX += (pointerX - ringX) * lerp;
-      ringY += (pointerY - ringY) * lerp;
-      dot.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%)`;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-      if (Math.abs(pointerX - ringX) > 0.1 || Math.abs(pointerY - ringY) > 0.1) {
+      tilt += (targetTilt - tilt) * (reducedMotion ? 1 : 0.22);
+      root.style.transform =
+        `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%) ` +
+        `rotate(${reducedMotion ? 0 : tilt.toFixed(2)}deg)`;
+      if (Math.abs(targetTilt - tilt) > 0.05) {
         rafId = window.requestAnimationFrame(render);
       }
     };
@@ -66,55 +87,68 @@ export const CustomCursor: React.FC = () => {
       if (rafId === null) rafId = window.requestAnimationFrame(render);
     };
 
-    const setState = (state: 'default' | 'hover' | 'text') => {
-      dot.dataset.state = state;
-      ring.dataset.state = state;
-    };
-
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (!reducedMotion && visible) {
+        // Playful lean into horizontal movement, easing back to rest.
+        targetTilt = Math.max(-18, Math.min(18, (e.clientX - pointerX) * 0.9));
+      }
       pointerX = e.clientX;
       pointerY = e.clientY;
       if (!visible) {
         visible = true;
-        ringX = pointerX;
-        ringY = pointerY;
-        dot.classList.add('is-visible');
-        ring.classList.add('is-visible');
+        root.classList.add('is-visible');
       }
       schedule();
+      if (!reducedMotion) {
+        window.setTimeout(() => {
+          targetTilt = 0;
+          schedule();
+        }, 90);
+      }
     };
 
     const handlePointerOver = (e: PointerEvent) => {
       const target = e.target as Element | null;
       if (!target || typeof target.closest !== 'function') return;
-      if (target.closest(TEXT_FIELD_SELECTOR)) {
-        setState('text');
-      } else if (target.closest(INTERACTIVE_SELECTOR)) {
-        setState('hover');
-      } else {
-        setState('default');
-      }
+      inText = Boolean(target.closest(TEXT_FIELD_SELECTOR));
+      hovering = !inText && Boolean(target.closest(INTERACTIVE_SELECTOR));
+      applyState();
     };
 
     const handlePointerDown = () => {
-      dot.classList.add('is-down');
-      ring.classList.add('is-down');
+      isDown = true;
+      applyState();
     };
     const handlePointerUp = () => {
-      dot.classList.remove('is-down');
-      ring.classList.remove('is-down');
+      isDown = false;
+      applyState();
+    };
+    const handleScroll = () => {
+      if (!scrolling) {
+        scrolling = true;
+        applyState();
+      }
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrolling = false;
+        scrollTimer = null;
+        applyState();
+      }, 200);
     };
     const handleLeave = () => {
       visible = false;
-      dot.classList.remove('is-visible', 'is-down');
-      ring.classList.remove('is-visible', 'is-down');
+      isDown = false;
+      root.classList.remove('is-visible');
+      applyState();
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerover', handlePointerOver, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('wheel', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     document.documentElement.addEventListener('pointerleave', handleLeave);
     window.addEventListener('blur', handleLeave);
 
@@ -124,23 +158,52 @@ export const CustomCursor: React.FC = () => {
       window.removeEventListener('pointerover', handlePointerOver);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('wheel', handleScroll);
+      window.removeEventListener('scroll', handleScroll, { capture: true });
       document.documentElement.removeEventListener('pointerleave', handleLeave);
       window.removeEventListener('blur', handleLeave);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (scrollTimer !== null) window.clearTimeout(scrollTimer);
     };
   }, [enabled]);
 
   if (!enabled) return null;
 
   return (
-    <>
-      <div ref={ringRef} className="saki-cursor-ring" data-state="default" aria-hidden="true">
-        <span className="saki-cursor-ring-inner" />
-      </div>
-      <div ref={dotRef} className="saki-cursor-dot" data-state="default" aria-hidden="true">
-        <span className="saki-cursor-dot-inner" />
-      </div>
-    </>
+    <div ref={rootRef} className="saki-cursor" data-state="default" aria-hidden="true">
+      <span className="saki-cursor-inner">
+        {/* Burst ticks — hover + press states */}
+        <svg className="saki-cursor-burst" viewBox="0 0 64 64" aria-hidden="true">
+          <g stroke="#171717" strokeWidth="3.4" strokeLinecap="round">
+            <line x1="32" y1="2" x2="32" y2="9" />
+            <line x1="32" y1="55" x2="32" y2="62" />
+            <line x1="2" y1="32" x2="9" y2="32" />
+            <line x1="55" y1="32" x2="62" y2="32" />
+            <line x1="11" y1="11" x2="16" y2="16" />
+            <line x1="48" y1="48" x2="53" y2="53" />
+            <line x1="53" y1="11" x2="48" y2="16" />
+            <line x1="16" y1="48" x2="11" y2="53" />
+          </g>
+        </svg>
+        {/* Chunky 4-point sparkle sticker */}
+        <svg className="saki-cursor-star" viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            d="M16 1.5 C18.2 9.4 22.6 13.8 30.5 16 C22.6 18.2 18.2 22.6 16 30.5 C13.8 22.6 9.4 18.2 1.5 16 C9.4 13.8 13.8 9.4 16 1.5 Z"
+            stroke="#171717"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <circle cx="16" cy="16" r="2.6" fill="#f7f0e4" stroke="#171717" strokeWidth="1.4" />
+        </svg>
+        {/* Scroll badge — round sticker with up/down chevrons */}
+        <svg className="saki-cursor-scrollbadge" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15.5" fill="#f7f0e4" stroke="#171717" strokeWidth="2.2" />
+          <path d="M11 14.5 L18 8 L25 14.5" fill="none" stroke="#EC7448" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11 21.5 L18 28 L25 21.5" fill="none" stroke="#171717" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="saki-cursor-clicklabel">click!</span>
+      </span>
+    </div>
   );
 };
 

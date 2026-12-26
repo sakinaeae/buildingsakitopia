@@ -5,7 +5,13 @@ import { SOCIAL_LINKS } from '../components/Footer';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
 import { LanyardBadge } from '../components/LanyardBadge';
 import { formatFollowers, useBeholdFeed } from '../data/behold';
-import { InstagramPostStrip } from '../components/InstagramPosts';
+import {
+  InstagramPostStrip,
+  InstagramPostStripSkeleton,
+  instagramBioLine,
+  instagramProfileUrl,
+  instagramUsername,
+} from '../components/InstagramPosts';
 
 export type AboutCardKey = 'desc' | 'cv' | 'contact';
 
@@ -47,7 +53,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
 
   // Behold Instagram feed — fetched only when the content-creation
   // card is in front; shared/cached with the Work folder placement.
-  const { feed: beholdFeed } = useBeholdFeed(order[0] === 'contact');
+  const { feed: beholdFeed, status: beholdStatus } = useBeholdFeed(order[0] === 'contact');
   const beholdFollowers = formatFollowers(beholdFeed?.followersCount);
 
   const rootRef = useRef<HTMLElement | null>(null);
@@ -787,14 +793,15 @@ export const AboutView: React.FC<AboutViewProps> = ({
                       const igPlatform = social?.platforms?.find(
                         (p) => (p.kind || '').toLowerCase() === 'instagram'
                       );
-                      const igUrl = igPlatform?.url || SOCIAL_LINKS.instagram;
-                      const igHandle = social?.handle || igPlatform?.handle || '@sakitopia';
+                      // Live from the Behold feed; static values are fetch-failure fallback only.
+                      const igUrl = beholdFeed ? instagramProfileUrl(beholdFeed) : igPlatform?.url || SOCIAL_LINKS.instagram;
+                      const igHandle = beholdFeed ? `@${instagramUsername(beholdFeed)}` : social?.handle || igPlatform?.handle || '@sakitopia';
                       const igFollowers =
                         beholdFollowers || igPlatform?.followers?.trim() || '26.4K';
 
                       return (
                         <div className="hub">
-                          <header className="hub-head">
+                          <header className="hub-head" style={{ marginBottom: 10 }}>
                             <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
                               {lang === 'fr'
                                 ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
@@ -836,7 +843,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
                           </header>
 
                           {/* Linked @sakitopia Instagram Profile Card */}
-                          <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-3.5 sm:p-4 text-[#f7f0e4]">
+                          <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-3 sm:p-3.5 text-[#f7f0e4]">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                               <a
                                 href={igUrl}
@@ -845,8 +852,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
                                 className="flex items-center gap-3 text-inherit no-underline group min-w-0"
                               >
                                 <img
-                                  src="/assets/img/insta/avatar.png"
-                                  alt="Sakina (@sakitopia) Instagram profile photo"
+                                  src={beholdFeed?.profilePictureUrl || '/assets/img/insta/avatar.png'}
+                                  alt={`Sakina (${igHandle}) Instagram profile photo`}
                                   className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-[#f7f0e4]/40 shrink-0 transition-transform duration-200 group-hover:scale-105"
                                 />
                                 <div className="min-w-0 flex-1">
@@ -859,12 +866,11 @@ export const AboutView: React.FC<AboutViewProps> = ({
                                     </span>
                                   </div>
                                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] sm:text-[12px] opacity-90">
-                                    <span><strong className="font-bold">7</strong> Posts</span>
                                     <span><strong className="font-bold">{igFollowers}</strong> Followers</span>
-                                    <span><strong className="font-bold">174</strong> Following</span>
+                                    <span><strong className="font-bold">{beholdFeed?.followsCount ?? 174}</strong> Following</span>
                                   </div>
                                   <div className="mt-1 text-[11px] sm:text-[11.5px] opacity-85 truncate">
-                                    Art &amp; Design · Bangalore
+                                    {instagramBioLine(beholdFeed)}
                                   </div>
                                 </div>
                               </a>
@@ -879,7 +885,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
                               </a>
                             </div>
 
-                            <div className="mt-3.5 pt-3 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-3">
+                            <div className="mt-2.5 pt-2.5 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-3">
                               {instaHighlights.map((hl) => (
                                 <a
                                   key={hl.label}
@@ -901,10 +907,12 @@ export const AboutView: React.FC<AboutViewProps> = ({
                             </div>
                           </div>
 
-                          {/* Latest Instagram posts (Behold) — only when feed data exists */}
-                          {beholdFeed && (
+                          {/* Latest Instagram posts (Behold), skeleton while loading */}
+                          {beholdFeed ? (
                             <InstagramPostStrip posts={beholdFeed.posts} lang={lang} />
-                          )}
+                          ) : beholdStatus === 'loading' ? (
+                            <InstagramPostStripSkeleton lang={lang} />
+                          ) : null}
                         </div>
                       );
                     })()}
