@@ -341,9 +341,7 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
   const toolIds =
     project.tools && project.tools.length > 0
       ? project.tools
-      : project.id === 'pulp-typeface'
-        ? []
-        : DEFAULT_TOOLS_BY_CATEGORY[category.id] || ['figma', 'ai', 'ps'];
+      : DEFAULT_TOOLS_BY_CATEGORY[category.id] || ['figma', 'ai', 'ps'];
   const tools = getToolItems(toolIds);
 
   const continuousImages =
