@@ -778,17 +778,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
                     {/* Tab 3: Content Creation (Red Sheet) */}
                     {key === 'contact' && (
                       <div className="hub">
-                        <header className="hub-head" style={{ marginBottom: 10 }}>
-                          <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
-                            {lang === 'fr'
-                              ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                              : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
-                          </p>
-
-                        </header>
-
                         {/* Mini Instagram account */}
-                        <div className="w-full max-w-[440px]">
+                        <div className="w-full max-w-[440px] mx-auto">
                           <MiniInstagramAccount
                             feed={beholdFeed}
                             status={beholdStatus}

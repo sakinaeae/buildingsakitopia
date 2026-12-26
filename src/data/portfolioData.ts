@@ -379,9 +379,9 @@ export const fallbackPortfolioData: PortfolioData = {
       },
       content: {
         label: 'Content Creation',
-        text: 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.',
+        text: '',
         label_en: 'Content Creation',
-        text_en: 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'
+        text_en: ''
       }
     },
     how: "",

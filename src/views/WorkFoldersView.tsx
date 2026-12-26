@@ -675,10 +675,8 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                           ) : client.id === 'work-content-creation' ? (
                             <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
                               <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
-                                <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-12 w-full max-w-[1160px] mx-auto">
-                                  {/* Mini Instagram account — left */}
-                                  <div className="order-2 lg:order-1 w-full max-w-[560px] lg:w-[54%] lg:flex-none mx-auto lg:mx-0">
-                                    <MiniInstagramAccount
+                                <div className="w-full max-w-[620px] mx-auto">
+                                  <MiniInstagramAccount
                                       feed={beholdFeed}
                                       status={beholdStatus}
                                       postCount={6}
@@ -706,17 +704,7 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                           ))}
                                         </div>
                                       }
-                                    />
-                                  </div>
-
-                                  {/* Intro copy — right on desktop */}
-                                  <div className="order-1 lg:order-2 flex-1 min-w-0">
-                                    <p className="text-[16px] sm:text-[19px] lg:text-[24px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[32ch] m-0">
-                                      {lang === 'fr'
-                                        ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                                        : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
-                                    </p>
-                                  </div>
+                                  />
                                 </div>
                               </div>
                             </div>
