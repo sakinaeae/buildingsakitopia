@@ -85,6 +85,17 @@ function isLightColor(hexBg?: string): boolean {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62;
 }
 
+// Description links Sakina wants kept. PES links only when it refers to
+// PES University: uppercase whole word/phrase only, never a substring
+// inside another word (e.g. "pes" in "shapes" stays plain).
+const BRIEF_LINKS: { regex: RegExp; url: string }[] = [
+  { regex: /^ranga\s*shankara$/i, url: 'https://rangashankara.org/' },
+  { regex: /^bangalore\s*international\s*centre$/i, url: 'https://bangaloreinternationalcentre.org/' },
+  { regex: /^PES(?:\s+University)?$/, url: 'https://pes.edu/' },
+  { regex: /^dsgnr(?:\s+club)?$/i, url: 'https://www.instagram.com/dsgnr_pesu/' },
+  { regex: /^lalbagh$/i, url: 'https://lalbaghbotanicalgarden.com/' },
+];
+
 // Wherever the project name appears in its own description, it links to
 // the live site (replaces the old Open Live Site description button).
 const PROJECT_NAME_LINKS: Record<string, { name: string; url: string }> = {
@@ -97,11 +108,21 @@ function renderBriefWithLinks(text: string, projectId?: string): React.ReactNode
   const namePattern = projectLink
     ? projectLink.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     : null;
-  // Only link Sakina explicitly asked for: the project name in its own
-  // description (FurEver / Learn Line). No other words are linkified,
-  // and matching is whole-word only so substrings never link.
-  if (!namePattern) return text;
-  const splitRegex = new RegExp(`\\b(${namePattern})\\b`, 'gi');
+  // Only links Sakina asked for: the project name in its own description
+  // (FurEver / Learn Line) plus the restored BRIEF_LINKS above. Matching
+  // is whole-word only so substrings never link (e.g. "pes" in "shapes"),
+  // and PES is case-sensitive uppercase so lowercase fragments never match.
+  const splitRegex = new RegExp(
+    `\\b(${[
+      ...(namePattern ? [namePattern] : []),
+      '[Rr]anga\\s*[Ss]hankara',
+      '[Bb]angalore\\s*[Ii]nternational\\s*[Cc]entre',
+      'PES(?:\\s+University)?',
+      '[Dd][Ss][Gg][Nn][Rr](?:\\s+[Cc]lub)?',
+      '[Ll]albagh',
+    ].join('|')})\\b`,
+    'g'
+  );
   const parts = text.split(splitRegex);
   if (parts.length === 1) return text;
   return parts.map((part, idx) => {
@@ -118,7 +139,20 @@ function renderBriefWithLinks(text: string, projectId?: string): React.ReactNode
         </a>
       );
     }
-    return <React.Fragment key={`text-${idx}`}>{part}</React.Fragment>;
+    const match = BRIEF_LINKS.find((entry) => entry.regex.test(part));
+    return match ? (
+      <a
+        key={`link-${idx}`}
+        href={match.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-current/60 underline-offset-4 hover:decoration-current hover:opacity-90 font-semibold transition-opacity"
+      >
+        {part}
+      </a>
+    ) : (
+      <React.Fragment key={`text-${idx}`}>{part}</React.Fragment>
+    );
   });
 }
 
