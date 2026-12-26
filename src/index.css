@@ -126,88 +126,6 @@
 
 
 /* ============================================================
-   Site loader — brief branded intro, once per page load.
-   The CSS animation is a failsafe: even if JS timers stall
-   after mount, the overlay fades itself out and stops
-   intercepting input.
-   ============================================================ */
-.saki-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fafaf7;
-  opacity: 1;
-  transition: opacity 0.32s ease;
-  animation: saki-loader-failsafe 0.4s ease 2.2s forwards;
-}
-.saki-loader.is-fading {
-  opacity: 0;
-  pointer-events: none;
-}
-@keyframes saki-loader-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
-.saki-loader-word {
-  position: relative;
-  z-index: 1;
-  animation: saki-loader-word-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes saki-loader-word-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.saki-loader-ripples {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.saki-loader-ripple {
-  position: absolute;
-  width: 90px;
-  height: 90px;
-  border-radius: 999px;
-  border: 2px solid rgba(236, 116, 72, 0.55);
-  opacity: 0;
-  animation: saki-loader-ripple 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-.saki-loader-ripple--blue {
-  border-color: rgba(59, 130, 246, 0.45);
-  animation-delay: 0.28s;
-}
-.saki-loader-ripple--pink {
-  border-color: rgba(255, 77, 128, 0.45);
-  animation-delay: 0.56s;
-}
-@keyframes saki-loader-ripple {
-  0% {
-    transform: scale(0.45);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-/* ============================================================
    Case-study scroll bar — always-visible custom bar on the
    side of project modals so visitors can see how much
    content there is and where they are. Native bar hidden to
@@ -278,15 +196,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .saki-loader {
-    transition-duration: 0.15s;
-  }
-  .saki-loader-word {
-    animation: none;
-  }
-  .saki-loader-ripple {
-    animation: none;
-    opacity: 0;
-  }
-}

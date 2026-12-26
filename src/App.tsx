@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { SiteLoader } from './components/SiteChrome';
 import { VideoModal } from './components/VideoModal';
 import { HomeView } from './views/HomeView';
 import { AboutView, AboutCardKey } from './views/AboutView';
@@ -209,8 +208,6 @@ export default function App() {
 
   return (
     <div className="sakitopia-app-container min-h-screen flex flex-col relative" id="sakitopia-app">
-      {/* Brief branded loader, once per page load */}
-      <SiteLoader />
       {/* Global Navigation Header (hidden during welcome & pour scroll, appears once pour is over) */}
       <Header
         currentRoute={currentRoute}
