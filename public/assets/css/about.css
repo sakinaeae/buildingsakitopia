@@ -1637,7 +1637,15 @@ html[data-theme="dark"] .photo-empty { background: #3a3630; color: #bdb6a8; }
   .card-text { font-size: 14px; max-width: none; }
   .dated { grid-template-columns: 96px 1fr; }
   .hub-handle { font-size: 28px; }
-  .clip-edge { display: none; }
+  /* Binder clip on the front card's left edge, same as desktop, scaled down */
+  .clip-edge {
+    display: block;
+    width: 46px;
+    height: 57px;
+    left: -18px;
+    top: 20px;
+    z-index: 7;
+  }
   .clip-cv { right: 16px; top: -8px; width: 46px; height: 34px; }
 
   .about-badge-photo { width: 112px; height: 124px; }
