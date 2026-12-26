@@ -440,8 +440,14 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                   },
                 ];
 
-          // Build a seamless marquee group (minimum 4 cards per loop half so there are never gaps on wide screens)
-          const minCardsPerHalf = 4;
+          // Build a seamless marquee group. Each loop half must be wider than
+          // the viewport or the track runs out of cards before the -50% reset
+          // and the loop shows a blank gap / appears to die. Cards are at most
+          // 276px wide with a 38px gap (314px per card incl. trailing padding),
+          // so 10 cards per half = ~3140px — comfortably past wide/ultrawide
+          // viewports. Duration below scales with the card count, so the
+          // scroll speed stays the same however many repeats are added.
+          const minCardsPerHalf = 10;
           const repeatCount = Math.max(1, Math.ceil(minCardsPerHalf / projects.length));
           const loopProjects: { proj: Project; loopIdx: number; baseIdx: number }[] = [];
           for (let r = 0; r < repeatCount; r++) {

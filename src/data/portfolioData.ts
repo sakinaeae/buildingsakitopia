@@ -112,23 +112,6 @@ export const fallbackPortfolioData: PortfolioData = {
             ]
           },
           {
-            id: 'tidekin',
-            title: 'TIDEKIN — BRAND IDENTITY',
-            title_en: 'TIDEKIN — BRAND IDENTITY',
-            role: 'Brand Identity, Illustration, Product & Design Principles',
-            role_en: 'Brand Identity, Illustration, Product & Design Principles',
-            desc: 'An AI learning brand for curious minds & living systems — spanning brand identity, illustrated marine characters, learning app experience, and design principles.',
-            desc_en: 'An AI learning brand for curious minds & living systems — spanning brand identity, illustrated marine characters, learning app experience, and design principles.',
-            bg: '#021F25',
-            text: '#FFFBF3',
-            cover: '/assets/img/tidekin/cover.jpg',
-            tools: ['ai', 'ps', 'procreate', 'figma'],
-            seamlessScroll: true,
-            images: [
-              '/assets/img/tidekin/tidekin-full.jpg'
-            ]
-          },
-          {
             id: 'bijutsu-ten',
             title: 'BIJUTSU TEN — POSTER & BRAND SYSTEM',
             title_en: 'BIJUTSU TEN — POSTER & BRAND SYSTEM',
@@ -272,7 +255,24 @@ export const fallbackPortfolioData: PortfolioData = {
             tools: ['figma', 'vercel', 'github', 'vscode', 'codex'],
             seamlessScroll: true,
             images: []
-          }
+          },
+          {
+            id: 'tidekin',
+            title: 'TIDEKIN — INTERFACE DESIGN',
+            title_en: 'TIDEKIN — INTERFACE DESIGN',
+            role: 'Interface Design, Illustration & Visual Identity',
+            role_en: 'Interface Design, Illustration & Visual Identity',
+            desc: 'A digital experience that translates Tidekin’s ocean-inspired brand identity into an engaging and cohesive user interface. The project explores the relationship between visual identity and digital interaction, bringing together marine-inspired illustrations, expressive typography and consistent interface elements to create a distinctive and immersive user experience.',
+            desc_en: 'A digital experience that translates Tidekin’s ocean-inspired brand identity into an engaging and cohesive user interface. The project explores the relationship between visual identity and digital interaction, bringing together marine-inspired illustrations, expressive typography and consistent interface elements to create a distinctive and immersive user experience.',
+            bg: '#021F25',
+            text: '#FFFBF3',
+            cover: '/assets/img/tidekin/cover.jpg',
+            tools: ['figma', 'procreate'],
+            seamlessScroll: true,
+            images: [
+              '/assets/img/tidekin/tidekin-full.jpg'
+            ]
+          },
         ]
       },
       {

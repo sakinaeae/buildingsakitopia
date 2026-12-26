@@ -208,7 +208,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           a{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] italic font-semibold text-[1.09em] tracking-[0em]"
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               little corner
@@ -223,8 +223,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           where{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-extrabold text-[0.94em] tracking-[-0.03em]"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               ideas take shape
             </span>
@@ -238,8 +238,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
         <span className="block md:whitespace-nowrap">
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.07em] tracking-[0.005em] group-hover:text-[#EC7448] transition-colors duration-200"
-              style={{ fontFamily: "'Righteous', cursive, sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em] group-hover:text-[#EC7448] transition-colors duration-200"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               creativity
             </span>
@@ -253,8 +253,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           , and{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.03em] tracking-[0.015em]"
-              style={{ fontFamily: "'Special Elite', cursive, monospace" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               random thoughts
             </span>
@@ -267,8 +267,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           turn into{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.13em] tracking-[-0.01em]"
-              style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               something real
             </span>
@@ -283,7 +283,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           — a{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] italic font-bold text-[1.1em] tracking-[0em]"
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
               style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               studio
@@ -296,8 +296,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           of things{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] italic font-medium text-[0.91em] tracking-[-0.025em]"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               designed
             </span>
@@ -309,8 +309,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           ,{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-bold text-[1.06em] tracking-[0.005em]"
-              style={{ fontFamily: "'Oswald', sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               made
             </span>
@@ -323,8 +323,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           and{' '}
           <span className="relative inline-block cursor-default group px-0.5">
             <span
-              className="relative z-[1] font-normal text-[1.06em] tracking-[0.005em]"
-              style={{ fontFamily: "'Righteous', cursive, sans-serif" }}
+              className="relative z-[1] italic font-semibold text-[1.08em] tracking-[0em]"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
               loved
             </span>
@@ -341,7 +341,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
             type="button"
             onClick={handleFoldersClick}
             className="inline border-0 bg-transparent p-0 font-extrabold text-[0.96em] tracking-[-0.02em] text-inherit cursor-pointer hover:text-[#EC7448] transition-colors duration-200 lowercase underline decoration-[#EC7448]/60 decoration-2 underline-offset-4"
-            style={{ fontFamily: "'Syne', sans-serif" }}
+            style={{ fontFamily: "'Bricolage Grotesque', system-ui, -apple-system, sans-serif" }}
           >
             folders
           </button>{' '}
