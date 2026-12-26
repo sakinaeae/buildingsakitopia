@@ -124,3 +124,188 @@
 }
 
 
+
+/* ============================================================
+   Custom cursor — orange dot + trailing ring (desktop only).
+   Rendered by src/components/SiteChrome.tsx; the native cursor
+   is hidden only while the custom one is active, and text
+   fields keep their native text cursor.
+   ============================================================ */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+  html.has-custom-cursor input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+  html.has-custom-cursor select {
+    cursor: auto !important;
+  }
+}
+
+.saki-cursor-dot,
+.saki-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000; /* above header (90) and project modal (1200) */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: transform;
+}
+.saki-cursor-dot.is-visible,
+.saki-cursor-ring.is-visible {
+  opacity: 1;
+}
+/* Over text fields the native cursor takes over. */
+.saki-cursor-dot[data-state="text"],
+.saki-cursor-ring[data-state="text"] {
+  opacity: 0;
+}
+
+.saki-cursor-dot-inner {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ec7448;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+.saki-cursor-dot[data-state="hover"] .saki-cursor-dot-inner {
+  transform: scale(0.6);
+}
+.saki-cursor-dot.is-down .saki-cursor-dot-inner {
+  transform: scale(1.5);
+}
+
+.saki-cursor-ring-inner {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(236, 116, 72, 0.75);
+  background: rgba(236, 116, 72, 0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease, border-color 0.22s ease;
+}
+.saki-cursor-ring[data-state="hover"] .saki-cursor-ring-inner {
+  transform: scale(1.65);
+  background: rgba(236, 116, 72, 0.12);
+  border-color: rgba(236, 116, 72, 0.9);
+}
+.saki-cursor-ring.is-down .saki-cursor-ring-inner {
+  transform: scale(0.78);
+}
+.saki-cursor-ring[data-state="hover"].is-down .saki-cursor-ring-inner {
+  transform: scale(1.25);
+}
+
+@media (pointer: coarse) {
+  .saki-cursor-dot,
+  .saki-cursor-ring {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   Site loader — brief branded intro, once per page load.
+   The CSS animation is a failsafe: even if JS timers stall
+   after mount, the overlay fades itself out and stops
+   intercepting input.
+   ============================================================ */
+.saki-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafaf7;
+  opacity: 1;
+  transition: opacity 0.32s ease;
+  animation: saki-loader-failsafe 0.4s ease 2.2s forwards;
+}
+.saki-loader.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes saki-loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.saki-loader-word {
+  position: relative;
+  z-index: 1;
+  animation: saki-loader-word-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes saki-loader-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.saki-loader-ripples {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.saki-loader-ripple {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 999px;
+  border: 2px solid rgba(236, 116, 72, 0.55);
+  opacity: 0;
+  animation: saki-loader-ripple 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.saki-loader-ripple--blue {
+  border-color: rgba(59, 130, 246, 0.45);
+  animation-delay: 0.28s;
+}
+.saki-loader-ripple--pink {
+  border-color: rgba(255, 77, 128, 0.45);
+  animation-delay: 0.56s;
+}
+@keyframes saki-loader-ripple {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saki-loader {
+    transition-duration: 0.15s;
+  }
+  .saki-loader-word {
+    animation: none;
+  }
+  .saki-loader-ripple {
+    animation: none;
+    opacity: 0;
+  }
+  .saki-cursor-dot-inner,
+  .saki-cursor-ring-inner {
+    transition-duration: 0.01s;
+  }
+}

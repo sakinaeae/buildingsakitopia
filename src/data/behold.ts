@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 
 // ============================================================
 // Behold Instagram feed — CONFIG
-// Sakina: paste your Behold Feed ID between the quotes below
-// (from behold.so → Feeds → your feed; the ID is the string at
-// the end of the feed URL). That one change turns on the
-// auto-updating Instagram posts in the Content Creation folder
-// and the About page. While this is empty, the site shows the
-// existing static Instagram preview and makes no requests.
+// Connected 26 Dec 2026: Behold account under
+// sakitopia.co@gmail.com (free plan), @sakitopia as a Basic
+// source. Feed: https://feeds.behold.so/RBcIMqLTWNnisb3unQEY
+// This powers the auto-updating Instagram posts in the
+// Content Creation folder (latest 6) and About (latest 3).
+// If the fetch fails, components keep their static fallback.
 // ============================================================
-export const BEHOLD_FEED_ID = '';
+export const BEHOLD_FEED_ID = 'RBcIMqLTWNnisb3unQEY';
 
 export interface BeholdPost {
   id: string;
