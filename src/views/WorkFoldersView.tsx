@@ -675,7 +675,15 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                           ) : client.id === 'work-content-creation' ? (
                             <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
                               <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
-                                <div className="w-full max-w-[620px] mx-auto">
+                                {/* Fit-to-screen: card height ≈ 207px header + 2/3 width grid,
+                                    so cap width by viewport height to keep the whole card
+                                    (header + bio + Follow + 6 posts) visible without scrolling. */}
+                                <div
+                                  className="w-full mx-auto"
+                                  style={{
+                                    maxWidth: 'min(620px, max(320px, calc(150dvh - 720px)))',
+                                  }}
+                                >
                                   <MiniInstagramAccount
                                       feed={beholdFeed}
                                       status={beholdStatus}
