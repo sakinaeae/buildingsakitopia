@@ -143,7 +143,7 @@ export const fallbackPortfolioData: PortfolioData = {
             bg: '#111010',
             text: '#D8CEC4',
             cover: '/assets/img/whats-in-my-bag/cover.jpg',
-            tools: ['ai', 'ps', 'id'],
+            tools: ['ai', 'ps'],
             seamlessScroll: true,
             images: [
               '/assets/img/whats-in-my-bag/full.jpg'
