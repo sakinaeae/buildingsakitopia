@@ -675,33 +675,9 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                           ) : client.id === 'work-content-creation' ? (
                             <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
                               <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
-                                <div className="flex flex-col gap-5">
-                                  {/* Intro copy + linktree */}
-                                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                    <p className="text-[15px] sm:text-[16px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[40ch] m-0">
-                                      {lang === 'fr'
-                                        ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                                        : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
-                                    </p>
-                                    <a
-                                      href={SOCIAL_LINKS.linktree}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex w-fit items-center gap-2.5 rounded-xl bg-black/20 hover:bg-black/30 border border-[#f7f0e4]/25 px-3.5 py-2.5 text-[#f7f0e4] no-underline transition-colors"
-                                      title="linktr.ee/sakitopia"
-                                    >
-                                      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M13.736 5.853l4.005-4.117 2.325 2.38-4.2 4.005h5.908v3.305h-5.937l4.229 4.108-2.325 2.334-5.741-5.769-5.741 5.769-2.325-2.334 4.229-4.108H2.226V8.121h5.908l-4.2-4.005 2.324-2.38 4.005 4.117V0h3.473v5.853zM10.263 16.25h3.473V24h-3.473v-7.75z" />
-                                      </svg>
-                                      <span className="flex flex-col leading-tight">
-                                        <b className="text-[13px] font-extrabold">Linktree</b>
-                                        <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">All Links</span>
-                                      </span>
-                                    </a>
-                                  </div>
-
-                                  {/* Mini Instagram account */}
-                                  <div className="w-full max-w-[620px] mx-auto">
+                                <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-12 w-full max-w-[1160px] mx-auto">
+                                  {/* Mini Instagram account — left */}
+                                  <div className="order-2 lg:order-1 w-full max-w-[560px] lg:w-[54%] lg:flex-none mx-auto lg:mx-0">
                                     <MiniInstagramAccount
                                       feed={beholdFeed}
                                       status={beholdStatus}
@@ -731,6 +707,15 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                                         </div>
                                       }
                                     />
+                                  </div>
+
+                                  {/* Intro copy — right on desktop */}
+                                  <div className="order-1 lg:order-2 flex-1 min-w-0">
+                                    <p className="text-[16px] sm:text-[19px] lg:text-[24px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[32ch] m-0">
+                                      {lang === 'fr'
+                                        ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
+                                        : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
+                                    </p>
                                   </div>
                                 </div>
                               </div>

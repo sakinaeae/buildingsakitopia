@@ -785,23 +785,6 @@ export const AboutView: React.FC<AboutViewProps> = ({
                               : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
                           </p>
 
-                          <div className="hub-platforms">
-                            <a
-                              href={SOCIAL_LINKS.linktree}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="hub-chip min-w-[92px] px-3 py-2.5"
-                              title="linktr.ee/sakitopia"
-                            >
-                              <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                <use href="#ab-linktree" />
-                              </svg>
-                              <span className="hub-count">
-                                <b>Linktree</b>
-                                <span>All Links</span>
-                              </span>
-                            </a>
-                          </div>
                         </header>
 
                         {/* Mini Instagram account */}
