@@ -3,7 +3,7 @@ import { SakitopiaLogo } from './SakitopiaLogo';
 
 /**
  * Site chrome Sakina asked for after the Instagram integration:
- * a funky sticker-star custom cursor and a brief branded loader.
+ * a funky sticker-arrow custom cursor and a brief branded loader.
  * Styles live in src/index.css (.saki-cursor-*, .saki-loader-*).
  */
 
@@ -15,15 +15,17 @@ const TEXT_FIELD_SELECTOR =
 type CursorState = 'default' | 'hover' | 'down' | 'scroll' | 'text';
 
 /**
- * Funky sticker cursor: a chunky orange 4-point sparkle with a dark
- * outline and offset shadow, tilted like her charms. States:
- *  - default: sparkle, tilts a little with pointer velocity
+ * Funky sticker cursor: a chunky pointer arrow — unmistakably a
+ * cursor, hotspot exactly at the tip — with a thick dark outline
+ * and offset hard shadow, tilting a little as it moves. States:
+ *  - default: orange arrow
  *  - hover (clickable things): pops bigger, turns pink, "click!"
- *    sticker label + burst ticks appear
- *  - down (mousedown): squash-and-burst press
+ *    sticker label + ticks at the tip
+ *  - down (mousedown): presses toward the tip, turns yellow,
+ *    burst ticks radiate from the tip
  *  - scroll (page actively scrolling, incl. the pour auto-scroll):
- *    swaps to a round cream badge with up/down chevrons; returns to
- *    default/hover ~200ms after scrolling stops
+ *    arrow stays an arrow and gains an up/down chevron badge at
+ *    its tail; returns to default/hover ~200ms after scrolling stops
  *  - text fields: hidden, native text cursor returns
  * Fine-pointer only — touch never sees it. Reduced motion: no
  * velocity tilt/spring, state swaps are instant.
@@ -76,8 +78,10 @@ export const CustomCursor: React.FC = () => {
     const render = () => {
       rafId = null;
       tilt += (targetTilt - tilt) * (reducedMotion ? 1 : 0.22);
+      // Offset by the tip position inside the arrow box (4px, 2px)
+      // so the tip — the hotspot — sits exactly on the pointer.
       root.style.transform =
-        `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%) ` +
+        `translate3d(${pointerX - 4}px, ${pointerY - 2}px, 0) ` +
         `rotate(${reducedMotion ? 0 : tilt.toFixed(2)}deg)`;
       if (Math.abs(targetTilt - tilt) > 0.05) {
         rafId = window.requestAnimationFrame(render);
@@ -91,7 +95,7 @@ export const CustomCursor: React.FC = () => {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       if (!reducedMotion && visible) {
         // Playful lean into horizontal movement, easing back to rest.
-        targetTilt = Math.max(-18, Math.min(18, (e.clientX - pointerX) * 0.9));
+        targetTilt = Math.max(-10, Math.min(10, (e.clientX - pointerX) * 0.5));
       }
       pointerX = e.clientX;
       pointerY = e.clientY;
@@ -172,34 +176,38 @@ export const CustomCursor: React.FC = () => {
   return (
     <div ref={rootRef} className="saki-cursor" data-state="default" aria-hidden="true">
       <span className="saki-cursor-inner">
-        {/* Burst ticks — hover + press states */}
-        <svg className="saki-cursor-burst" viewBox="0 0 64 64" aria-hidden="true">
-          <g stroke="#171717" strokeWidth="3.4" strokeLinecap="round">
-            <line x1="32" y1="2" x2="32" y2="9" />
-            <line x1="32" y1="55" x2="32" y2="62" />
-            <line x1="2" y1="32" x2="9" y2="32" />
-            <line x1="55" y1="32" x2="62" y2="32" />
-            <line x1="11" y1="11" x2="16" y2="16" />
-            <line x1="48" y1="48" x2="53" y2="53" />
-            <line x1="53" y1="11" x2="48" y2="16" />
-            <line x1="16" y1="48" x2="11" y2="53" />
+        {/* Burst ticks radiating from the tip — hover + press */}
+        <svg className="saki-cursor-burst" viewBox="0 0 40 40" aria-hidden="true">
+          <g stroke="#171717" strokeWidth="3.2" strokeLinecap="round">
+            <line x1="20" y1="3" x2="20" y2="9" />
+            <line x1="5" y1="8" x2="9.5" y2="12.5" />
+            <line x1="35" y1="8" x2="30.5" y2="12.5" />
+            <line x1="3" y1="20" x2="9" y2="20" />
+            <line x1="37" y1="20" x2="31" y2="20" />
           </g>
         </svg>
-        {/* Chunky 4-point sparkle sticker */}
-        <svg className="saki-cursor-star" viewBox="0 0 32 32" aria-hidden="true">
+        {/* Chunky pointer arrow, tip at (4, 2) — the hotspot */}
+        <svg className="saki-cursor-arrow" viewBox="0 0 32 36" aria-hidden="true">
           <path
-            d="M16 1.5 C18.2 9.4 22.6 13.8 30.5 16 C22.6 18.2 18.2 22.6 16 30.5 C13.8 22.6 9.4 18.2 1.5 16 C9.4 13.8 13.8 9.4 16 1.5 Z"
+            d="M4 2.5 V27.5 L10.8 21.2 L15 31.5 L19.6 29.6 L15.4 20.2 L24.5 20.2 Z"
             stroke="#171717"
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          <circle cx="16" cy="16" r="2.6" fill="#f7f0e4" stroke="#171717" strokeWidth="1.4" />
+          <path
+            d="M7.2 7.5 V19.5"
+            fill="none"
+            stroke="#f7f0e4"
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
         </svg>
-        {/* Scroll badge — round sticker with up/down chevrons */}
-        <svg className="saki-cursor-scrollbadge" viewBox="0 0 36 36" aria-hidden="true">
-          <circle cx="18" cy="18" r="15.5" fill="#f7f0e4" stroke="#171717" strokeWidth="2.2" />
-          <path d="M11 14.5 L18 8 L25 14.5" fill="none" stroke="#EC7448" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M11 21.5 L18 28 L25 21.5" fill="none" stroke="#171717" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Scroll chevrons — small badge attached at the tail */}
+        <svg className="saki-cursor-scrollbadge" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#f7f0e4" stroke="#171717" strokeWidth="2" />
+          <path d="M7.5 10 L12 5.8 L16.5 10" fill="none" stroke="#EC7448" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7.5 14 L12 18.2 L16.5 14" fill="none" stroke="#171717" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <span className="saki-cursor-clicklabel">click!</span>
       </span>

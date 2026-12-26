@@ -16,9 +16,7 @@ const DRAW_PLACEHOLDER_FOLDERS = new Set([
 import { SOCIAL_LINKS } from '../components/Footer';
 import { useBeholdFeed } from '../data/behold';
 import {
-  InstagramBadge,
-  InstagramPostGrid,
-  InstagramPostGridSkeleton,
+  MiniInstagramAccount,
   instagramProfileUrl,
 } from '../components/InstagramPosts';
 
@@ -28,11 +26,6 @@ const INSTA_REELS = [
   { offset: '-200%', label: 'Big Ben perspective sketch reel (209K views)' },
 ];
 
-const INSTA_HIGHLIGHTS = [
-  { label: 'days', img: '/assets/img/insta/highlight-days.png' },
-  { label: 'postcarded', img: '/assets/img/insta/highlight-postcarded.png' },
-  { label: 'starred', img: '/assets/img/insta/highlight-starred.png' },
-];
 
 interface WorkFoldersViewProps {
   clients: Client[];
@@ -682,126 +675,62 @@ export const WorkFoldersView: React.FC<WorkFoldersViewProps> = ({ clients, lang,
                           ) : client.id === 'work-content-creation' ? (
                             <div className="px-4 sm:px-8 pt-2 pb-5 w-full">
                               <div className="w-full rounded-2xl border border-[#171717]/15 bg-gradient-to-br from-[#C8231C] via-[#B41E18] to-[#8F1612] p-5 sm:p-7 text-[#f7f0e4] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)]">
-                                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-5 lg:gap-7 items-center">
-                                  {/* Left: Intro, Stats & Profile Badge */}
-                                  <div className="flex flex-col gap-4">
-                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#f7f0e4]/20">
-                                      <p className="text-[13.5px] sm:text-[14.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[40ch] m-0">
-                                        {lang === 'fr'
-                                          ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                                          : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
-                                      </p>
-
-                                      <div className="flex items-center gap-2.5 shrink-0">
-                                        <a
-                                          href={SOCIAL_LINKS.linktree}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-2.5 rounded-xl bg-black/20 hover:bg-black/30 border border-[#f7f0e4]/25 px-3.5 py-2.5 text-[#f7f0e4] no-underline transition-colors"
-                                          title="linktr.ee/sakitopia"
-                                        >
-                                          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                            <path d="M13.736 5.853l4.005-4.117 2.325 2.38-4.2 4.005h5.908v3.305h-5.937l4.229 4.108-2.325 2.334-5.741-5.769-5.741 5.769-2.325-2.334 4.229-4.108H2.226V8.121h5.908l-4.2-4.005 2.324-2.38 4.005 4.117V0h3.473v5.853zM10.263 16.25h3.473V24h-3.473v-7.75z" />
-                                          </svg>
-                                          <span className="flex flex-col leading-tight">
-                                            <b className="text-[13px] font-extrabold">Linktree</b>
-                                            <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">All Links</span>
-                                          </span>
-                                        </a>
-                                      </div>
-                                    </div>
-
-                                    {/* Highlights — live profile badge sits above the post grid */}
-                                    <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-4 text-[#f7f0e4]">
-                                      <p className="m-0 mb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#f7f0e4]/70">
-                                        highlights
-                                      </p>
-                                      <div className="flex flex-wrap items-center gap-4">
-                                        {INSTA_HIGHLIGHTS.map((hl) => (
-                                          <a
-                                            key={hl.label}
-                                            href={igUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center gap-2 text-[#f7f0e4]/90 no-underline hover:text-white transition-colors"
-                                          >
-                                            <img
-                                              src={hl.img}
-                                              alt={`${hl.label} highlight`}
-                                              className="w-8 h-8 rounded-full object-cover border border-[#f7f0e4]/45"
-                                            />
-                                            <span className="text-[12px] font-semibold capitalize">
-                                              {hl.label}
-                                            </span>
-                                          </a>
-                                        ))}
-                                      </div>
-                                    </div>
+                                <div className="flex flex-col gap-5">
+                                  {/* Intro copy + linktree */}
+                                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                    <p className="text-[15px] sm:text-[16px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[40ch] m-0">
+                                      {lang === 'fr'
+                                        ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
+                                        : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
+                                    </p>
+                                    <a
+                                      href={SOCIAL_LINKS.linktree}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex w-fit items-center gap-2.5 rounded-xl bg-black/20 hover:bg-black/30 border border-[#f7f0e4]/25 px-3.5 py-2.5 text-[#f7f0e4] no-underline transition-colors"
+                                      title="linktr.ee/sakitopia"
+                                    >
+                                      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M13.736 5.853l4.005-4.117 2.325 2.38-4.2 4.005h5.908v3.305h-5.937l4.229 4.108-2.325 2.334-5.741-5.769-5.741 5.769-2.325-2.334 4.229-4.108H2.226V8.121h5.908l-4.2-4.005 2.324-2.38 4.005 4.117V0h3.473v5.853zM10.263 16.25h3.473V24h-3.473v-7.75z" />
+                                      </svg>
+                                      <span className="flex flex-col leading-tight">
+                                        <b className="text-[13px] font-extrabold">Linktree</b>
+                                        <span className="text-[10px] opacity-80 uppercase tracking-[0.06em]">All Links</span>
+                                      </span>
+                                    </a>
                                   </div>
 
-                                  {/* Right: live Instagram badge + latest posts grid */}
-                                  <div className="flex flex-col gap-2.5">
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                                      <div className="min-w-0 flex-1 basis-[280px]">
-                                        <InstagramBadge feed={beholdFeed} lang={lang} />
-                                      </div>
-                                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f7f0e4]/70">
-                                        {lang === 'fr' ? 'direct depuis instagram' : 'live from instagram'}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[#f7f0e4]/80">
-                                      <span>
-                                        {beholdFeed
-                                          ? lang === 'fr'
-                                            ? 'dernières publications'
-                                            : 'latest posts'
-                                          : lang === 'fr'
-                                            ? 'reels récents'
-                                            : 'recent reels'}
-                                      </span>
-                                      <a
-                                        href={`${igUrl}reels/`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-[#f7f0e4] no-underline hover:underline"
-                                      >
-                                        See all ↗
-                                      </a>
-                                    </div>
-                                    {beholdFeed ? (
-                                      <InstagramPostGrid posts={beholdFeed.posts} />
-                                    ) : beholdStatus === 'loading' ? (
-                                      <InstagramPostGridSkeleton />
-                                    ) : (
-                                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                                      {INSTA_REELS.map((reel) => (
-                                        <a
-                                          key={reel.offset}
-                                          href={`${igUrl}reels/`}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="group relative rounded-xl overflow-hidden border border-[#f7f0e4]/25 bg-black/25 shadow-md block transition-transform duration-200 hover:-translate-y-0.5"
-                                          style={{ aspectRatio: '667 / 1043' }}
-                                          aria-label={`Watch ${reel.label} on Instagram`}
-                                        >
-                                          <img
-                                            src="/assets/img/insta/reels-preview.jpg"
-                                            alt={reel.label}
-                                            className="absolute top-0 h-full max-w-none transition-transform duration-300 group-hover:scale-[1.03]"
-                                            style={{ width: '300%', left: reel.offset }}
-                                            loading="lazy"
-                                          />
-                                          <span className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-200 flex items-center justify-center pointer-events-none">
-                                            <span className="w-9 h-9 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white border border-white/30 opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200">
-                                              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                                <path d="M8 5v14l11-7z" />
-                                              </svg>
-                                            </span>
-                                          </span>
-                                        </a>
-                                      ))}
-                                    </div>
-                                    )}
+                                  {/* Mini Instagram account */}
+                                  <div className="w-full max-w-[620px] mx-auto">
+                                    <MiniInstagramAccount
+                                      feed={beholdFeed}
+                                      status={beholdStatus}
+                                      postCount={6}
+                                      lang={lang}
+                                      fallbackGrid={
+                                        <div className="grid grid-cols-3 gap-[3px] bg-[#171717]/10">
+                                          {[...INSTA_REELS, ...INSTA_REELS].map((reel, idx) => (
+                                            <a
+                                              key={`${reel.offset}-${idx}`}
+                                              href={`${igUrl}reels/`}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              className="group relative block overflow-hidden bg-black/25"
+                                              style={{ aspectRatio: '1 / 1' }}
+                                              aria-label={`Watch ${reel.label} on Instagram`}
+                                            >
+                                              <img
+                                                src="/assets/img/insta/reels-preview.jpg"
+                                                alt={reel.label}
+                                                className="absolute top-0 h-full max-w-none transition-transform duration-300 group-hover:scale-[1.04]"
+                                                style={{ width: '300%', left: reel.offset }}
+                                                loading="lazy"
+                                              />
+                                            </a>
+                                          ))}
+                                        </div>
+                                      }
+                                    />
                                   </div>
                                 </div>
                               </div>

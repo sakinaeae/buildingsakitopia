@@ -5,12 +5,7 @@ import { SOCIAL_LINKS } from '../components/Footer';
 import { SakitopiaLogo } from '../components/SakitopiaLogo';
 import { LanyardBadge } from '../components/LanyardBadge';
 import { useBeholdFeed } from '../data/behold';
-import {
-  InstagramBadge,
-  InstagramPostStrip,
-  InstagramPostStripSkeleton,
-  instagramProfileUrl,
-} from '../components/InstagramPosts';
+import { MiniInstagramAccount } from '../components/InstagramPosts';
 
 export type AboutCardKey = 'desc' | 'cv' | 'contact';
 
@@ -317,11 +312,6 @@ export const AboutView: React.FC<AboutViewProps> = ({
     },
   ];
 
-  const instaHighlights = [
-    { label: 'days', img: '/assets/img/insta/highlight-days.png' },
-    { label: 'postcarded', img: '/assets/img/insta/highlight-postcarded.png' },
-    { label: 'starred', img: '/assets/img/insta/highlight-starred.png' },
-  ];
 
   return (
     <main className="about-root" id="about-root" ref={rootRef}>
@@ -786,76 +776,46 @@ export const AboutView: React.FC<AboutViewProps> = ({
                     )}
 
                     {/* Tab 3: Content Creation (Red Sheet) */}
-                    {key === 'contact' && (() => {
-                      const social = about.social;
-                      const igPlatform = social?.platforms?.find(
-                        (p) => (p.kind || '').toLowerCase() === 'instagram'
-                      );
-                      // Live from the Behold feed; static values are fetch-failure fallback only.
-                      const igUrl = beholdFeed ? instagramProfileUrl(beholdFeed) : igPlatform?.url || SOCIAL_LINKS.instagram;
+                    {key === 'contact' && (
+                      <div className="hub">
+                        <header className="hub-head" style={{ marginBottom: 10 }}>
+                          <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
+                            {lang === 'fr'
+                              ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
+                              : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
+                          </p>
 
-                      return (
-                        <div className="hub">
-                          <header className="hub-head" style={{ marginBottom: 10 }}>
-                            <p className="text-[13.5px] font-medium leading-relaxed text-[#f7f0e4]/95 max-w-[38ch] m-0">
-                              {lang === 'fr'
-                                ? "En parallèle de mes projets de design, je partage également mes dessins, carnets de croquis et histoires visuelles sur Instagram. N'hésitez pas à passer voir mes dernières publications !"
-                                : 'Alongside my design work, I share art, sketchbooks, and visual stories on Instagram. Feel free to stop by and explore my latest posts.'}
-                            </p>
-
-                            <div className="hub-platforms">
-                              <a
-                                href={SOCIAL_LINKS.linktree}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hub-chip min-w-[92px] px-3 py-2.5"
-                                title="linktr.ee/sakitopia"
-                              >
-                                <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                  <use href="#ab-linktree" />
-                                </svg>
-                                <span className="hub-count">
-                                  <b>Linktree</b>
-                                  <span>All Links</span>
-                                </span>
-                              </a>
-                            </div>
-                          </header>
-
-                          {/* Live Instagram badge — same shared badge as the Content Creation folder */}
-                          <div className="rounded-xl border border-[#f7f0e4]/30 bg-black/15 p-3 sm:p-3.5 text-[#f7f0e4]">
-                            <InstagramBadge feed={beholdFeed} lang={lang} />
-                            <div className="mt-2.5 pt-2.5 border-t border-[#f7f0e4]/15 flex flex-wrap items-center gap-3">
-                              {instaHighlights.map((hl) => (
-                                <a
-                                  key={hl.label}
-                                  href={igUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center gap-1.5 text-[#f7f0e4]/90 no-underline hover:text-white transition-colors"
-                                >
-                                  <img
-                                    src={hl.img}
-                                    alt={`${hl.label} highlight`}
-                                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-[#f7f0e4]/45"
-                                  />
-                                  <span className="text-[11px] sm:text-[11.5px] font-semibold capitalize">
-                                    {hl.label}
-                                  </span>
-                                </a>
-                              ))}
-                            </div>
+                          <div className="hub-platforms">
+                            <a
+                              href={SOCIAL_LINKS.linktree}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hub-chip min-w-[92px] px-3 py-2.5"
+                              title="linktr.ee/sakitopia"
+                            >
+                              <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <use href="#ab-linktree" />
+                              </svg>
+                              <span className="hub-count">
+                                <b>Linktree</b>
+                                <span>All Links</span>
+                              </span>
+                            </a>
                           </div>
+                        </header>
 
-                          {/* Latest Instagram posts (Behold), skeleton while loading */}
-                          {beholdFeed ? (
-                            <InstagramPostStrip posts={beholdFeed.posts} lang={lang} />
-                          ) : beholdStatus === 'loading' ? (
-                            <InstagramPostStripSkeleton lang={lang} />
-                          ) : null}
+                        {/* Mini Instagram account */}
+                        <div className="w-full max-w-[440px]">
+                          <MiniInstagramAccount
+                            feed={beholdFeed}
+                            status={beholdStatus}
+                            postCount={3}
+                            lang={lang}
+                            compact
+                          />
                         </div>
-                      );
-                    })()}
+                      </div>
+                    )}
                   </div>
                 </section>
               );
