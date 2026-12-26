@@ -80,8 +80,8 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
       prefersReduced
         ? { rotate: tilt }
         : {
-            y: [-3, 3, -3],
-            rotate: [tilt - 4, tilt + 4, tilt - 4],
+            y: [-1, 1, -1],
+            rotate: [tilt - 1.25, tilt + 1.25, tilt - 1.25],
           }
     }
     transition={{
@@ -94,9 +94,9 @@ const GentleCharm: React.FC<GentleCharmProps> = ({
       prefersReduced
         ? undefined
         : {
-            scale: 1.14,
-            y: -2,
-            rotate: tilt + (tilt >= 0 ? 6 : -6),
+            scale: 1.05,
+            y: -1,
+            rotate: tilt + (tilt >= 0 ? 2 : -2),
             transition: { type: 'spring', stiffness: 360, damping: 18 },
           }
     }
@@ -136,8 +136,8 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
       lastTime = now;
 
       const target = pointerTarget.current;
-      const targetRy = target.active ? target.x * 12 : 0;
-      const targetRx = target.active ? -target.y * 10 : 0;
+      const targetRy = target.active ? target.x * 4 : 0;
+      const targetRx = target.active ? -target.y * 3.5 : 0;
 
       const lerp = 1 - Math.exp(-dt * 8.5);
       pointerState.current.rx += (targetRx - pointerState.current.rx) * lerp;
@@ -354,7 +354,7 @@ export const IntroStatement: React.FC<IntroStatementProps> = ({
           <motion.span
             className="inline-flex items-center align-middle ml-1.5 text-[#EC7448]"
             style={{ transformStyle: 'preserve-3d' }}
-            animate={prefersReduced ? {} : { x: [0, 3.5, 0], y: [0, 3.5, 0] }}
+            animate={prefersReduced ? {} : { x: [0, 1.2, 0], y: [0, 1.2, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
             aria-hidden="true"
           >

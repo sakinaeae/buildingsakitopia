@@ -353,6 +353,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, [finishRipple]);
 
+  // Resting scroll position for the finished pour: the exact end of the
+  // sticky hero's travel (track bottom aligned with the hero bottom).
+  // There "welcome to sakitopia" is still locked in its centred position
+  // and the intro sits below it at the designed gap. Scrolling any
+  // further pushes the welcome heading up and off the top of the screen,
+  // which is what the old intro-based target (intro top - 25vh) did.
+  const welcomeRestY = useCallback((): number | null => {
+    const track = trackRef.current;
+    const hero = heroRef.current;
+    if (!track || !hero) return null;
+    const trackTop = window.scrollY + track.getBoundingClientRect().top;
+    return Math.max(0, Math.round(trackTop + track.offsetHeight - hero.offsetHeight));
+  }, []);
+
   // --- Pour auto-complete -------------------------------------------------
   // A little scroll from the hero is enough: once the gesture passes a
   // small threshold the pour finishes on its own at a slow, smooth speed and
@@ -381,12 +395,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     let touchStartY: number | null = null;
     let touchTriggered = false;
 
-    const introTargetY = () => {
-      const introEl = introRef.current;
-      if (!introEl) return null;
-      const rect = introEl.getBoundingClientRect();
-      return Math.max(0, window.scrollY + rect.top - window.innerHeight * 0.25);
-    };
 
     const animateScrollTo = (targetY: number, durationMs: number, onDone: () => void) => {
       window.cancelAnimationFrame(rafId);
@@ -414,7 +422,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     const startAutoComplete = () => {
       if (phase === 'animating' || phase === 'returning') return;
-      const targetY = introTargetY();
+      const targetY = welcomeRestY();
       if (targetY === null) return;
       if (!rippleDoneRef.current) finishRipple();
       if (prefersReduced) {
@@ -568,7 +576,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [isDirectWork, prefersReduced, finishRipple]);
+  }, [isDirectWork, prefersReduced, finishRipple, welcomeRestY]);
 
   const { scrollYProgress: rawPourProgress } = useScroll({
     target: trackRef,
@@ -603,8 +611,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       const pointer = pointerTargetRef.current;
       const textLerp = 1 - Math.exp(-dt * 8.5);
 
-      const targetRy = active && pointer.active ? pointer.x * 16 : 0;
-      const targetRx = active && pointer.active ? -pointer.y * 13 : 0;
+      const targetRy = active && pointer.active ? pointer.x * 5.5 : 0;
+      const targetRx = active && pointer.active ? -pointer.y * 4.5 : 0;
       const targetLift = hasFollowedRef.current ? 1 : 0;
 
       const state = pointerStateRef.current;
@@ -795,11 +803,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       autoPourTriggerRef.current();
       return;
     }
-    const introEl = introRef.current;
-    if (!introEl) return;
-    const rect = introEl.getBoundingClientRect();
-    const targetY = window.scrollY + rect.top - window.innerHeight * 0.25;
-    window.scrollTo({ top: Math.max(0, targetY), behavior: prefersReduced ? 'auto' : 'smooth' });
+    const targetY = welcomeRestY();
+    if (targetY === null) return;
+    window.scrollTo({ top: targetY, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
   const scrollToFolders = () => {
