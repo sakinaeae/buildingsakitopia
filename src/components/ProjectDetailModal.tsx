@@ -7,6 +7,7 @@ import { getToolItems, ToolItem } from './ToolIcons';
 import { LalbaghCaseStudy } from './LalbaghCaseStudy';
 import { BijutsuTenCaseStudy } from './BijutsuTenCaseStudy';
 import { WhatsInMyBagCaseStudy } from './WhatsInMyBagCaseStudy';
+import { PulpTypefaceCaseStudy } from './PulpTypefaceCaseStudy';
 import { DeskBuddyCaseStudy } from './DeskBuddyCaseStudy';
 import { LearnLineCaseStudy } from './LearnLineCaseStudy';
 import { FureverCaseStudy } from './FureverCaseStudy';
@@ -325,6 +326,8 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
             ? '#FFD200'
             : project.id === 'whats-in-my-bag'
               ? '#B39F7A'
+              : project.id === 'pulp-typeface'
+                ? '#E36F28'
               : heroLight
                 ? '#171717'
                 : '#ffffff';
@@ -473,6 +476,8 @@ const CaseStudySheet: React.FC<CaseStudySheetProps> = ({
         <BijutsuTenCaseStudy prefersReduced={prefersReduced} scrollRef={scrollRef} />
       ) : project.id === 'whats-in-my-bag' ? (
         <WhatsInMyBagCaseStudy prefersReduced={prefersReduced} />
+      ) : project.id === 'pulp-typeface' ? (
+        <PulpTypefaceCaseStudy />
       ) : project.id === 'tidekin' || project.id === 'desi-rebus' ? (
         <div
           className={`flex flex-col gap-0 w-full ${
